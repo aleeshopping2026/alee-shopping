@@ -396,7 +396,7 @@ Deno.serve(async (request) => {
         user_id: recipientId,
         source_key: action === "order_created"
           ? `order:created:${order.id}:${recipientId}`
-          : `order:status:${order.id}:${String(order.updated_at || order.status)}:${recipientId}`,
+          : `order:status:${order.id}:${Math.trunc(new Date(String(order.updated_at)).getTime())}:${recipientId}`,
         kind: action === "order_created" ? "order" : "order_update",
         title,
         body: message,

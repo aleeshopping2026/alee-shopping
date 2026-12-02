@@ -15,6 +15,8 @@
     message: ['fa-regular fa-comments', 'message'],
     order: ['fa-solid fa-bag-shopping', 'order'],
     order_update: ['fa-solid fa-truck-fast', 'order'],
+    follow: ['fa-solid fa-user-plus', 'follow'],
+    shop: ['fa-solid fa-store', 'shop'],
     announcement: ['fa-solid fa-bullhorn', 'announcement'],
   }[kind] || ['fa-regular fa-bell', 'announcement']);
 
@@ -50,7 +52,7 @@
     panel.hidden = true;
     panel.innerHTML = `
       <header class="site-notification-header">
-        <div><h2>Notifications</h2><p>Updates from your shops and orders</p></div>
+        <div><h2>Notifications</h2><p>Messages, orders and shop activity</p></div>
         <button type="button" class="site-notification-close" aria-label="Close notifications"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </header>
       <div class="site-notification-toolbar"><span class="site-notification-status" aria-live="polite"></span><button type="button" class="site-notification-read-all">Mark all read</button></div>
@@ -90,7 +92,7 @@
     if (!notifications.length) {
       const empty = document.createElement('div');
       empty.className = 'site-notification-empty';
-      empty.innerHTML = '<span class="site-notification-empty-icon"><i class="fa-regular fa-bell" aria-hidden="true"></i></span><strong>You’re all caught up</strong><p>New messages and order updates will show up here.</p>';
+      empty.innerHTML = '<span class="site-notification-empty-icon"><i class="fa-regular fa-bell" aria-hidden="true"></i></span><strong>You’re all caught up</strong><p>Messages, orders and shop updates will show up here.</p>';
       panelList.appendChild(empty);
       return;
     }

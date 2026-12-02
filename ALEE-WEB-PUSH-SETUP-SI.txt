@@ -8,7 +8,7 @@ ALEE වෙබ් දැනුම්දීම් සකස් කිරීම �
 • කතාබස් පණිවිඩයක් ලැබුණු විට “කඩෙන් Message එකක් ආවා” යන දැනුම්දීම යැවීම.
 • අලුත් order එකක් ලැබුණු විට shop හිමිකරුට සහ ALEE පරිපාලකයාට දැනුම්දීම යැවීම.
 • order තත්ත්වය වෙනස් කළ විට buyer ට order update දැනුම්දීම යැවීම.
-• වෙබ් අඩවිය තුළ bell icon එකෙන් unread count සහ chat/order දැනුම්දීම් ලැයිස්තුව පෙන්වීම.
+• වෙබ් අඩවිය තුළ bell icon එකෙන් unread count සහ chat, order, follower, අලුත් shop දැනුම්දීම් ලැයිස්තුව පෙන්වීම.
 
 ආරම්භ කිරීමට පෙර
 දැනට භාවිතා කරන ප්‍රධාන වෙබ් ලිපිනය:
@@ -45,10 +45,11 @@ GitHub Pages ලිපිනයෙන් `.com` වෙත මාරු වූ �
 2. ඔබේ දත්ත ව්‍යාපෘතිය තෝරන්න.
 3. “SQL Editor” විවෘත කරන්න.
 4. පළමුව දැනටමත් වෙබ් අඩවියේ භාවිතා කරන “seller-chat-schema.sql” ගොනුව ධාවනය කර තිබිය යුතුයි.
-5. කණ්ඩායම් කතාබස් භාවිතා කරනවා නම් “seller-group-chat-schema.sql” ගොනුවත් ධාවනය කර තිබිය යුතුයි.
+5. කණ්ඩායම් කතාබස් පණිවිඩ සඳහා “seller-group-chat-schema.sql” ගොනුවත් ධාවනය කර තිබිය යුතුයි.
 6. මෙම යාවත්කාලීන ගොනු සමඟ ඇති “alee-push-schema.sql” ගොනුවේ සම්පූර්ණ අන්තර්ගතය නව SQL විමසුමකට දමා “Run” කරන්න.
-7. “site-notifications-schema.sql” ගොනුවේ සම්පූර්ණ අන්තර්ගතයත් වෙනම SQL විමසුමකට දමා “Run” කරන්න. මෙය bell menu එකේ දැනුම්දීම් සහ unread/read තත්ත්වය සුරකියි.
-8. මේ SQL ගොනු දෙකෙන් දුරකථන/browser subscriptions සහ bell icon එකේ පණිවිඩ ලැයිස්තුව සකස් වේ.
+7. “seller-marketplace-schema.sql”, “seller-profile-social-schema.sql”, සහ “seller-orders-schema.sql” දැනට ධාවනය කර තිබිය යුතුයි.
+8. “site-notifications-schema.sql” ගොනුවේ අලුත් සම්පූර්ණ අන්තර්ගතය වෙනම SQL විමසුමකට දමා “Run” කරන්න. මෙය bell menu එකට chat, order, follower, සහ අලුත් shop events සුරකින triggers ද එක් කරයි. කලින් ධාවනය කර තිබුණත්, මේ අලුත් triggers එකතු කිරීමට එය නැවත Run කරන්න.
+9. “alee-push-schema.sql” දුරකථන/browser push subscriptions සකස් කරයි; “site-notifications-schema.sql” bell icon එකේ ලැයිස්තුව සකස් කරයි.
 
 පියවර 4 — පෞද්ගලික රහස් යතුරු සුරක්ෂිතව දාන්න
 1. OneSignal “Settings” → “Keys & IDs” තුළින් “REST API Key” එක ගන්න.
