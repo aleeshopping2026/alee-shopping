@@ -50,7 +50,7 @@
       if (sessionError) throw sessionError;
       if (!session?.user) {
         if (loginLink) loginLink.hidden = false;
-        setStatus('Sign in to ALEE Shopping to save your game coin.', 'error');
+        setStatus('Sign in to alee shopping to save your game coin.', 'error');
         return false;
       }
       setStatus('Saving your game coin…');

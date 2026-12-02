@@ -187,6 +187,7 @@ Deno.serve(async (request) => {
         headings: { en: title },
         contents: { en: message },
         url: destination,
+        chrome_web_icon: new URL("assets/alee-app-icon-192.png", siteUrl).href,
         ...(imageUrl ? { chrome_web_image: imageUrl } : {}),
       };
       const sent = await sendOneSignal(payload);
@@ -213,6 +214,32 @@ Deno.serve(async (request) => {
         .maybeSingle();
       if (conversationError) throw new Error("Could not check the chat participants: " + conversationError.message);
       if (!conversation) return response(404, { error: "The chat was not found." }, siteUrl.origin);
+
+      const metadata = user.user_metadata || {};
+      const accountName = String(metadata.full_name || metadata.name || metadata.display_name || user.email?.split("@")[0] || "Customer").trim();
+      let shopName = "";
+      if (conversation.shop_id) {
+        const { data: shop, error: shopError } = await adminClient.from("seller_shops")
+          .select("shop_name")
+          .eq("id", conversation.shop_id)
+          .maybeSingle();
+        if (shopError) throw new Error("Could not find the shop for this chat: " + shopError.message);
+        shopName = String(shop?.shop_name || "Shop");
+      }
+      const senderName = conversation.is_group
+        ? accountName
+        : conversation.shop_id
+          ? conversation.seller_id === user.id ? shopName : String(conversation.buyer_label || accountName)
+          : conversation.seller_id === user.id ? "alee shopping" : String(conversation.buyer_label || accountName);
+      let messagePreview = String(message.body || "").trim();
+      if (messagePreview.startsWith("::ALEE_CHAT_ACTION::")) {
+        messagePreview = "Sent an update";
+      } else if (messagePreview.startsWith("🛒 New order")) {
+        messagePreview = "Placed a new order";
+      } else if (!messagePreview) {
+        messagePreview = message.attachment_name ? "Sent an attachment" : "Sent a message";
+      }
+      messagePreview = messagePreview.replace(/\s+/g, " ").slice(0, 120);
 
       let recipientIds: string[] = [];
       if (conversation.is_group) {
@@ -257,8 +284,9 @@ Deno.serve(async (request) => {
       try {
         const sent = await sendOneSignal({
           include_subscription_ids: subscriptionIds,
-          headings: { en: "ALEE" },
-          contents: { en: "You have a new message from a shop." },
+          headings: { en: senderName.slice(0, 64) },
+          contents: { en: messagePreview },
+          chrome_web_icon: new URL("assets/alee-app-icon-192.png", siteUrl).href,
           url: chatUrl.href,
           data: { type: "chat", conversationId: String(conversation.id) },
         });
@@ -287,7 +315,7 @@ Deno.serve(async (request) => {
       if (!order) return response(404, { error: "The order was not found." }, siteUrl.origin);
 
       let shopOwnerId: string | null = null;
-      let shopName = "ALEE SHOPPING";
+      let shopName = "alee shopping";
       if (order.shop_id) {
         const { data: shop, error: shopError } = await adminClient.from("seller_shops")
           .select("owner_id,shop_name")
@@ -351,6 +379,7 @@ Deno.serve(async (request) => {
         include_subscription_ids: subscriptionIds,
         headings: { en: title },
         contents: { en: message },
+        chrome_web_icon: new URL("assets/alee-app-icon-192.png", siteUrl).href,
         url: destination,
         data: { type: "order", orderId: String(order.id), event: action },
       });

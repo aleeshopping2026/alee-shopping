@@ -96,9 +96,9 @@ begin
     order by u.created_at
   loop
     insert into public.seller_conversations (shop_id, buyer_id, seller_id, buyer_label)
-    values (null, v_recipient.id, v_sender_id, 'ALEE Shopping')
+    values (null, v_recipient.id, v_sender_id, 'alee shopping')
     on conflict (buyer_id) where shop_id is null
-      do update set seller_id = excluded.seller_id, buyer_label = 'ALEE Shopping', updated_at = now()
+      do update set seller_id = excluded.seller_id, buyer_label = 'alee shopping', updated_at = now()
     returning id into v_conversation_id;
 
     insert into public.seller_messages (conversation_id, sender_id, body)

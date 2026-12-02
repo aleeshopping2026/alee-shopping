@@ -23,14 +23,14 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="512">
   <meta property="og:image:height" content="512">
-  <meta property="og:image:alt" content="ALEE Shopping orange logo with a white shopping cart">
+  <meta property="og:image:alt" content="alee shopping orange logo with a white shopping cart">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Grow your business. | aleeshopping">
   <meta name="twitter:description" content="Grow your business with aleeshopping and reach customers across Sri Lanka. Shop products from ALEE and local sellers.">
   <meta name="twitter:image" content="https://www.aleeshopping.com/assets/alee-app-icon-512.png">
-  <meta name="twitter:image:alt" content="ALEE Shopping orange logo with a white shopping cart">
+  <meta name="twitter:image:alt" content="alee shopping orange logo with a white shopping cart">
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.aleeshopping.com/#organization","name":"aleeshopping","url":"https://www.aleeshopping.com/","logo":{"@type":"ImageObject","url":"https://www.aleeshopping.com/assets/alee-app-icon-512.png","width":512,"height":512},"sameAs":["https://www.facebook.com/profile.php?id=61594937084284","https://www.instagram.com/alee_shoppingnew/","https://www.tiktok.com/@aleeshoppingnew3"]},{"@type":"WebSite","@id":"https://www.aleeshopping.com/#website","url":"https://www.aleeshopping.com/","name":"aleeshopping","alternateName":"ALEE Shopping","publisher":{"@id":"https://www.aleeshopping.com/#organization"}},{"@type":"WebPage","@id":"https://www.aleeshopping.com/#webpage","url":"https://www.aleeshopping.com/","name":"Grow your business. | aleeshopping","isPartOf":{"@id":"https://www.aleeshopping.com/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://www.aleeshopping.com/assets/alee-app-icon-512.png","width":512,"height":512}}]}
+    {"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.aleeshopping.com/#organization","name":"aleeshopping","url":"https://www.aleeshopping.com/","logo":{"@type":"ImageObject","url":"https://www.aleeshopping.com/assets/alee-app-icon-512.png","width":512,"height":512},"sameAs":["https://www.facebook.com/profile.php?id=61594937084284","https://www.instagram.com/alee_shoppingnew/","https://www.tiktok.com/@aleeshoppingnew3"]},{"@type":"WebSite","@id":"https://www.aleeshopping.com/#website","url":"https://www.aleeshopping.com/","name":"aleeshopping","alternateName":"alee shopping","publisher":{"@id":"https://www.aleeshopping.com/#organization"}},{"@type":"WebPage","@id":"https://www.aleeshopping.com/#webpage","url":"https://www.aleeshopping.com/","name":"Grow your business. | aleeshopping","isPartOf":{"@id":"https://www.aleeshopping.com/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://www.aleeshopping.com/assets/alee-app-icon-512.png","width":512,"height":512}}]}
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1482,6 +1482,9 @@
     .category-browse-section{grid-column:1/-1;margin:7px 0 -7px;color:#667085;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
     .category-browse-panel[hidden]{display:none!important;}
     @media(max-width:767px){.category-browse-panel{margin:0 0 14px;padding:14px 10px;border-left:0;border-right:0;border-radius:0}.category-browse-heading{margin:0 0 10px;font-size:15px}.category-browse-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 5px}.category-browse-tile{gap:6px;padding:7px 3px}.category-browse-tile img{width:62px;height:62px}.category-browse-tile span{font-size:11px}.category-browse-tile small{font-size:9px}}
+    /* Keep desktop subcategory tiles clear of the fixed left navigation rail. */
+    @media(min-width:701px){#categoryBrowsePanel{margin-left:calc(140px + 3%);margin-right:3%;box-sizing:border-box}}
+    @media(min-width:701px) and (max-width:1023px){#categoryBrowsePanel{margin-left:calc(112px + 3%)}}
 @media (max-width:767px){
     /* Two-column masonry for the main product list on phones. */
     #productList.products{display:block!important;column-count:2!important;column-gap:6px!important;}
@@ -2362,9 +2365,9 @@
        const requestedProduct=new URLSearchParams(location.search).get('product');
        if(String(requestedProduct)!==String(product.id))return;
        const productUrl=new URL('https://www.aleeshopping.com/index.html');productUrl.searchParams.set('product',String(product.id));
-       const plainDescription=String(product.desc||`Shop ${product.name} on ALEE Shopping.`).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
-       const description=`${product.name}. ${plainDescription} Shop from ${shop.name} on ALEE Shopping.`.replace(/\s+/g,' ').slice(0,160);
-       const title=`${product.name} | ${shop.name} | ALEE Shopping`;
+       const plainDescription=String(product.desc||`Shop ${product.name} on alee shopping.`).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+       const description=`${product.name}. ${plainDescription} Shop from ${shop.name} on alee shopping.`.replace(/\s+/g,' ').slice(0,160);
+       const title=`${product.name} | ${shop.name} | alee shopping`;
        const imageUrls=(Array.isArray(product.images)?product.images:[]).filter(Boolean).slice(0,8).map(image=>new URL(image,'https://www.aleeshopping.com/').href);
        document.title=title;
        if(seoCanonical)seoCanonical.href=productUrl.href;
@@ -3851,7 +3854,7 @@
       return `<article class="feed-comment"><span class="feed-comment-avatar" aria-hidden="true">${escapeHTML(initials)}</span><div class="feed-comment-content"><div class="feed-comment-bubble"><strong>${escapeHTML(name)}</strong><span>${escapeHTML(row.body)}</span></div><div class="feed-comment-meta"><time>${escapeHTML(feedTimeLabel(row.created_at))}</time>${remove}</div></div></article>`;
     }
     function renderFeedCard(post,shop,comments,likeCount,liked,saved,userId,viewCount,following){
-      const shopName=shop?.shop_name||'Shop',avatar=shop?.logo_url||'assets/alee-logo.png',locationText=shop?.address||shop?.country_code||'ALEE Shopping';
+      const shopName=shop?.shop_name||'Shop',avatar=shop?.logo_url||'assets/alee-logo.png',locationText=shop?.address||shop?.country_code||'alee shopping';
       const badge=post.post_tag==='announcement'?'<span class="feed-post-badge">Announcement</span>':post.post_tag==='offer'?'<span class="feed-post-badge offer">Offer</span>':'';
       const categoryId=String(post.category_id||'other'),categoryLabel=categoryId==='other'?'Other':window.aleeCategoryGroups?.find(category=>category.id===categoryId)?.label||categoryId;
       const commentRows=comments.map(row=>renderFeedComment(row,userId,post.id)).join('');
@@ -3934,7 +3937,7 @@
             const likeMap=new Map(counts.map(row=>[String(row.post_id),Number(row.like_count)||0])),viewMap=new Map(views.map(row=>[String(row.post_id),Number(row.view_count)||0])),likedIds=new Set(likes.map(row=>String(row.post_id))),savedIds=new Set(saved.map(row=>String(row.post_id))),followedShopIds=new Set(follows.map(row=>String(row.shop_id)));
             rows.forEach(post=>{
               const card=document.getElementById(`feed-post-${post.id}`);if(!card)return;
-              const shop=shopMap.get(String(post.shop_id));if(shop){const avatar=card.querySelector('.feed-shop-avatar'),location=card.querySelector('.feed-shop-location'),message=card.querySelector('.feed-message-button');if(avatar)avatar.src=shop.logo_url||'assets/alee-logo.png';if(location)location.textContent=`${shop.address||shop.country_code||'ALEE Shopping'} · ${feedTimeLabel(post.created_at)}`;if(message){message.setAttribute('onclick',`messageFeedShop('${escapeHTML(post.shop_id)}','${escapeHTML(shop.shop_name||'Shop')}')`);}}
+              const shop=shopMap.get(String(post.shop_id));if(shop){const avatar=card.querySelector('.feed-shop-avatar'),location=card.querySelector('.feed-shop-location'),message=card.querySelector('.feed-message-button');if(avatar)avatar.src=shop.logo_url||'assets/alee-logo.png';if(location)location.textContent=`${shop.address||shop.country_code||'alee shopping'} · ${feedTimeLabel(post.created_at)}`;if(message){message.setAttribute('onclick',`messageFeedShop('${escapeHTML(post.shop_id)}','${escapeHTML(shop.shop_name||'Shop')}')`);}}
               if(likeMap.has(String(post.id))){const count=likeMap.get(String(post.id));card.dataset.feedLikes=String(count);const label=card.querySelector('.feed-likes-count');if(label)label.textContent=`${count.toLocaleString()} Likes`;}
               if(viewMap.has(String(post.id))){const count=viewMap.get(String(post.id));card.dataset.feedViews=String(count);const label=card.querySelector('[data-feed-view-count]');if(label)label.textContent=String(count);}
               if(userId){setFeedLikeState(card,likedIds.has(String(post.id)));setFeedSaveState(card,savedIds.has(String(post.id)));}

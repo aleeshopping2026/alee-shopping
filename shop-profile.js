@@ -316,11 +316,11 @@
     document.documentElement.style.setProperty('--shop-accent', /^#[0-9a-f]{6}$/i.test(shop.accentColor || '') ? shop.accentColor : '#ff6900');
     const shopUrl = new URL('https://www.aleeshopping.com/shop.html');
     shopUrl.searchParams.set('shop', String(shop.id));
-    const shopDescription = String(shop.bio || `${shop.shopCategory || 'Independent'} shop in Sri Lanka. Explore products from ${shop.name} on ALEE Shopping.`).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+    const shopDescription = String(shop.bio || `${shop.shopCategory || 'Independent'} shop in Sri Lanka. Explore products from ${shop.name} on alee shopping.`).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
     const shopImage = shop.banner || shop.logo || 'assets/alee-app-icon-512.png';
     let shopImageUrl = 'https://www.aleeshopping.com/assets/alee-app-icon-512.png';
     try { shopImageUrl = new URL(shopImage, 'https://www.aleeshopping.com/').href; } catch (_) {}
-    document.title = `${shop.name} | Shop in Sri Lanka | ALEE Shopping`;
+    document.title = `${shop.name} | Shop in Sri Lanka | alee shopping`;
     const seoDescription = document.querySelector('meta[name="description"]');
     if (seoDescription) seoDescription.content = shopDescription;
     const seoCanonical = document.querySelector('link[rel="canonical"]');
