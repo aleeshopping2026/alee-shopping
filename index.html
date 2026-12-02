@@ -614,7 +614,9 @@
       .search-bar { display:flex; align-items:center; gap:5px; padding:7px 3%!important; }
       .search-container { flex:1 1 auto; min-width:0; }
       .search-container input { min-height:42px; padding-right:120px; }
-      .search-cart-button { position:static; flex:0 0 42px; display:grid; place-items:center; width:42px; height:42px; border:0; border-radius:50%; background:transparent; color:#ff6900; font-size:26px; cursor:pointer; }
+      .search-cart-button { position:relative; flex:0 0 42px; display:grid; place-items:center; width:42px; height:42px; border:0; border-radius:50%; background:transparent; color:#ff6900; font-size:26px; cursor:pointer; }
+      .search-cart-count { position:absolute; top:-1px; right:-3px; display:grid; place-items:center; min-width:20px; height:20px; box-sizing:border-box; padding:0 5px; border:2px solid var(--card-bg); border-radius:999px; background:#e9233d; color:#fff; font-size:11px; font-weight:800; line-height:1; }
+      .search-cart-count[hidden] { display:none!important; }
       .search-cart-button:hover,.search-cart-button:focus-visible { background:#fff1e5; }
       .photo-search-btn { right:8px; }
       .search-submit-btn { right:44px; }
@@ -794,7 +796,10 @@
     .popup-recommendations .discount-badge { padding:2px 4px; }
     .reviews-section { margin-top:18px; padding:16px; border:1px solid var(--glass-border); border-radius:12px; background:var(--bg-dark); }
     .review-form { display:grid; gap:8px; margin-bottom:14px; }
-    .review-form textarea { height:74px; min-height:74px; padding:10px 12px 42px; resize:vertical; }
+    .review-composer-label { display:block; margin:0 0 -3px; color:#344054; font-size:13px; font-weight:700; }
+    .review-comment-composer { position:relative; }
+    .review-form textarea { width:100%; height:58px; min-height:58px; max-height:180px; padding:15px 54px 12px 14px; border:1px solid #d0d5dd!important; border-radius:14px; background:#fff!important; color:#172033!important; font:inherit; line-height:1.4; resize:vertical; transition:border-color .16s ease,box-shadow .16s ease; }
+    .review-form textarea:focus { border-color:#ff6900!important; box-shadow:0 0 0 3px #ff69001c; outline:0; }
     .review-status { color:#999; font-size:12px; min-height:18px; }
     .review-list { display:grid; gap:10px; }
     .review-card { padding:10px; background:var(--card-bg); border:1px solid var(--glass-border); border-radius:9px; }
@@ -806,9 +811,11 @@
     .review-photo-thumb img { display:block; width:100%; height:100%; object-fit:cover; }
     .review-actions { display:flex; gap:8px; margin-top:9px; }
     .review-actions button { padding:5px 9px; border:1px solid #d6dbe2; border-radius:7px; background:#fff; color:#172033; font-family:inherit; font-size:11px; font-weight:600; line-height:1.3; cursor:pointer; }
-    .review-comment-composer { position:relative; }
-    .review-photo-input { position:absolute; bottom:7px; left:8px; display:block; color:var(--detail-copy); }
-    .review-gallery-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:30px;width:max-content;padding:5px 9px;border:1px solid #d6dbe2;border-radius:8px;background:#fff;color:#172033;font:inherit;font-size:11px;font-weight:700;cursor:pointer}.review-gallery-button i{font-size:15px;color:#ff6900}.review-photo-chooser{width:min(360px,calc(100% - 32px));max-width:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:18px;border:1px solid #e5e7eb;border-radius:18px;background:#fff;color:#111827;box-shadow:0 20px 60px #10182830}.review-photo-chooser::backdrop{background:#101010b8;backdrop-filter:blur(3px)}.review-photo-chooser-content{display:grid;gap:10px}.review-photo-chooser h3{margin:0 0 2px;color:#111827;font-size:18px;font-weight:800}.review-photo-choice{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 12px;border:1px solid #d8dde5;border-radius:11px;background:#fff;color:#111827;font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .15s}.review-photo-choice:hover{background:#f5f6f8;border-color:#aeb6c2;color:#111827;transform:translateY(-1px)}.review-photo-choice i{display:grid;place-items:center;width:24px;color:#344054;font-size:17px}.review-photo-chooser .review-photo-cancel{justify-content:center;min-height:44px;margin-top:1px;border-color:#e5e7eb;background:#f8fafc;color:#475467}.review-photo-chooser .review-photo-cancel:hover{background:#eef0f3;border-color:#d0d5dd;color:#111827}
+    .review-photo-input { position:absolute; right:8px; bottom:8px; left:auto; display:block; color:var(--detail-copy); }
+    .review-camera-button { display:grid; place-items:center; width:38px; height:38px; padding:0; border:1px solid #ffd4b5; border-radius:50%; background:#fff4ea; color:#e65f00; font-size:17px; cursor:pointer; transition:background .16s ease,border-color .16s ease,transform .16s ease; }
+    .review-camera-button:hover { border-color:#ff6900; background:#ffe8d6; transform:translateY(-1px); }
+    .review-camera-button:focus-visible { outline:2px solid #ff6900; outline-offset:2px; }
+    .review-photo-chooser{width:min(360px,calc(100% - 32px));max-width:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;padding:18px;border:1px solid #e5e7eb;border-radius:18px;background:#fff;color:#111827;box-shadow:0 20px 60px #10182830}.review-photo-chooser::backdrop{background:#101010b8;backdrop-filter:blur(3px)}.review-photo-chooser-content{display:grid;gap:10px}.review-photo-chooser h3{margin:0 0 2px;color:#111827;font-size:18px;font-weight:800}.review-photo-choice{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 12px;border:1px solid #d8dde5;border-radius:11px;background:#fff;color:#111827;font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .15s}.review-photo-choice:hover{background:#f5f6f8;border-color:#aeb6c2;color:#111827;transform:translateY(-1px)}.review-photo-choice i{display:grid;place-items:center;width:24px;color:#344054;font-size:17px}.review-photo-chooser .review-photo-cancel{justify-content:center;min-height:44px;margin-top:1px;border-color:#e5e7eb;background:#f8fafc;color:#475467}.review-photo-chooser .review-photo-cancel:hover{background:#eef0f3;border-color:#d0d5dd;color:#111827}
     .review-photo-chooser{position:fixed;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);box-sizing:border-box;width:min(320px,calc(100vw - 36px));max-width:calc(100vw - 36px);margin:0;padding:16px;border-radius:20px}
     .review-photo-chooser-content{gap:9px}
     .review-photo-chooser h3{margin-bottom:4px;font-size:17px}
@@ -1452,6 +1459,18 @@
     .cat-btn:hover{background:transparent!important;color:#e65f00!important;border:0!important;}
     .cat-btn.active{background:transparent!important;color:#e65f00!important;border:0!important;font-weight:700!important;}
     .cat-btn.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#e65f00;}
+    .recommendation-tabs-bar{display:flex!important;align-items:center!important;gap:8px!important;min-height:52px!important;padding:8px 3%!important;border-bottom:1px solid #e5e7eb!important;background:var(--card-bg)!important;}
+    .recommendation-tab-btn{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-height:36px!important;padding:0 16px!important;border:1px solid transparent!important;border-radius:999px!important;background:#f2f3f5!important;color:#4b5563!important;font-size:13px!important;font-weight:600!important;}
+    .recommendation-tab-btn.active,.recommendation-tab-btn:hover{border-color:#f47700!important;background:#f47700!important;color:#fff!important;}
+    .recommendation-tab-btn.active{font-weight:700!important;}
+    .recommendation-tab-btn.active::after{display:none!important;}
+    .popup-recommendations .recommendation-categories{align-items:center!important;gap:8px!important;padding:4px 0 12px!important;}
+    .popup-recommendations .recommendation-categories .cat-btn{position:static!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-height:34px!important;padding:0 14px!important;border:1px solid #e4e7ec!important;border-radius:999px!important;background:#f2f3f5!important;color:#475467!important;font-size:12px!important;font-weight:600!important;line-height:1!important;}
+    .popup-recommendations .recommendation-categories .cat-btn:hover{border-color:#f6b27e!important;background:#fff4ea!important;color:#d95f00!important;}
+    .popup-recommendations .recommendation-categories .cat-btn.active,.popup-recommendations .recommendation-categories .cat-btn.active:hover{border-color:#f47700!important;background:#f47700!important;color:#fff!important;font-weight:700!important;}
+    .popup-recommendations .recommendation-categories .cat-btn.active::after{display:none!important;}
+    .recommendation-inline-action{margin-left:6px;padding:5px 10px;border:0;border-radius:999px;background:#f47700;color:#fff;font:inherit;font-weight:700;cursor:pointer;}
+    @media(max-width:767px){.recommendation-tabs-bar{gap:7px!important;padding:7px 3%!important}.recommendation-tab-btn{min-height:34px!important;padding:0 14px!important;font-size:12px!important}}
     .category-browse-panel{margin:0 3% 18px;padding:18px 20px;background:var(--card-bg);border:1px solid #e5e7eb;border-top:0;border-radius:0 0 14px 14px;}
     .category-browse-heading{margin:0 0 14px;color:#172033;font-size:17px;font-weight:700;}
     .category-browse-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:16px 12px;}
@@ -1737,7 +1756,7 @@
         <button type="button" class="search-submit-btn" onclick="submitProductSearch()" title="Search products" aria-label="Search products"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
         <button type="button" class="search-clear-btn" id="searchClearBtn" onclick="clearProductSearch()" title="Clear search" aria-label="Clear search"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </div>
-      <button type="button" class="search-cart-button" onclick="openCart()" aria-label="Open shopping cart" title="Cart"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i></button>
+      <button type="button" class="search-cart-button" onclick="openCart()" aria-label="Open shopping cart" title="Cart"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i><span class="search-cart-count" id="searchCartCount" aria-live="polite" aria-atomic="true" hidden>0</span></button>
       <div class="search-extras" id="searchExtras">
         <div class="top-searches" id="topSearches">
           <span class="top-search-label"><i class="fa-solid fa-fire"></i> Top Searches</span>
@@ -1918,6 +1937,7 @@
     <div class="categories-bar" id="categoryBar" aria-label="Product categories"></div>
     <div class="recommendation-tabs-bar" id="recommendationTabsBar" aria-label="Shop recommendation sections">
       <button type="button" class="recommendation-tab-btn active" data-scroll-target="forYouSection">For You</button>
+      <button type="button" class="recommendation-tab-btn" data-scroll-target="followingSection" data-filter="following">Following</button>
       <button type="button" class="recommendation-tab-btn" data-scroll-target="trendingSection">Trending</button>
       <button type="button" class="recommendation-tab-btn" data-scroll-target="bestSellersSection">Best Seller</button>
       <button type="button" class="recommendation-tab-btn" data-scroll-target="newArrivalsSection">New Arrivals</button>
@@ -1994,6 +2014,10 @@
       <section class="recommendation-section" id="forYouSection" aria-labelledby="forYouTitle" hidden>
         <div class="recommendation-title-row"><h2 id="forYouTitle"><i class="fa-solid fa-wand-magic-sparkles"></i> For You</h2></div>
         <div class="recommendation-shelf is-horizontal" id="forYouProducts" aria-live="polite"></div>
+      </section>
+      <section class="recommendation-section" id="followingSection" aria-labelledby="followingTitle" hidden>
+        <div class="recommendation-title-row"><h2 id="followingTitle"><i class="fa-solid fa-store"></i> Products from shops you follow</h2></div>
+        <div class="recommendation-shelf is-horizontal" id="followingProducts" aria-live="polite"></div>
       </section>
       <section class="recommendation-section" id="bestSellersSection" data-recommendation-kind="best" aria-labelledby="bestSellersTitle">
         <div class="recommendation-title-row"><h2 id="bestSellersTitle"><i class="fa-solid fa-trophy"></i> Best Sellers</h2></div>
@@ -2091,9 +2115,10 @@
           <h3>Customer comments</h3>
           <form class="review-form" onsubmit="submitProductReview(event)">
             <input id="reviewRating" name="rating" type="hidden">
+            <label class="review-composer-label" for="reviewText">Comment</label>
             <div class="review-comment-composer">
-              <textarea id="reviewText" class="input-field" maxlength="1000" placeholder="Share your experience with this product…" required></textarea>
-              <div class="review-photo-input"><input id="reviewPhotos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden><input id="reviewCameraPhotos" type="file" accept="image/*" capture="environment" hidden><button class="review-gallery-button" type="button" onclick="openReviewPhotoChooser()" aria-label="Add up to two photos from camera or gallery"><i class="fa-regular fa-images" aria-hidden="true"></i><span>Gallery</span></button><dialog id="reviewPhotoChooser" class="review-photo-chooser" aria-labelledby="reviewPhotoChooserTitle"><div class="review-photo-chooser-content"><h3 id="reviewPhotoChooserTitle">Add a photo</h3><button class="review-photo-choice" type="button" onclick="chooseReviewPhotoSource('camera')"><i class="fa-solid fa-camera" aria-hidden="true"></i><span>Take a photo</span></button><button class="review-photo-choice" type="button" onclick="chooseReviewPhotoSource('gallery')"><i class="fa-regular fa-images" aria-hidden="true"></i><span>Choose from gallery</span></button><button class="review-photo-choice review-photo-cancel" type="button" onclick="closeReviewPhotoChooser()">Cancel</button></div></dialog></div>
+              <textarea id="reviewText" class="input-field" maxlength="1000" placeholder="Write your comment…" aria-label="Comment" required></textarea>
+              <div class="review-photo-input"><input id="reviewPhotos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden><input id="reviewCameraPhotos" type="file" accept="image/*" capture="environment" hidden><button class="review-camera-button" type="button" onclick="openReviewPhotoChooser()" aria-label="Add up to two photos from camera or gallery" title="Add a photo"><i class="fa-solid fa-camera" aria-hidden="true"></i></button><dialog id="reviewPhotoChooser" class="review-photo-chooser" aria-labelledby="reviewPhotoChooserTitle"><div class="review-photo-chooser-content"><h3 id="reviewPhotoChooserTitle">Add a photo</h3><button class="review-photo-choice" type="button" onclick="chooseReviewPhotoSource('camera')"><i class="fa-solid fa-camera" aria-hidden="true"></i><span>Take a photo</span></button><button class="review-photo-choice" type="button" onclick="chooseReviewPhotoSource('gallery')"><i class="fa-regular fa-images" aria-hidden="true"></i><span>Choose from gallery</span></button><button class="review-photo-choice review-photo-cancel" type="button" onclick="closeReviewPhotoChooser()">Cancel</button></div></dialog></div>
             </div>
             <span class="review-photo-hint" id="reviewPhotoHint">Photos are optional. Tap a thumbnail to view it larger.</span>
             <div class="review-photo-preview" id="reviewPhotoPreview" aria-live="polite"></div>
@@ -3427,6 +3452,7 @@
       if (identityChanged && typeof loadForYouRecommendations === 'function') {
         document.getElementById('forYouSection').hidden = false;
         if (activeUser) loadForYouRecommendations(activeUser.id);
+        if(!document.getElementById('followingSection')?.hidden&&typeof loadFollowingRecommendationShelf==='function')loadFollowingRecommendationShelf();
         if (typeof renderSearchDiscovery === 'function') renderSearchDiscovery();
         if(!activeUser){serverRecommendationSignals=[];recommendationSignals=[];loadHomeRecommendationData();}
       }
@@ -4257,11 +4283,18 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       });
     }
 
-    // Advance the promotional banner every five seconds; users can also navigate it.
+    // Advance the promotional banner every two seconds; users can also navigate it.
     let activeBannerIndex = 0;
     const bannerList = Array.isArray(window.aleeBanners) ? window.aleeBanners.slice(0, 2000) : [];
     const heroTrack = document.getElementById('heroTrack');
     const heroDots = document.getElementById('heroDots');
+    const bannerMediaId = banner => String(banner?.video || banner?.image || banner?.alt || '');
+    const bannerViewerId = user => user?.id ? `user:${user.id}` : 'guest';
+    function rememberDisplayedBanner(index=activeBannerIndex,user=activeUser) {
+      const banner=bannerList[index],id=bannerMediaId(banner);
+      if(!id)return;
+      try{localStorage.setItem(`alee-banner-last:${bannerViewerId(user)}`,id);}catch(_){}
+    }
     function bannerMediaMarkup(banner, index) {
       const alt = String(banner.alt || `aleeshopping banner ${index + 1}`).replace(/[&<>\"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[char]));
       const source = String(banner.video || banner.image || '').replace(/[&<>\"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[char]));
@@ -4279,6 +4312,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
     function renderActiveBanner() {
       if (!bannerList.length) { heroTrack.replaceChildren(); heroDots.replaceChildren(); heroDots.hidden = true; return; }
       heroTrack.innerHTML = bannerSlideMarkup(bannerList[activeBannerIndex], activeBannerIndex);
+      rememberDisplayedBanner(activeBannerIndex);
       heroDots.innerHTML = `<span class="hero-counter" aria-live="polite">${activeBannerIndex + 1} / ${bannerList.length}</span>`;
       heroDots.hidden = bannerList.length < 2;
       const video = heroTrack.querySelector('video');
@@ -4286,25 +4320,26 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
     }
     function chooseUnseenBannerFor(user) {
       if (!bannerList.length) return;
-      const viewer = user?.id ? `user:${user.id}` : 'guest';
-      const seenKey = `alee-banner-seen:${viewer}`;
-      let seen = [];
-      try {
-        const saved = JSON.parse(localStorage.getItem(seenKey) || '[]');
-        if (Array.isArray(saved)) seen = saved.map(String);
-      } catch (_) {}
-      const bannerId = banner => String(banner.video || banner.image || banner.alt || '');
-      let unseenIndex = bannerList.findIndex(banner => !seen.includes(bannerId(banner)));
-      if (unseenIndex < 0) { seen = []; unseenIndex = 0; }
-      activeBannerIndex = unseenIndex;
-      const selectedId = bannerId(bannerList[unseenIndex]);
-      if (selectedId && !seen.includes(selectedId)) seen.push(selectedId);
-      try { localStorage.setItem(seenKey, JSON.stringify(seen)); } catch (_) {}
+      const viewer=bannerViewerId(user),lastKey=`alee-banner-last:${viewer}`;
+      let lastId='';
+      try{lastId=localStorage.getItem(lastKey)||'';}catch(_){}
+      let lastIndex=bannerList.findIndex(banner=>bannerMediaId(banner)===lastId);
+      if(lastIndex<0){
+        // Migrate the earlier one-time seen list without showing that banner again.
+        try{
+          const seen=JSON.parse(localStorage.getItem(`alee-banner-seen:${viewer}`)||'[]');
+          if(Array.isArray(seen)){
+            const legacyLast=[...seen].map(String).reverse().find(id=>bannerList.some(banner=>bannerMediaId(banner)===id));
+            if(legacyLast)lastIndex=bannerList.findIndex(banner=>bannerMediaId(banner)===legacyLast);
+          }
+        }catch(_){}
+      }
+      activeBannerIndex=lastIndex<0?0:(lastIndex+1)%bannerList.length;
       renderActiveBanner();
     }
-    renderActiveBanner();
     chooseUnseenBannerFor(activeUser);
     if (bannerList.length < 2) heroDots.hidden = true;
+    window.addEventListener('pageshow',event=>{if(event.persisted&&bannerList.length>1)chooseUnseenBannerFor(activeUser);});
     let bannerChangePending = false;
     function showBanner(index) {
       if (!bannerList.length) return;
@@ -4320,7 +4355,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       preload.src = next.image;
       if (preload.complete) commit();
     }
-    if (bannerList.length > 1) setInterval(() => showBanner(activeBannerIndex + 1), 3000);
+    if (bannerList.length > 1) setInterval(() => showBanner(activeBannerIndex + 1), 2000);
 
     // --- SHOP PRODUCTS & CATEGORY LOGIC ---
     // Product catalog is loaded from products.js for easy editing.
@@ -4389,6 +4424,40 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       if (!shelf) return;
       shelf.innerHTML = items.length ? items.map((item,index)=>recommendationCardMarkup(item,index,sponsoredIds.has(String(item.id)),showRating)).join('') : `<p class="recommendation-empty">${escapeHTML(emptyText)}</p>`;
       observeRecommendationImpressions(shelf);
+    }
+    let followingShelfRequest=0;
+    async function loadFollowingRecommendationShelf() {
+      const section=document.getElementById('followingSection'),shelf=document.getElementById('followingProducts');
+      if(!section||!shelf)return;
+      section.hidden=false;
+      const request=++followingShelfRequest,userId=activeUser?.id||null;
+      if(!userId){shelf.innerHTML='<p class="recommendation-empty">Sign in to see products from shops you follow. <button type="button" class="recommendation-inline-action" onclick="openAccountModal()">Sign in</button></p>';return;}
+      if(!supabaseClient){shelf.innerHTML='<p class="recommendation-empty">Following shops is unavailable right now.</p>';return;}
+      shelf.innerHTML='<p class="recommendation-empty">Loading products from your followed shops…</p>';
+      try{
+        const {data:followRows,error:followError}=await supabaseClient.from('shop_follows').select('shop_id').eq('follower_id',userId);
+        if(followError)throw followError;
+        if(request!==followingShelfRequest||activeUser?.id!==userId)return;
+        const shopIds=[...new Set((followRows||[]).map(row=>String(row.shop_id||'')).filter(Boolean))];
+        if(!shopIds.length){shelf.innerHTML='<p class="recommendation-empty">You are not following any shops yet. Follow a shop to see its products here.</p>';return;}
+        const [shopResult,productResult]=await Promise.all([
+          supabaseClient.from('seller_shops_profile_public').select('*').in('id',shopIds),
+          supabaseClient.from('seller_products_profile_public').select('*').in('shop_id',shopIds).order('created_at',{ascending:false}).limit(60)
+        ]);
+        if(shopResult.error)throw shopResult.error;
+        if(productResult.error)throw productResult.error;
+        if(request!==followingShelfRequest||activeUser?.id!==userId)return;
+        (shopResult.data||[]).map(mapSellerShop).forEach(shop=>{
+          const existingIndex=shops.findIndex(item=>String(item?.id)===String(shop.id));
+          if(existingIndex>=0)shops[existingIndex]=shop;else shops.push(shop);
+        });
+        const followedProducts=(productResult.data||[]).map(mapSellerProduct).filter(product=>product.stock>0);
+        renderRecommendationShelf('followingProducts',followedProducts,'The shops you follow have no available products yet.',new Set(),true);
+      }catch(error){
+        if(request!==followingShelfRequest||activeUser?.id!==userId)return;
+        console.warn('Could not load products from followed shops.',error);
+        shelf.innerHTML='<p class="recommendation-empty">Could not load these products. <button type="button" class="recommendation-inline-action" onclick="loadFollowingRecommendationShelf()">Try again</button></p>';
+      }
     }
     function recommendationVisitorId(){try{let id=localStorage.getItem('alee-recommendation-visitor');if(!id){id=window.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);});localStorage.setItem('alee-recommendation-visitor',id);}return id;}catch(_){return null;}}
     function recommendationHistoryKey(){return `alee-recommendation-history:${activeUser?.id||'guest'}`;}
@@ -4630,7 +4699,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       const tabButtons = document.querySelectorAll('.recommendation-tab-btn');
       if (!tabButtons.length) return;
       tabButtons.forEach((button) => {
-        button.onclick = () => {
+        button.onclick = async () => {
           tabButtons.forEach((btn) => btn.classList.toggle('active', btn === button));
           if (button.dataset.filter === 'free-shipping') {
             filterFreeShippingProducts();
@@ -4639,6 +4708,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
           const targetId = button.dataset.scrollTarget;
           const target = targetId ? document.getElementById(targetId) : null;
           if (!target) return;
+          if(button.dataset.filter==='following')await loadFollowingRecommendationShelf();
           const search = document.querySelector('.search-bar');
           const categoryBar = document.getElementById('categoryBar');
           const tabsBar = document.getElementById('recommendationTabsBar');
@@ -6032,10 +6102,12 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
         const toAd=row=>{const entry={title:row.title||'',alt:row.alt||row.title||'',link:row.link||''};entry[row.media_type==='video'?'video':'image']=row.media_url;return entry;};
         const homepage=(data||[]).filter(row=>row.placement==='homepage').map(toAd);
         const productAds=(data||[]).filter(row=>row.placement==='product_popup').map(toAd);
+        const displayedBannerId=bannerMediaId(bannerList[activeBannerIndex]);
         bannerList.splice(0,bannerList.length,...homepage);
         productPopupAds.splice(0,productPopupAds.length,...productAds);
-        activeBannerIndex=0;
-        chooseUnseenBannerFor(activeUser);
+        const preservedIndex=bannerList.findIndex(banner=>bannerMediaId(banner)===displayedBannerId);
+        if(preservedIndex>=0){activeBannerIndex=preservedIndex;renderActiveBanner();}
+        else chooseUnseenBannerFor(activeUser);
         heroDots.hidden=bannerList.length<2;
         activeProductPopupAdIndex=0;
         if(document.getElementById('productPopup')?.style.display==='block'&&productPopupAds.length)startProductPopupAds();
@@ -6390,6 +6462,10 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       const counter=document.getElementById('cartCount');
       const quantity=cart.reduce((sum,item)=>sum+Number(item.quantity||0),0);
       if(counter)counter.textContent=String(quantity);
+      const searchCounter=document.getElementById('searchCartCount');
+      if(searchCounter){searchCounter.textContent=quantity>99?'99+':String(quantity);searchCounter.hidden=quantity<1;}
+      const searchCartButton=document.querySelector('.search-cart-button');
+      if(searchCartButton){searchCartButton.setAttribute('aria-label',quantity?`Open shopping cart, ${quantity} item${quantity===1?'':'s'}`:'Open shopping cart');searchCartButton.title=quantity?`Cart (${quantity})`:'Cart';}
       const ordersCount=document.getElementById('ordersCartCount');if(ordersCount)ordersCount.textContent=quantity?`(${quantity})`:'';
     }
 
