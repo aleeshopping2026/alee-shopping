@@ -274,6 +274,89 @@ Deno.serve(async (request) => {
       }
     }
 
+    if (action === "order_created" || action === "order_status") {
+      const orderId = String(body?.orderId || "");
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
+        return response(400, { error: "The order ID is invalid." }, siteUrl.origin);
+      }
+      const { data: order, error: orderError } = await adminClient.from("store_orders")
+        .select("id,shop_id,user_id,customer_name,status")
+        .eq("id", orderId)
+        .maybeSingle();
+      if (orderError) throw new Error("Could not check this order: " + orderError.message);
+      if (!order) return response(404, { error: "The order was not found." }, siteUrl.origin);
+
+      let shopOwnerId: string | null = null;
+      let shopName = "ALEE SHOPPING";
+      if (order.shop_id) {
+        const { data: shop, error: shopError } = await adminClient.from("seller_shops")
+          .select("owner_id,shop_name")
+          .eq("id", order.shop_id)
+          .maybeSingle();
+        if (shopError) throw new Error("Could not check the shop for this order: " + shopError.message);
+        shopOwnerId = shop?.owner_id ? String(shop.owner_id) : null;
+        shopName = String(shop?.shop_name || "the shop");
+      }
+
+      let recipientIds: string[] = [];
+      let title = "";
+      let message = "";
+      let destination = "";
+      if (action === "order_created") {
+        if (order.user_id !== user.id) {
+          return response(403, { error: "Only the buyer who placed this order can trigger its notification." }, siteUrl.origin);
+        }
+        const { data: users, error: usersError } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
+        if (usersError) throw new Error("Could not find the ALEE order inbox account: " + usersError.message);
+        const adminId = users.users.find((item) => String(item.email || "").trim().toLowerCase() === ADMIN_EMAIL)?.id;
+        recipientIds = [shopOwnerId, adminId ? String(adminId) : null]
+          .filter((id): id is string => Boolean(id && id !== user.id));
+        title = "New order received";
+        message = `A customer placed an order at ${shopName}. Open Orders to review it.`;
+        destination = new URL("orders.html", siteUrl).href;
+      } else {
+        const statusLabels: Record<string, string> = {
+          new: "New",
+          confirmed: "Confirmed",
+          processing: "Preparing",
+          shipped: "Shipped",
+          completed: "Completed",
+          cancelled: "Cancelled",
+        };
+        const status = String(body?.status || "");
+        if (!statusLabels[status]) return response(400, { error: "The order status is invalid." }, siteUrl.origin);
+        if (String(order.status) !== status) {
+          return response(409, { error: "The order status has changed. Refresh the order list and try again." }, siteUrl.origin);
+        }
+        const isAdmin = String(user.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+        if (!isAdmin && shopOwnerId !== user.id) {
+          return response(403, { error: "Only the shop owner or ALEE administrator can notify this buyer." }, siteUrl.origin);
+        }
+        recipientIds = order.user_id && order.user_id !== user.id ? [String(order.user_id)] : [];
+        title = "Order update";
+        message = `Your order #${order.id.replace(/-/g, "").slice(0, 8).toUpperCase()} is now ${statusLabels[status]}.`;
+        destination = new URL("index.html", siteUrl).href;
+      }
+
+      recipientIds = [...new Set(recipientIds)];
+      if (!recipientIds.length) return response(200, { ok: true, skipped: "no_recipients" }, siteUrl.origin);
+      const { data: subscriptions, error: subscriptionError } = await adminClient.from("alee_push_subscriptions")
+        .select("subscription_id")
+        .in("user_id", recipientIds);
+      if (subscriptionError) throw new Error("Could not find subscribed phones: " + subscriptionError.message);
+      const subscriptionIds = [...new Set((subscriptions || []).map((row) => String(row.subscription_id)))];
+      if (!subscriptionIds.length) return response(200, { ok: true, skipped: "no_subscribed_devices" }, siteUrl.origin);
+
+      const sent = await sendOneSignal({
+        include_subscription_ids: subscriptionIds,
+        headings: { en: title },
+        contents: { en: message },
+        url: destination,
+        data: { type: "order", orderId: String(order.id), event: action },
+      });
+      return response(200, { ok: true, id: sent.id || null, recipients: sent.recipients ?? null }, siteUrl.origin);
+    }
+
     return response(400, { error: "Unknown notification action." }, siteUrl.origin);
   } catch (error) {
     console.error("ALEE push error:", error);

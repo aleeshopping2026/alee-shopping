@@ -6682,9 +6682,10 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
           group.items.push({product_id:item.product.sellerProductId||item.product.id,name:item.product.name,price:Number(item.product.price),currency_code:cartCurrencyCode(item.product),quantity:Number(item.quantity),color:item.color||null,size:item.size||null,image_url:item.product.images?.[0]||null,shop_name:productShop.name||'alee shopping'});
           group.total+=Number(item.product.price)*Number(item.quantity);
         });
-        const payloads=[...groups.values()].map(group=>({shop_id:group.shop_id,user_id:activeUser?.id||null,customer_name:name.trim(),customer_address:address.trim(),customer_phone:phone1.trim(),customer_phone2:phone2||null,customer_note:note||null,items:group.items,total:group.total,currency_code:group.currency_code||'LKR',payment_method:'Cash on Delivery',status:'new'}));
+        const payloads=[...groups.values()].map(group=>({id:crypto.randomUUID(),shop_id:group.shop_id,user_id:activeUser?.id||null,customer_name:name.trim(),customer_address:address.trim(),customer_phone:phone1.trim(),customer_phone2:phone2||null,customer_note:note||null,items:group.items,total:group.total,currency_code:group.currency_code||'LKR',payment_method:'Cash on Delivery',status:'new'}));
         const {error}=await supabaseClient.from('store_orders').insert(payloads);
         if(error)throw new Error(`Could not save the order to the website (${error.message}). Check the Supabase order setup.`);
+        if(window.aleePush?.sendOrder)payloads.forEach(order=>window.aleePush.sendOrder(order.id,'created').catch(error=>console.warn('ALEE order push could not be sent.',error)));
         orderItems.forEach(item=>recordRecommendationEvent(item.product.id,'buy'));
         const orderedKeys=new Set(orderItems.map(item=>String(item._cartKey||'')));
         cart=cart.filter(item=>!orderedKeys.has(String(item._cartKey||'')));saveCartItems();updateCart();
@@ -6701,7 +6702,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
     syncCartCount();
   </script>
 <script src="site-theme.js?v=20261114-account-only-theme"></script>
-<script src="alee-push-config.js?v=20261116-domain-fix"></script><script src="alee-push.js?v=20261116-domain-fix"></script>
+<script src="alee-push-config.js?v=20261116-domain-fix"></script><script src="alee-push.js?v=20261202-order-push"></script>
 <script src="chat.js?v=20261112-theme-unified"></script>
 </body>
 </html>
