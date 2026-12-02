@@ -107,6 +107,18 @@ function isValidSubscriptionId(value: unknown): value is string {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
+async function saveSiteNotifications(
+  adminClient: ReturnType<typeof createAdminClient>,
+  rows: Array<Record<string, unknown>>,
+) {
+  if (!rows.length) return;
+  const { error } = await adminClient.from("site_notifications").upsert(rows, {
+    onConflict: "source_key",
+    ignoreDuplicates: true,
+  });
+  if (error) console.error("Could not save in-site notifications. Run site-notifications-schema.sql:", error.message);
+}
+
 Deno.serve(async (request) => {
   let siteUrl: URL;
   try {
@@ -267,6 +279,20 @@ Deno.serve(async (request) => {
       recipientIds = recipientIds.filter((id) => !muted.has(id));
       if (!recipientIds.length) return response(200, { ok: true, skipped: "muted" }, siteUrl.origin);
 
+      const chatUrl = new URL("index.html", siteUrl);
+      chatUrl.searchParams.set("openChat", String(conversation.id));
+      if (!String(message.body || "").startsWith("🛒 New order")) {
+        await saveSiteNotifications(adminClient, recipientIds.map((recipientId) => ({
+          user_id: recipientId,
+          source_key: `chat:${messageId}:${recipientId}`,
+          kind: "message",
+          title: senderName.slice(0, 100),
+          body: messagePreview,
+          href: chatUrl.href,
+          conversation_id: String(conversation.id),
+        })));
+      }
+
       const { data: subscriptions, error: subscriptionError } = await adminClient.from("alee_push_subscriptions")
         .select("subscription_id")
         .in("user_id", recipientIds);
@@ -279,8 +305,6 @@ Deno.serve(async (request) => {
       if (reserve.error?.code === "23505") return response(200, { ok: true, skipped: "already_sent" }, siteUrl.origin);
       if (reserve.error) throw new Error("Could not reserve this chat notification: " + reserve.error.message);
 
-      const chatUrl = new URL("index.html", siteUrl);
-      chatUrl.searchParams.set("openChat", String(conversation.id));
       try {
         const sent = await sendOneSignal({
           include_subscription_ids: subscriptionIds,
@@ -308,7 +332,7 @@ Deno.serve(async (request) => {
         return response(400, { error: "The order ID is invalid." }, siteUrl.origin);
       }
       const { data: order, error: orderError } = await adminClient.from("store_orders")
-        .select("id,shop_id,user_id,customer_name,status")
+        .select("id,shop_id,user_id,customer_name,status,updated_at")
         .eq("id", orderId)
         .maybeSingle();
       if (orderError) throw new Error("Could not check this order: " + orderError.message);
@@ -368,6 +392,17 @@ Deno.serve(async (request) => {
 
       recipientIds = [...new Set(recipientIds)];
       if (!recipientIds.length) return response(200, { ok: true, skipped: "no_recipients" }, siteUrl.origin);
+      await saveSiteNotifications(adminClient, recipientIds.map((recipientId) => ({
+        user_id: recipientId,
+        source_key: action === "order_created"
+          ? `order:created:${order.id}:${recipientId}`
+          : `order:status:${order.id}:${String(order.updated_at || order.status)}:${recipientId}`,
+        kind: action === "order_created" ? "order" : "order_update",
+        title,
+        body: message,
+        href: destination,
+        order_id: String(order.id),
+      })));
       const { data: subscriptions, error: subscriptionError } = await adminClient.from("alee_push_subscriptions")
         .select("subscription_id")
         .in("user_id", recipientIds);

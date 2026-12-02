@@ -1665,6 +1665,7 @@
     }
   </style>
   <link rel="stylesheet" href="site-theme.css?v=20261123-offer-feed-cards">
+  <link rel="stylesheet" href="site-notifications.css?v=20261202-notification-center">
 </head>
 <body class="has-top-searches">
   <div class="site-loader" id="siteLoader" aria-live="polite"><div class="site-loader-ring"><img src="assets/alee-logo.png" alt=""></div><span>Loading aleeshopping…</span></div>
@@ -1713,6 +1714,7 @@
         <button class="header-account-button" type="button" onclick="openCurrentAccount()"><i class="fa-regular fa-user"></i> My Account</button>
         <button class="header-chat-button" type="button" onclick="openMessagesForCurrentRole()"><i class="fa-regular fa-comments"></i> Messages</button>
         <button class="cart-btn" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+        <button type="button" class="site-notification-button" aria-label="Notifications" title="Notifications"><i class="fa-regular fa-bell" aria-hidden="true"></i><span class="site-notification-count" aria-live="polite" aria-atomic="true" hidden>0</span></button>
         <button type="button" class="support-button" onclick="toggleSupportDropdown(event)" aria-expanded="false" aria-controls="supportDropdown">Help &amp; Support</button>
         <div class="support-dropdown" id="supportDropdown" role="menu">
           <div class="dropdown-item" role="menuitem" onclick="contactSupport('Help Center')"><i class="fa-solid fa-headset"></i> Help Center</div>
@@ -1760,6 +1762,7 @@
         <button type="button" class="search-clear-btn" id="searchClearBtn" onclick="clearProductSearch()" title="Clear search" aria-label="Clear search"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </div>
       <button type="button" class="search-cart-button" onclick="openCart()" aria-label="Open shopping cart" title="Cart"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i><span class="search-cart-count" id="searchCartCount" aria-live="polite" aria-atomic="true" hidden>0</span></button>
+      <button type="button" class="site-notification-button site-notification-button--mobile" aria-label="Notifications" title="Notifications"><i class="fa-regular fa-bell" aria-hidden="true"></i><span class="site-notification-count" aria-live="polite" aria-atomic="true" hidden>0</span></button>
       <div class="search-extras" id="searchExtras">
         <div class="top-searches" id="topSearches">
           <span class="top-search-label"><i class="fa-solid fa-fire"></i> Top Searches</span>
@@ -6707,6 +6710,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
 <script src="site-theme.js?v=20261114-account-only-theme"></script>
 <script src="alee-push-config.js?v=20261116-domain-fix"></script><script src="alee-push.js?v=20261202-order-push"></script>
 <script src="chat.js?v=20261112-theme-unified"></script>
+<script src="site-notifications.js?v=20261202-notification-center"></script>
 </body>
 </html>
 
