@@ -103,9 +103,8 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('seller-reels', 'seller-reels', true, 52428800, array['video/mp4','video/webm','video/quicktime'])
 on conflict (id) do update set public = true, file_size_limit = 52428800,
   allowed_mime_types = array['video/mp4','video/webm','video/quicktime'];
+-- Public object URLs work without a SELECT policy; do not expose bucket listings.
 drop policy if exists "Anyone can view seller reel videos" on storage.objects;
-create policy "Anyone can view seller reel videos" on storage.objects for select
-  using (bucket_id = 'seller-reels');
 drop policy if exists "Shop owners can upload reel videos" on storage.objects;
 create policy "Shop owners can upload reel videos" on storage.objects for insert to authenticated
   with check (bucket_id = 'seller-reels' and (storage.foldername(name))[1] = (select auth.uid())::text);

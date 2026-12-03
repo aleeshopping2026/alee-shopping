@@ -242,9 +242,8 @@ values ('seller-uploads', 'seller-uploads', true, 10485760,
 on conflict (id) do update set public = true, file_size_limit = 10485760,
   allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif','image/avif'];
 
+-- Public object URLs work without a SELECT policy; do not expose bucket listings.
 drop policy if exists "Anyone can read seller photos" on storage.objects;
-create policy "Anyone can read seller photos" on storage.objects
-  for select to anon, authenticated using (bucket_id = 'seller-uploads');
 drop policy if exists "Seller can upload photos into own folder" on storage.objects;
 create policy "Seller can upload photos into own folder" on storage.objects
   for insert to authenticated with check (
@@ -297,3 +296,12 @@ drop policy if exists "Signed-in shoppers can report shops" on public.shop_profi
 create policy "Signed-in shoppers can report shops" on public.shop_profile_reports
   for insert to authenticated with check (reporter_id = (select auth.uid()));
 grant insert on public.shop_profile_reports to authenticated;
+
+-- Keep the public catalog security migration when re-running this base schema.
+do $public_catalog_security$
+begin
+  if to_regprocedure('public.refresh_public_catalog_views()') is not null then
+    perform public.refresh_public_catalog_views();
+  end if;
+end
+$public_catalog_security$;

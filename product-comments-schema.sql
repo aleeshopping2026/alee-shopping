@@ -39,9 +39,8 @@ values ('product-comment-images', 'product-comment-images', true, 8388608,
 on conflict (id) do update set public = true, file_size_limit = 8388608,
   allowed_mime_types = excluded.allowed_mime_types;
 
+-- Public object URLs work without a SELECT policy; do not expose bucket listings.
 drop policy if exists "Public can view product comment photos" on storage.objects;
-create policy "Public can view product comment photos"
-  on storage.objects for select using (bucket_id = 'product-comment-images');
 drop policy if exists "Users can upload their product comment photos" on storage.objects;
 create policy "Users can upload their product comment photos"
   on storage.objects for insert to authenticated

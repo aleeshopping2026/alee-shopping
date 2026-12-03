@@ -34,3 +34,11 @@ from public.seller_shops s
 left join public.shop_verified_badges b on b.shop_id = s.id
   and (b.expires_at is null or b.expires_at > now());
 grant select on public.seller_shops_profile_public to anon, authenticated;
+
+do $public_catalog_security$
+begin
+  if to_regprocedure('public.refresh_public_catalog_views()') is not null then
+    perform public.refresh_public_catalog_views();
+  end if;
+end
+$public_catalog_security$;

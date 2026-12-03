@@ -115,4 +115,12 @@ revoke all on function public.get_my_seller_profile_viewers(uuid) from public;
 grant execute on function public.get_seller_profile_view_count(uuid) to authenticated;
 grant execute on function public.get_my_seller_profile_viewers(uuid) to authenticated;
 
+do $public_catalog_security$
+begin
+  if to_regprocedure('public.refresh_public_catalog_views()') is not null then
+    perform public.refresh_public_catalog_views();
+  end if;
+end
+$public_catalog_security$;
+
 notify pgrst, 'reload schema';

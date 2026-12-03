@@ -49,9 +49,8 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('platform-posts', 'platform-posts', true, 52428800, array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'])
 on conflict (id) do update set public = true, file_size_limit = 52428800,
   allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'];
+-- Public object URLs work without a SELECT policy; do not expose bucket listings.
 drop policy if exists "Anyone can read platform post images" on storage.objects;
-create policy "Anyone can read platform post images" on storage.objects for select
-  using (bucket_id = 'platform-posts');
 drop policy if exists "Signed-in users can upload platform post images" on storage.objects;
 create policy "Signed-in users can upload platform post images" on storage.objects for insert to authenticated
   with check (bucket_id = 'platform-posts' and (storage.foldername(name))[1] = (select auth.uid())::text);

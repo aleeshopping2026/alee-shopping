@@ -249,4 +249,12 @@ revoke all on function public.admin_set_shop_lock(uuid, boolean, text) from publ
 grant execute on function public.admin_list_shop_access() to authenticated;
 grant execute on function public.admin_set_shop_lock(uuid, boolean, text) to authenticated;
 
+do $public_catalog_security$
+begin
+  if to_regprocedure('public.refresh_public_catalog_views()') is not null then
+    perform public.refresh_public_catalog_views();
+  end if;
+end
+$public_catalog_security$;
+
 notify pgrst, 'reload schema';

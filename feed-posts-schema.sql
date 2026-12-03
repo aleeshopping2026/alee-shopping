@@ -182,9 +182,8 @@ values ('feed-posts', 'feed-posts', true, 10485760,
 on conflict (id) do update set public = true, file_size_limit = 10485760,
   allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif','image/avif'];
 
+-- Public object URLs work without a SELECT policy; do not expose bucket listings.
 drop policy if exists "Anyone can view Feed photos" on storage.objects;
-create policy "Anyone can view Feed photos" on storage.objects
-  for select to anon, authenticated using (bucket_id = 'feed-posts');
 drop policy if exists "Shop owners can upload Feed photos" on storage.objects;
 create policy "Shop owners can upload Feed photos" on storage.objects
   for insert to authenticated with check (
