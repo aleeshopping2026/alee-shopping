@@ -124,6 +124,9 @@
     #accountModal .account-form .btn{min-height:44px;margin-top:4px;padding:10px 14px;border:1px solid #17191d;border-radius:7px;background:#17191d;color:#fff;font-size:13px;font-weight:700;box-shadow:none}
     #accountModal .account-form .btn:hover{background:#30343b;border-color:#30343b}
     #accountModal .account-status{color:#606671;font-size:11px}
+    #accountModal .account-captcha{display:flex;justify-content:center;margin:0 0 12px;min-height:65px}
+    #accountModal .account-captcha[hidden]{display:none!important}
+    #accountModal .account-captcha-status{margin:0 0 4px;color:#606671;text-align:center}
     @media(max-width:480px){#accountModal{padding:14px}#accountModal .account-card{padding:28px 20px 22px;border-radius:14px}}
 
     /* --- SHOP PAGE STYLES --- */
@@ -1680,6 +1683,12 @@
       <div class="account-tabs" id="accountTabs" role="tablist" aria-label="Account access">
         <button class="account-tab active" id="signInTab" type="button" onclick="showAccountForm('signin')">Sign In</button>
         <button class="account-tab" id="signUpTab" type="button" onclick="showAccountForm('signup')">Create Account</button>
+      </div>
+      <div class="account-captcha" id="accountCaptchaWrap" hidden>
+        <div>
+          <div id="accountTurnstile"></div>
+          <p class="account-helper account-captcha-status" id="accountTurnstileStatus" role="status" aria-live="polite"></p>
+        </div>
       </div>
       <form id="signInForm" class="account-form active" onsubmit="signInWithEmail(event)">
         <input id="signInEmail" type="email" placeholder="Email address" autocomplete="email" required>
@@ -3302,6 +3311,90 @@
       finally {button.disabled=false;}
     }
 
+    const ALEE_TURNSTILE_SITE_KEY = '0x4AAAAAAGcv0H1iny5hFYss';
+    let accountTurnstileScriptPromise = null;
+    let accountTurnstileWidgetId = null;
+    let accountTurnstileToken = '';
+    let accountTurnstileTokenAt = 0;
+
+    function loadAccountTurnstile() {
+      if (window.turnstile) return Promise.resolve(window.turnstile);
+      if (accountTurnstileScriptPromise) return accountTurnstileScriptPromise;
+      accountTurnstileScriptPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.defer = true;
+        script.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile did not initialize.'));
+        script.onerror = () => {
+          accountTurnstileScriptPromise = null;
+          reject(new Error('Turnstile could not be loaded.'));
+        };
+        document.head.appendChild(script);
+      });
+      return accountTurnstileScriptPromise;
+    }
+
+    function resetAccountTurnstile() {
+      accountTurnstileToken = '';
+      accountTurnstileTokenAt = 0;
+      const status = document.getElementById('accountTurnstileStatus');
+      if (status) status.textContent = '';
+      if (window.turnstile && accountTurnstileWidgetId !== null) {
+        try { window.turnstile.reset(accountTurnstileWidgetId); } catch (_) {}
+      }
+    }
+
+    async function prepareAccountTurnstile() {
+      const wrapper = document.getElementById('accountCaptchaWrap');
+      const modal = document.getElementById('accountModal');
+      if (!wrapper || wrapper.hidden || !modal?.classList.contains('show')) return;
+      try {
+        const turnstile = await loadAccountTurnstile();
+        if (wrapper.hidden || !modal.classList.contains('show')) return;
+        if (accountTurnstileWidgetId !== null) {
+          turnstile.reset(accountTurnstileWidgetId);
+          return;
+        }
+        accountTurnstileWidgetId = turnstile.render('#accountTurnstile', {
+          sitekey: ALEE_TURNSTILE_SITE_KEY,
+          theme: 'light',
+          callback: token => {
+            accountTurnstileToken = token;
+            accountTurnstileTokenAt = Date.now();
+            const status = document.getElementById('accountTurnstileStatus');
+            if (status) status.textContent = 'Security check complete.';
+          },
+          'expired-callback': () => {
+            accountTurnstileToken = '';
+            accountTurnstileTokenAt = 0;
+            const status = document.getElementById('accountTurnstileStatus');
+            if (status) status.textContent = 'Security check expired. Please complete it again.';
+          },
+          'error-callback': () => {
+            accountTurnstileToken = '';
+            accountTurnstileTokenAt = 0;
+            const status = document.getElementById('accountTurnstileStatus');
+            if (status) status.textContent = 'Security check could not load. Refresh the page and try again.';
+          }
+        });
+      } catch (error) {
+        const status = document.getElementById('accountTurnstileStatus');
+        if (status) status.textContent = 'Security check could not load. Refresh the page and try again.';
+      }
+    }
+
+    function takeAccountTurnstileToken() {
+      if (!accountTurnstileToken || Date.now() - accountTurnstileTokenAt > 240000) {
+        resetAccountTurnstile();
+        return '';
+      }
+      const token = accountTurnstileToken;
+      accountTurnstileToken = '';
+      accountTurnstileTokenAt = 0;
+      return token;
+    }
+
     function showAccountForm(mode) {
       const signIn = mode === 'signin';
       const signUp = mode === 'signup';
@@ -3317,6 +3410,10 @@
         ? 'Create a separate ALEE password. Then use this Gmail and that password to sign in from any device.'
         : 'Sign in with Google or email.';
       document.getElementById('accountStatus').textContent = '';
+      const captchaWrap = document.getElementById('accountCaptchaWrap');
+      captchaWrap.hidden = setPassword;
+      if (setPassword) resetAccountTurnstile();
+      else prepareAccountTurnstile();
     }
 
     function openAccountModal() {
@@ -3342,6 +3439,7 @@
     }
 
     function closeAccountModal(fromHistory=false,preserveHistory=false) {
+      resetAccountTurnstile();
       document.getElementById('accountModal').classList.remove('show');
       document.getElementById('accountModal').setAttribute('aria-hidden', 'true');
       closeAppUiLayer('accountModal',fromHistory,preserveHistory);
@@ -3372,11 +3470,20 @@
       if (!supabaseClient) { status.textContent = 'Online sign-in is not configured yet. See SETUP.txt.'; return; }
       const button = document.querySelector('#signInForm button[type="submit"]');
       button.disabled = true;
-      status.textContent = 'Signing in...';
       const email = document.getElementById('signInEmail').value.trim();
       const password = document.getElementById('signInPassword').value;
+      const captchaToken = takeAccountTurnstileToken();
+      if (!captchaToken) {
+        status.textContent = 'Complete the security check before signing in.';
+        button.disabled = false;
+        prepareAccountTurnstile();
+        return;
+      }
+      status.textContent = 'Signing in...';
       try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email, password, options: { captchaToken }
+        });
         if (error) throw error;
         setLoggedInUser(data.user);
         closeAccountModal();
@@ -3384,7 +3491,7 @@
         ensurePrivateAccountProfile();
       } catch (err) {
         status.textContent = getEmailAuthErrorMessage(err, 'signin');
-      } finally { button.disabled = false; }
+      } finally { resetAccountTurnstile(); button.disabled = false; }
     }
 
     async function signUpWithEmail(event) {
@@ -3393,11 +3500,20 @@
       if (!supabaseClient) { status.textContent = 'Online sign-in is not configured yet. See SETUP.txt.'; return; }
       const button = document.querySelector('#signUpForm button[type="submit"]');
       button.disabled = true;
-      status.textContent = 'Creating your account...';
       const email = document.getElementById('signUpEmail').value.trim();
       const password = document.getElementById('signUpPassword').value;
+      const captchaToken = takeAccountTurnstileToken();
+      if (!captchaToken) {
+        status.textContent = 'Complete the security check before creating your account.';
+        button.disabled = false;
+        prepareAccountTurnstile();
+        return;
+      }
+      status.textContent = 'Creating your account...';
       try {
-        const { data, error } = await supabaseClient.auth.signUp({ email, password });
+        const { data, error } = await supabaseClient.auth.signUp({
+          email, password, options: { captchaToken }
+        });
         if (error) throw error;
         if (data.session && data.user) {
           setLoggedInUser(data.user);
@@ -3411,7 +3527,7 @@
         }
       } catch (err) {
         status.textContent = getEmailAuthErrorMessage(err, 'signup');
-      } finally { button.disabled = false; }
+      } finally { resetAccountTurnstile(); button.disabled = false; }
     }
 
     async function saveAccountPassword(event) {
