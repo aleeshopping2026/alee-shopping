@@ -18,7 +18,7 @@
     .back-button{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:0;border-radius:50%;background:#fff1e7;color:#c94d00;font-size:18px;text-decoration:none}
     .policy-header h1{margin:0;font-size:21px;font-weight:800}
     .policy-tabs{display:flex;position:sticky;top:64px;z-index:4;background:linear-gradient(110deg,#df4f00 0%,#ff8b38 100%);box-shadow:0 3px 12px #9a3e0024}
-    .policy-tab{position:relative;display:flex;justify-content:center;align-items:center;min-height:54px;flex:1;padding:10px 12px;border:0;background:transparent;color:#fff;font:700 14px/1.3 Arial,Helvetica,sans-serif;text-align:center;cursor:pointer}
+    .policy-tab{position:relative;display:flex;justify-content:center;align-items:center;min-height:54px;flex:1;padding:10px 12px;border:0;background:transparent;color:#fff;font:700 14px/1.3 Arial,Helvetica,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
     .policy-tab[aria-selected="true"]::after{position:absolute;right:14px;bottom:0;left:14px;height:4px;border-radius:4px 4px 0 0;background:#fff;content:""}
     .policy-tab:focus-visible,.back-button:focus-visible{outline:3px solid #172033;outline-offset:2px}
     main{width:min(940px,100%);margin:24px auto 48px;padding:0 18px}
@@ -52,19 +52,21 @@
     <h1>Policies</h1>
   </header>
   <nav class="policy-tabs" role="tablist" aria-label="Policies">
-    <button class="policy-tab" id="privacyTab" type="button" role="tab" aria-selected="true" aria-controls="privacyPanel">Privacy Policy</button>
-    <button class="policy-tab" id="termsTab" type="button" role="tab" aria-selected="false" aria-controls="termsPanel" tabindex="-1">Terms &amp; Conditions</button>
+    <a class="policy-tab" id="privacyTab" href="?section=privacy" data-section="privacy" role="tab" aria-selected="true" aria-controls="privacyPanel">Privacy Policy</a>
+    <a class="policy-tab" id="termsTab" href="?section=terms" data-section="terms" role="tab" aria-selected="false" aria-controls="termsPanel" tabindex="-1">Business Terms &amp; Conditions</a>
+    <a class="policy-tab" id="returnsTab" href="?section=returns" data-section="returns" role="tab" aria-selected="false" aria-controls="returnsPanel" tabindex="-1">Return &amp; Refund Policy</a>
   </nav>
   <main>
     <article class="policy-panel" id="privacyPanel" role="tabpanel" aria-labelledby="privacyTab">
       <h2>PRIVACY POLICY</h2>
-      <p><strong>Last updated: 25 November 2026</strong></p>
+      <p><strong>Last updated: 9 December 2026</strong></p>
       <p>This Privacy Policy explains how alee shopping (“we”, “us”) handles information when you visit <a class="contact-link" href="https://www.aleeshopping.com">www.aleeshopping.com</a>, create an account, shop, sell, post, or message through our marketplace. It applies to the website and related features.</p>
 
       <h3>1. Information we collect</h3>
       <p class="clause"><strong>Account and sign-in details.</strong> Depending on how you sign in, we process your email address, phone number, account identifier, display name, and profile image. Email/password and phone verification are handled through Supabase Auth. We do not receive your Google password.</p>
       <p class="clause"><strong>Google sign-in information.</strong> If you choose “Continue with Google”, Google shares the basic account details you authorize, such as your Google account identifier, name, email address, and profile image. We use these details to create or access your alee shopping account, identify your profile, and keep your sign-in secure.</p>
       <p class="clause"><strong>Orders and shop information.</strong> When you place or manage an order, we process details such as your name, delivery address, phone numbers, order items, selected options, amount, payment method, and order notes/status. Seller accounts may provide shop names, contact details, logos, listings, and other profile information.</p>
+      <p class="clause"><strong>Promotion payments.</strong> If you pay for a banner, advertisement, or verified badge, ALEE processes your billing name, email, phone number, billing address, and promotion request to create the PayHere checkout and manage your request. PayHere processes the payment and card details. ALEE receives the payment status and reference, and does not store card numbers or security codes.</p>
       <p class="clause"><strong>Content and messages.</strong> We process product listings, shop profiles, feed posts, comments, reviews, uploaded photos, messages, and attachments that you choose to submit or send.</p>
       <p class="clause"><strong>Use of the site and technical details.</strong> We may record searches, product views, favorites, and interactions to provide search, recommendations, and marketplace features. Your browser also sends basic technical information, such as device/browser details and IP address, to the website and service providers. We request approximate country information from IPAPI to select a country and currency.</p>
 
@@ -75,7 +77,7 @@
       <h3>3. Who can see information</h3>
       <p class="clause"><strong>Relevant shops.</strong> When you place an order, the shop receiving it can see the customer and order details needed to review and fulfil that order, including your name, contact number, delivery address, items, and notes.</p>
       <p class="clause"><strong>Other users.</strong> Shop profiles, listings, and feed posts are public. Comments and reviews may be visible with the related post or product. Messages are available to the conversation participants and are stored to provide the messaging service.</p>
-      <p class="clause"><strong>Service providers.</strong> We use Supabase for authentication, database, file storage, and real-time features; Google when you choose Google sign-in; OneSignal if you enable browser notifications; and IPAPI for approximate country detection. These providers process information to provide their services under their own privacy terms. If you choose to open WhatsApp or another external link, that service’s privacy policy applies.</p>
+      <p class="clause"><strong>Service providers.</strong> We use Supabase for authentication, database, file storage, and real-time features; Google when you choose Google sign-in; OneSignal if you enable browser notifications; PayHere for paid promotion payments; and IPAPI for approximate country detection. These providers process information to provide their services under their own privacy terms. If you choose to open WhatsApp or another external link, that service’s privacy policy applies.</p>
       <p class="clause">We do not sell personal information. We may disclose information where needed to protect users or the service, or where disclosure is required by law.</p>
 
       <h3>4. Public posts and private messages</h3>
@@ -129,26 +131,48 @@
       <p class="clause">5.4. Please check your parcel at the time of delivery.</p>
 
       <h3>6. RETURN &amp; REFUND</h3>
+      <p class="clause">See the separate <a class="contact-link" href="?section=returns">Return &amp; Refund Policy</a> for return and refund details.</p>
       <p class="clause">6.1. You can request a return within 3 days of receiving your order if you received a damaged product, wrong product, or defective product.</p>
       <p class="clause">6.2. Product must be in original condition, with original packaging.</p>
       <p class="clause">6.3. To return, take a photo / video and send it to WhatsApp: <a class="contact-link" href="https://wa.me/94761389936">076 138 9936</a> within 3 days.</p>
       <p class="clause">6.4. If replacement is not available, a full refund will be given via Bank Transfer within 3 - 5 working days.</p>
       <p class="clause">6.5. No return for change of mind or after 3 days.</p>
 
-      <h3>7. CONTACT US</h3>
-      <p class="clause">aleeshopping, WhatsApp: <a class="contact-link" href="https://wa.me/94761389936">076 138 9936</a>, Website: <a class="contact-link" href="https://www.aleeshopping.com">www.aleeshopping.com</a>, Last Updated: 16 November 2026</p>
+      <h3>7. PAID ADVERTISEMENTS &amp; VERIFIED BADGES</h3>
+      <p class="clause">7.1. Paid advertisement, homepage banner, popup, and verified badge requests are reviewed by ALEE. Payment alone does not guarantee approval or publication.</p>
+      <p class="clause">7.2. Approved requests are published for the duration selected at checkout.</p>
+      <p class="clause">7.3. If ALEE rejects a paid request, ALEE will arrange its refund separately through PayHere. Processing time depends on PayHere and the payment provider.</p>
+
+      <h3>8. CONTACT US</h3>
+      <p class="clause">aleeshopping, WhatsApp: <a class="contact-link" href="https://wa.me/94761389936">076 138 9936</a>, Website: <a class="contact-link" href="https://www.aleeshopping.com">www.aleeshopping.com</a>, Last Updated: 9 December 2026</p>
+    </article>
+
+    <article class="policy-panel" id="returnsPanel" role="tabpanel" aria-labelledby="returnsTab" hidden>
+      <h2>RETURN &amp; REFUND POLICY</h2>
+      <p><strong>Last updated: 9 December 2026</strong></p>
+      <h3>Product orders</h3>
+      <p class="clause">1. You can request a return within 3 days of receiving an order if the product is damaged, wrong, or defective.</p>
+      <p class="clause">2. The product must be in its original condition and packaging.</p>
+      <p class="clause">3. Send a photo or video and your order details to <a class="contact-link" href="https://wa.me/94761389936">ALEE Customer Care on WhatsApp (076 138 9936)</a> within 3 days of delivery.</p>
+      <p class="clause">4. If a replacement is unavailable, a refund will be made by bank transfer within 3–5 working days.</p>
+      <p class="clause">5. Change-of-mind returns and requests made after 3 days are not accepted.</p>
+      <h3>Paid advertisements and verified badge requests</h3>
+      <p class="clause">Paid requests are reviewed before publication. Payment does not guarantee that a request will be approved. If ALEE rejects a paid request, ALEE will arrange the refund separately through PayHere. Processing time depends on PayHere and the payment provider. Contact ALEE with the payment or request reference if you need help.</p>
+      <h3>Contact</h3>
+      <p class="clause">For returns, refunds, or paid promotion requests, contact <a class="contact-link" href="https://wa.me/94761389936">ALEE Customer Care on WhatsApp (076 138 9936)</a>.</p>
     </article>
   </main>
   <script>
     const policyTabs=[...document.querySelectorAll('[role="tab"]')];
     const policyPanels=[...document.querySelectorAll('[role="tabpanel"]')];
-    function activatePolicyTab(tab,focus=false){
+    function activatePolicyTab(tab,focus=false,updateUrl=true){
       policyTabs.forEach(item=>{const active=item===tab;item.setAttribute('aria-selected',String(active));item.tabIndex=active?0:-1;});
       policyPanels.forEach(panel=>{panel.hidden=panel.id!==tab.getAttribute('aria-controls');});
+      if(updateUrl){const url=new URL(location.href);url.searchParams.set('section',tab.id==='returnsTab'?'returns':tab.id==='termsTab'?'terms':'privacy');history.replaceState(null,'',url.pathname+url.search+url.hash);}
       if(focus)tab.focus();
     }
     policyTabs.forEach((tab,index)=>{
-      tab.addEventListener('click',()=>activatePolicyTab(tab));
+      tab.addEventListener('click',event=>{event.preventDefault();activatePolicyTab(tab);});
       tab.addEventListener('keydown',event=>{
         if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
         event.preventDefault();
@@ -156,6 +180,9 @@
         activatePolicyTab(policyTabs[next],true);
       });
     });
+    const requestedSection=new URLSearchParams(location.search).get("section");
+    const initialTab=requestedSection==="returns"?document.getElementById("returnsTab"):requestedSection==="terms"?document.getElementById("termsTab"):document.getElementById("privacyTab");
+    activatePolicyTab(initialTab,false,false);
   </script>
 </body>
 </html>
