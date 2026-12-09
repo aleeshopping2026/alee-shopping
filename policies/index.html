@@ -52,9 +52,9 @@
     <h1>Policies</h1>
   </header>
   <nav class="policy-tabs" role="tablist" aria-label="Policies">
-    <a class="policy-tab" id="privacyTab" href="?section=privacy" data-section="privacy" role="tab" aria-selected="true" aria-controls="privacyPanel">Privacy Policy</a>
-    <a class="policy-tab" id="termsTab" href="?section=terms" data-section="terms" role="tab" aria-selected="false" aria-controls="termsPanel" tabindex="-1">Business Terms &amp; Conditions</a>
-    <a class="policy-tab" id="returnsTab" href="?section=returns" data-section="returns" role="tab" aria-selected="false" aria-controls="returnsPanel" tabindex="-1">Return &amp; Refund Policy</a>
+    <a class="policy-tab" id="privacyTab" href="/privacy-policy.html" data-section="privacy" role="tab" aria-selected="true" aria-controls="privacyPanel">Privacy Policy</a>
+    <a class="policy-tab" id="termsTab" href="/business-terms.html" data-section="terms" role="tab" aria-selected="false" aria-controls="termsPanel" tabindex="-1">Business Terms &amp; Conditions</a>
+    <a class="policy-tab" id="returnsTab" href="/return-policy.html" data-section="returns" role="tab" aria-selected="false" aria-controls="returnsPanel" tabindex="-1">Return &amp; Refund Policy</a>
   </nav>
   <main>
     <article class="policy-panel" id="privacyPanel" role="tabpanel" aria-labelledby="privacyTab">
@@ -131,7 +131,7 @@
       <p class="clause">5.4. Please check your parcel at the time of delivery.</p>
 
       <h3>6. RETURN &amp; REFUND</h3>
-      <p class="clause">See the separate <a class="contact-link" href="?section=returns">Return &amp; Refund Policy</a> for return and refund details.</p>
+      <p class="clause">See the separate <a class="contact-link" href="/return-policy.html">Return &amp; Refund Policy</a> for return and refund details.</p>
       <p class="clause">6.1. You can request a return within 3 days of receiving your order if you received a damaged product, wrong product, or defective product.</p>
       <p class="clause">6.2. Product must be in original condition, with original packaging.</p>
       <p class="clause">6.3. To return, take a photo / video and send it to WhatsApp: <a class="contact-link" href="https://wa.me/94761389936">076 138 9936</a> within 3 days.</p>
@@ -172,7 +172,7 @@
       if(focus)tab.focus();
     }
     policyTabs.forEach((tab,index)=>{
-      tab.addEventListener('click',event=>{event.preventDefault();activatePolicyTab(tab);});
+      tab.addEventListener('click',()=>activatePolicyTab(tab));
       tab.addEventListener('keydown',event=>{
         if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
         event.preventDefault();

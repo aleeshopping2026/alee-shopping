@@ -2,9 +2,9 @@ ALEE Shopping — PayHere ගෙවීම් සැකසුම
 ========================================
 
 PayHere Activation Form සඳහා public policy URLs (GitHub Pages deploy වූ පසු):
-- Return Policy: https://www.aleeshopping.com/policies/?section=returns
-- Privacy Policy: https://www.aleeshopping.com/policies/?section=privacy
-- Business Terms & Conditions: https://www.aleeshopping.com/policies/?section=terms
+- Return Policy: https://www.aleeshopping.com/return-policy.html
+- Privacy Policy: https://www.aleeshopping.com/privacy-policy.html
+- Business Terms & Conditions: https://www.aleeshopping.com/business-terms.html
 
 මෙම feature එකෙන් Country Ad, Homepage Banner, Product Popup සහ Verified Badge සඳහා USD ගෙවීම් PayHere checkout එකෙන් ගන්න පුළුවන්. Offer එකට දැනට ස්ථිර මිලක් නැති නිසා එය තවමත් WhatsApp හරහා මිල තහවුරු කරගනී.
 
