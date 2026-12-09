@@ -1,2 +1,8 @@
 [functions.alee-push]
 verify_jwt = true
+
+[functions.ad-payments]
+verify_jwt = true
+
+[functions.payhere-notify]
+verify_jwt = false

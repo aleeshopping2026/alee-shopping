@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ff6900">
+  <title>Paid Ad Requests | aleeshopping</title>
+  <link rel="stylesheet" href="site-theme.css?v=20261116-close-controls">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#172033;font:15px/1.5 system-ui,Arial}
+    .wrap{max-width:1050px;margin:24px auto;padding:0 16px}.top,.notice,.request{background:#fff;border:1px solid #e4e7ec;border-radius:16px;padding:18px;margin-bottom:14px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px}.top a{color:#f36b00;font-weight:800;text-decoration:none}.top h1{font-size:21px;margin:0}
+    .notice{background:#fff7ed;border-color:#fed7aa;color:#713f12}.request{display:grid;grid-template-columns:170px minmax(0,1fr) auto;gap:16px;align-items:start}
+    .request img{width:100%;height:120px;object-fit:cover;border-radius:10px;background:#f2f4f7}.details h2{margin:0 0 6px;font-size:18px}.details p{margin:5px 0;color:#475467;white-space:pre-wrap;overflow-wrap:anywhere}.meta{font-size:13px;color:#667085}.amount{font-size:20px;font-weight:900;color:#9a4400}.actions{display:grid;gap:8px;min-width:160px}.btn{border:1px solid #d0d5dd;background:#fff;color:#172033;border-radius:9px;padding:10px 12px;font-weight:800;cursor:pointer}.btn.primary{background:#ff6900;color:#fff;border-color:#ff6900}.btn:disabled{opacity:.5}.status{min-height:24px;white-space:pre-wrap;color:#9a4400}.empty{background:#fff;border:1px dashed #d0d5dd;border-radius:14px;padding:24px;text-align:center;color:#667085}[hidden]{display:none!important}
+    @media(max-width:700px){.request{grid-template-columns:88px minmax(0,1fr)}.request img{height:88px}.actions{grid-column:1/-1;grid-template-columns:1fr}.top{align-items:flex-start;flex-wrap:wrap}.top h1{order:3;flex-basis:100%}}
+  </style>
+</head>
+<body data-shared-theme="site">
+  <main class="wrap">
+    <header class="top"><a href="manager-center.html">← Content Managers</a><h1>Paid Ad Requests</h1><span id="signedIn">Checking access…</span></header>
+    <section id="gate" class="notice" hidden></section>
+    <section id="workspace" hidden>
+      <div class="notice">Only approve after checking the promotion image, destination and (for a verified badge) the shop. Approval publishes the paid promotion. If you reject a paid request, process any refund separately in PayHere. Card details are never shown here.</div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div id="requests"><div class="empty">Loading paid requests…</div></div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="backend-config.js"></script>
+  <script>
+  (()=>{
+    const admins=['aleeshopping2026@gmail.com','aleeshopping@gmail.com'];
+    const client=window.aleeSupabase,gate=document.getElementById('gate'),workspace=document.getElementById('workspace'),root=document.getElementById('requests'),status=document.getElementById('status');
+    const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    async function load(){
+      root.innerHTML='<div class="empty">Loading paid requests…</div>';
+      const {data,error}=await client.from('ad_payment_orders').select('id,user_id,shop_id,shop_name,ad_type,title,description,link_url,media_url,country_code,duration_unit,duration_quantity,amount_usd,currency,status,advertiser_name,advertiser_email,advertiser_phone,paid_at,created_at').eq('status','paid_review').order('paid_at',{ascending:false}).limit(100);
+      if(error){root.innerHTML='<div class="empty">Could not load requests. Run ad-payments-schema.sql and check its host read policy.<br>'+esc(error.message)+'</div>';return;}
+      if(!data?.length){root.innerHTML='<div class="empty">There are no paid requests waiting for review.</div>';return;}
+      root.innerHTML=data.map(row=>`<article class="request" data-id="${esc(row.id)}"><img src="${esc(row.media_url)}" alt="Promotion image" loading="lazy" onerror="this.src='assets/alee-app-icon-192.png'"><div class="details"><h2>${esc(row.title)} · ${esc(row.ad_type==='verified'?'Verified badge':row.ad_type)}</h2><p>${esc(row.description)}</p><p class="meta">Advertiser: ${esc(row.advertiser_name)} · ${esc(row.advertiser_email)} · ${esc(row.advertiser_phone)}</p><p class="meta">Shop: ${esc(row.shop_name||'No shop')} · ${esc(row.country_code)} · ${esc(row.duration_quantity)} ${esc(row.duration_unit)}${Number(row.duration_quantity)===1?'':'s'}</p><p class="meta">Paid ${row.paid_at?esc(new Date(row.paid_at).toLocaleString()):'via PayHere'}</p><p><a href="${esc(row.link_url)}" target="_blank" rel="noopener">Open destination</a></p></div><div class="actions"><div class="amount">${esc(row.currency)} $${Number(row.amount_usd).toFixed(2)}</div><button class="btn primary" type="button" data-approve>Approve &amp; publish</button><button class="btn" type="button" data-reject>Reject request</button></div></article>`).join('');
+      root.querySelectorAll('[data-approve]').forEach(button=>button.addEventListener('click',()=>approve(button.closest('[data-id]'),button)));
+      root.querySelectorAll('[data-reject]').forEach(button=>button.addEventListener('click',()=>reject(button.closest('[data-id]'),button)));
+    }
+    async function approve(card,button){
+      if(!confirm('Approve and publish this paid promotion? Verified badge requests should be approved only after checking the shop.'))return;
+      button.disabled=true;status.textContent='Publishing approved promotion…';
+      const {data,error}=await client.functions.invoke('ad-payments',{body:{action:'approve',order_id:card.dataset.id}});
+      if(error){const message=error.context?.json?.error||error.message;status.textContent='Could not approve: '+message;button.disabled=false;return;}
+      status.textContent='Approved and published.';await load();
+    }
+    async function reject(card,button){
+      if(!confirm('Reject this paid request? You must process any refund separately in PayHere.'))return;
+      const reason=prompt('Optional reason for the ALEE records:','');if(reason===null)return;
+      button.disabled=true;status.textContent='Marking request as rejected…';
+      const {error}=await client.functions.invoke('ad-payments',{body:{action:'reject',order_id:card.dataset.id,review_note:reason}});
+      if(error){status.textContent='Could not reject: '+error.message;button.disabled=false;return;}
+      status.textContent='Request rejected. Process any refund separately in PayHere.';await load();
+    }
+    (async()=>{
+      if(!client){gate.textContent='Supabase is not configured.';gate.hidden=false;return;}
+      const {data:{session},error}=await client.auth.getSession();const email=String(session?.user?.email||'').toLowerCase();document.getElementById('signedIn').textContent=email||'Not signed in';
+      if(error||!admins.includes(email)){gate.textContent='Host access only. Sign in with an authorized ALEE host account.';gate.hidden=false;return;}
+      workspace.hidden=false;await load();
+    })().catch(error=>{gate.hidden=false;gate.textContent=error?.message||'Could not check host access.';});
+  })();
+  </script>
+  <script src="manager-navigation.js?v=20260620"></script>
+  <script src="site-theme.js?v=20261114-account-only-theme"></script>
+</body>
+</html>

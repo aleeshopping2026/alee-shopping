@@ -3916,7 +3916,7 @@
       if(items.length)renderHubListingCards(kind,body,items);else body.innerHTML=`<div class="hub-empty">Loading ${isOffers?'offers':isApps?'apps':'games'}…</div>`;
       if(cache?.fresh)return;
       if(!supabaseClient){renderHubListingCards(kind,body,items);return;}
-      if(!hubListingLoads[kind])hubListingLoads[kind]=(async()=>{let query=supabaseClient.from('platform_posts').select('id,post_type,title,category,description,link_url,media_url,sort_order,ad_type,created_at').in('post_type',isOffers?['ad']:isApps?['app']:['game']);if(isOffers)query=query.eq('ad_type','offer').order('sort_order',{ascending:true}).order('created_at',{ascending:false});else query=query.order('created_at',{ascending:false});const {data:posts,error}=await query.limit(100);if(error)throw error;writeHubListingCache(kind,posts||[]);return posts||[];})().finally(()=>{delete hubListingLoads[kind];});
+      if(!hubListingLoads[kind])hubListingLoads[kind]=(async()=>{let query=supabaseClient.from('platform_posts').select('id,post_type,title,category,description,link_url,media_url,sort_order,ad_type,created_at,expires_at').in('post_type',isOffers?['ad']:isApps?['app']:['game']);if(isOffers)query=query.eq('ad_type','offer').order('sort_order',{ascending:true}).order('created_at',{ascending:false});else query=query.order('created_at',{ascending:false});const {data:posts,error}=await query.limit(100);if(error)throw error;const activePosts=(posts||[]).filter(post=>!isOffers||!post.expires_at||Date.parse(post.expires_at)>Date.now());writeHubListingCache(kind,activePosts);return activePosts;})().finally(()=>{delete hubListingLoads[kind];});
       try{const posts=await hubListingLoads[kind];if(renderSequence!==hubSectionRenderSequence||activeHubSection!==kind)return;renderHubListingCards(kind,body,[...posts,...localItems]);}catch(error){console.warn('Platform listings could not be refreshed.',error);if(renderSequence===hubSectionRenderSequence&&activeHubSection===kind&&!items.length)body.innerHTML=`<div class="hub-empty">${isOffers?'Offers could not load. Please try again.':`No ${isApps?'apps':'games'} could be loaded right now.`}</div>`;}
     }
 
@@ -5203,7 +5203,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
     }
     let accountCountryFilter='';let accountCountryAds=[];
     function accountShopCountry(shop){if(shop?.countryCode&&countryCatalog.some(c=>c.code===String(shop.countryCode).toUpperCase()))return String(shop.countryCode).toUpperCase();const raw=String(shop?.phone||'').replace(/[^+\d]/g,'');const matches=countryCatalog.filter(c=>raw.startsWith(String(c.dialCode||'').replace(/[^+\d]/g,''))||raw.startsWith(String(c.dialCode||'').replace(/\D/g,''))).sort((a,b)=>String(b.dialCode).length-String(a.dialCode).length);return matches[0]?.code||'LK';}
-    async function loadAccountCountryAds(){if(supabaseClient){try{const {data,error}=await supabaseClient.from('platform_posts').select('id,title,category,description,link_url,media_url,country_code,shop_id,sort_order,ad_type').eq('post_type','ad').eq('ad_type','country').order('sort_order',{ascending:true}).order('created_at',{ascending:false}).limit(100);if(!error)accountCountryAds=data||[];}catch(_){}}renderAccountCountryRail();}
+    async function loadAccountCountryAds(){if(supabaseClient){try{const {data,error}=await supabaseClient.from('platform_posts').select('id,title,category,description,link_url,media_url,country_code,shop_id,sort_order,ad_type,expires_at').eq('post_type','ad').eq('ad_type','country').order('sort_order',{ascending:true}).order('created_at',{ascending:false}).limit(100);if(!error)accountCountryAds=(data||[]).filter(row=>!row.expires_at||Date.parse(row.expires_at)>Date.now());}catch(_){}}renderAccountCountryRail();}
     function renderAccountCountryRail(){
       const root=document.getElementById('accountCountryRail'),filters=document.getElementById('accountCountryFilters');if(!root||!filters)return;
       const countryOf=shop=>accountShopCountry(shop),available=[...new Set(accountCountryAds.map(ad=>ad.country_code||'LK'))];
@@ -6235,11 +6235,11 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
     async function loadSitePromotions() {
       if(!supabaseClient)return;
       try {
-        const {data,error}=await supabaseClient.from('site_promotions').select('placement,media_type,media_url,title,alt,link,sort_order').order('sort_order',{ascending:true}).order('created_at',{ascending:true}).limit(2000);
+        const {data,error}=await supabaseClient.from('site_promotions').select('placement,media_type,media_url,title,alt,link,sort_order,expires_at').order('sort_order',{ascending:true}).order('created_at',{ascending:true}).limit(2000);
         if(error)throw error;
         const toAd=row=>{const entry={title:row.title||'',alt:row.alt||row.title||'',link:row.link||''};entry[row.media_type==='video'?'video':'image']=row.media_url;return entry;};
-        const homepage=(data||[]).filter(row=>row.placement==='homepage').map(toAd);
-        const productAds=(data||[]).filter(row=>row.placement==='product_popup').map(toAd);
+        const activePromotions=(data||[]).filter(row=>!row.expires_at||Date.parse(row.expires_at)>Date.now());const homepage=activePromotions.filter(row=>row.placement==='homepage').map(toAd);
+        const productAds=activePromotions.filter(row=>row.placement==='product_popup').map(toAd);
         const displayedBannerId=bannerMediaId(bannerList[activeBannerIndex]);
         bannerList.splice(0,bannerList.length,...homepage);
         productPopupAds.splice(0,productPopupAds.length,...productAds);
