@@ -45,7 +45,7 @@
   <div class="site-loader" id="siteLoader" aria-live="polite"><div class="loader-ring"><img src="assets/alee-logo.png" alt=""></div><span>Loading shops…</span></div>
   <div class="search-bar"><div class="search-wrap"><button class="search-back-button" type="button" onclick="goBackFromShops()" aria-label="Back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button><i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i><input id="shopSearch" class="search" type="search" placeholder="Search shop name or category…" aria-label="Search shop name or category" autocomplete="off"><button id="clearSearch" class="clear-search" type="button" aria-label="Clear search"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div></div>
   <nav class="shop-category-bar" id="shopCategoryBar" aria-label="Filter shops by category or following"></nav>
-  <main><div class="intro"><div><h1>All shops</h1><p>Find a shop by name or what it sells.</p></div><span id="resultCount" class="result-count" aria-live="polite"></span></div><section class="grid" id="shopGrid" aria-label="All shops"></section></main>
+  <main><div class="intro"><div><h1>All shops</h1></div><span id="resultCount" class="result-count" aria-live="polite"></span></div><section class="grid" id="shopGrid" aria-label="All shops"></section></main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="backend-config.js"></script><script src="shops.js?v=20261113-shop-categories-order"></script><script src="products.js"></script>
   <script>
     const localShops=Array.isArray(window.aleeShops)?window.aleeShops:[];
