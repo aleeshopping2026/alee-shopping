@@ -13,7 +13,12 @@
   }[char]));
   const slug = value => String(value).normalize('NFKD').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'promotion';
   const itemLabel = mode === 'home' ? 'homepage banner' : 'product popup ad';
-  const currentColumns = 'id,placement,media_type,media_url,media_path,title,alt,link,sort_order';
+  function buildCategoryOptions(selected) {
+    return ['<option value="all">All categories (everyone)</option>', ...(window.aleeCategoryGroups || []).map(category =>
+      '<option value="' + esc(category.id) + '" ' + (category.id === selected ? 'selected' : '') + '>' + esc(category.label) + '</option>'
+    )].join('');
+  }
+  const currentColumns = 'id,placement,media_type,media_url,media_path,title,alt,link,target_category,sort_order';
 
   function toEntry(row) {
     const entry = {
@@ -21,7 +26,8 @@
       mediaPath: row.media_path || '',
       title: row.title || row.alt || '',
       alt: row.alt || row.title || '',
-      link: row.link || ''
+      link: row.link || '',
+      targetCategory: row.target_category || 'all'
     };
     entry[row.media_type === 'video' ? 'video' : 'image'] = row.media_url;
     return entry;
@@ -45,6 +51,8 @@
         gate('Sign in with an authorized aleeshopping host Gmail account.');
         return;
       }
+      const addCategorySelect = document.querySelector('#addForm [name="target_category"]');
+      if (addCategorySelect) addCategorySelect.innerHTML = buildCategoryOptions('all');
 
       const { data, error } = await client.from('site_promotions')
         .select(currentColumns).eq('placement', placement)
@@ -74,6 +82,7 @@
         <div class="fields">
           <label>Title / description<input data-title value="${esc(title)}" maxlength="120"></label>
           <label>Destination link<input data-link type="url" value="${esc(entry.link)}" placeholder="https://…"></label>
+          ${mode === 'home' ? '<label>Show to customers browsing<select data-target-category>' + buildCategoryOptions(entry.targetCategory) + '</select></label>' : ''}
           <label>Replace media<input data-replace type="file" accept="image/*,video/mp4,video/webm,video/quicktime"></label>
         </div>
         <div class="controls"><span class="rank">Order ${index + 1}</span>
@@ -141,10 +150,11 @@
   async function saveEntry(index, card) {
     const title = card.querySelector('[data-title]').value.trim();
     const link = card.querySelector('[data-link]').value.trim();
+    const targetCategory = mode === 'home' ? (card.querySelector('[data-target-category]')?.value || 'all') : 'all';
     if (!validateLink(link)) { status.textContent = 'Use an http:// or https:// destination link.'; return; }
     status.textContent = 'Saving changes…';
     try {
-      const { data, error } = await client.from('site_promotions').update({ title, alt: title, link })
+      const { data, error } = await client.from('site_promotions').update({ title, alt: title, link, target_category: targetCategory })
         .eq('id', entries[index].id).select(currentColumns).single();
       if (error) throw error;
       entries[index] = toEntry(data);
@@ -206,6 +216,7 @@
     const file = form.elements.media.files[0];
     const title = form.elements.title.value.trim() || file?.name || 'Promotion';
     const link = form.elements.link.value.trim();
+    const targetCategory = mode === 'home' ? (form.elements.target_category?.value || 'all') : 'all';
     if (!file) return;
     if (entries.length >= 2000) { status.textContent = 'The maximum is 2,000 promotions.'; return; }
     if (!validateLink(link)) { status.textContent = 'Use an http:// or https:// destination link.'; return; }
@@ -217,7 +228,7 @@
       uploaded = await uploadMedia(file);
       const { data, error } = await client.from('site_promotions').insert({
         placement, media_type: uploaded.type, media_url: uploaded.url, media_path: uploaded.path,
-        title, alt: title, link, sort_order: entries.length
+        title, alt: title, link, target_category: targetCategory, sort_order: entries.length
       }).select(currentColumns).single();
       if (error) throw error;
       entries.push(toEntry(data));

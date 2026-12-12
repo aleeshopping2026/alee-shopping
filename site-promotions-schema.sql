@@ -9,10 +9,17 @@ create table if not exists public.site_promotions (
   alt text not null default '',
   link text not null default '',
   sort_order integer not null default 0,
+  expires_at timestamptz,
   created_at timestamptz not null default now(),
   constraint site_promotions_media_url_length check (char_length(media_url) between 1 and 2000),
   constraint site_promotions_link_length check (char_length(link) <= 2000)
 );
+
+-- Add category targeting to existing installs without removing saved banners.
+alter table public.site_promotions
+  add column if not exists target_category text not null default 'all';
+alter table public.site_promotions
+  add column if not exists expires_at timestamptz;
 
 alter table public.site_promotions enable row level security;
 grant select on public.site_promotions to anon, authenticated;

@@ -70,7 +70,11 @@
     root.dataset.theme = selected;
     try { localStorage.setItem(storageKey, selected); } catch (_) {}
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', selected === 'dark' ? '#111111' : '#ff6900');
+    const lightThemeColor = meta?.dataset.lightColor || meta?.getAttribute('content') || '#ff6900';
+    if (meta) {
+      if (!meta.dataset.lightColor) meta.dataset.lightColor = lightThemeColor;
+      meta.setAttribute('content', selected === 'dark' ? '#111111' : meta.dataset.lightColor);
+    }
     if (window.aleeChat?.setTheme) window.aleeChat.setTheme(selected);
     document.dispatchEvent(new CustomEvent('alee-theme-change', { detail: { theme: selected } }));
     syncMenu();
@@ -81,7 +85,10 @@
   window.toggleTheme = () => openThemeSettings(document.getElementById('accountThemeToggleBtn'));
   root.dataset.theme = readTheme();
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta && root.dataset.theme === 'dark') meta.setAttribute('content', '#111111');
+  if (meta) {
+    meta.dataset.lightColor ||= meta.getAttribute('content') || '#ff6900';
+    if (root.dataset.theme === 'dark') meta.setAttribute('content', '#111111');
+  }
 
   document.addEventListener('click', event => {
     if (menu && !menu.hidden && !event.target.closest('.site-theme-menu') && !event.target.closest('[data-open-theme-settings]')) closeMenu();
@@ -99,7 +106,10 @@
     const selected = event.newValue === 'dark' ? 'dark' : 'light';
     root.dataset.theme = selected;
     const color = document.querySelector('meta[name="theme-color"]');
-    if (color) color.setAttribute('content', selected === 'dark' ? '#111111' : '#ff6900');
+    if (color) {
+      color.dataset.lightColor ||= color.getAttribute('content') || '#ff6900';
+      color.setAttribute('content', selected === 'dark' ? '#111111' : color.dataset.lightColor);
+    }
     if (window.aleeChat?.setTheme) window.aleeChat.setTheme(selected);
     document.dispatchEvent(new CustomEvent('alee-theme-change', { detail: { theme: selected } }));
     syncMenu();
