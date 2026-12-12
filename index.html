@@ -383,8 +383,9 @@
     .categories-bar { border-bottom:2px solid #111827!important; }
     .cat-btn { border-color:#111827!important; }
 
-    .hero-banner { width:100%; background:#fff; border-bottom:1px solid var(--glass-border); overflow:hidden; position:relative; }
-    .hero-track { display:flex; width:100%; transition:opacity .35s ease; will-change:opacity; }
+    .hero-banner { width:100%; background:#fff; border-bottom:1px solid var(--glass-border); overflow:hidden; position:relative; touch-action:pan-y; }
+    .hero-track { display:flex; width:100%; transform:translateX(0); transition:transform .5s cubic-bezier(.22,.68,0,1); will-change:transform; }
+    @media(prefers-reduced-motion:reduce){.hero-track{transition:none}}
     .hero-slide { display:block; flex:0 0 100%; aspect-ratio:2.3 / 1; background:#fff; overflow:hidden; }
     .hero-slide img, .hero-slide video { display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
     .hero-dots { position:absolute; bottom:10px; left:0; right:0; z-index:2; display:flex; justify-content:center; gap:7px; }
@@ -4470,6 +4471,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
     const bannerList = Array.isArray(window.aleeBanners) ? window.aleeBanners.slice(0, 2000) : [];
     const heroTrack = document.getElementById('heroTrack');
     const heroDots = document.getElementById('heroDots');
+    const heroBanner = document.getElementById('heroBanner');
     const bannerMediaId = banner => String(banner?.video || banner?.image || banner?.alt || '');
     const bannerViewerId = user => user?.id ? `user:${user.id}` : 'guest';
     function rememberDisplayedBanner(index=activeBannerIndex,user=activeUser) {
@@ -4523,20 +4525,82 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
     if (bannerList.length < 2) heroDots.hidden = true;
     window.addEventListener('pageshow',event=>{if(event.persisted&&bannerList.length>1)chooseUnseenBannerFor(activeUser);});
     let bannerChangePending = false;
-    function showBanner(index) {
+    let bannerChangeTimer = 0;
+    function showBanner(index,direction='left') {
       if (!bannerList.length) return;
       const nextIndex = (index + bannerList.length) % bannerList.length;
       if (bannerChangePending || nextIndex === activeBannerIndex) return;
-      const next = bannerList[nextIndex];
-      if (next.video || !next.image) { activeBannerIndex = nextIndex; renderActiveBanner(); return; }
       bannerChangePending = true;
+      const currentIndex = activeBannerIndex;
+      const next = bannerList[nextIndex];
+      const startSlide = () => {
+        if (!bannerChangePending) return;
+        clearTimeout(bannerChangeTimer);
+        const movingRight = direction === 'right';
+        const currentSlide = bannerSlideMarkup(bannerList[currentIndex], currentIndex);
+        const nextSlide = bannerSlideMarkup(next, nextIndex);
+        heroTrack.style.transition = 'none';
+        heroTrack.innerHTML = movingRight ? nextSlide + currentSlide : currentSlide + nextSlide;
+        heroTrack.style.transform = movingRight ? 'translateX(-100%)' : 'translateX(0)';
+        void heroTrack.offsetWidth;
+        heroTrack.style.transition = '';
+        let onEnd;
+        const finish = () => {
+          if (!bannerChangePending) return;
+          clearTimeout(bannerChangeTimer);
+          heroTrack.removeEventListener('transitionend', onEnd);
+          bannerChangePending = false;
+          activeBannerIndex = nextIndex;
+          renderActiveBanner();
+        };
+        onEnd = event => {
+          if (event.target === heroTrack && event.propertyName === 'transform') finish();
+        };
+        heroTrack.addEventListener('transitionend', onEnd);
+        bannerChangeTimer = window.setTimeout(finish, 700);
+        requestAnimationFrame(() => {
+          if (bannerChangePending) heroTrack.style.transform = movingRight ? 'translateX(0)' : 'translateX(-100%)';
+        });
+      };
+      if (next.video || !next.image) { startSlide(); return; }
       const preload = new Image();
-      const commit = () => { bannerChangePending = false; activeBannerIndex = nextIndex; renderActiveBanner(); };
-      preload.onload = commit;
-      preload.onerror = commit;
+      let started = false;
+      const begin = () => {
+        if (started) return;
+        started = true;
+        startSlide();
+      };
+      preload.onload = begin;
+      preload.onerror = begin;
       preload.src = next.image;
-      if (preload.complete) commit();
+      bannerChangeTimer = window.setTimeout(begin, 1200);
+      if (preload.complete) begin();
     }
+    let bannerTouchStartX = null, bannerTouchMoved = false, suppressBannerClick = false;
+    heroBanner.addEventListener('touchstart', event => {
+      if (event.touches.length !== 1) return;
+      bannerTouchStartX = event.touches[0].clientX;
+      bannerTouchMoved = false;
+    }, {passive:true});
+    heroBanner.addEventListener('touchmove', event => {
+      if (bannerTouchStartX === null || !event.touches.length) return;
+      if (Math.abs(event.touches[0].clientX - bannerTouchStartX) > 12) bannerTouchMoved = true;
+    }, {passive:true});
+    heroBanner.addEventListener('touchend', event => {
+      if (bannerTouchStartX === null || !event.changedTouches.length) { bannerTouchStartX = null; return; }
+      const distance = event.changedTouches[0].clientX - bannerTouchStartX;
+      bannerTouchStartX = null;
+      if (Math.abs(distance) < 48 || !bannerTouchMoved) return;
+      suppressBannerClick = true;
+      window.setTimeout(() => { suppressBannerClick = false; }, 400);
+      showBanner(activeBannerIndex + (distance < 0 ? 1 : -1), distance < 0 ? 'left' : 'right');
+    }, {passive:true});
+    heroBanner.addEventListener('click', event => {
+      if (!suppressBannerClick) return;
+      event.preventDefault();
+      event.stopPropagation();
+      suppressBannerClick = false;
+    }, true);
     if (bannerList.length > 1) setInterval(() => showBanner(activeBannerIndex + 1), 2000);
 
     // --- SHOP PRODUCTS & CATEGORY LOGIC ---
