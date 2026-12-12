@@ -82,3 +82,6 @@ Product comment photos and moderation (2026-11-05): after database-schema.sql, r
 Web Push Notifications: මෙම සකස් කිරීමේ ගොනු සහ OneSignal, Supabase SQL, රහස් යතුරු, සේවා කේතය යැවීම, GitHub Pages සහ iPhone/Android පියවර සඳහා ALEE-WEB-PUSH-SETUP-SI.txt බලන්න. මෙම පැකේජයේ OneSignal App ID එක alee-push-config.js තුළ දැනටමත් ඇතුළත් කර ඇත. වෙනත් යෙදුමක් භාවිත කළොත් පමණක් එය යාවත්කාලීන කරන්න. OneSignal REST API Key එක කිසිවිටෙක වෙබ් ගොනුවකට නොදමා Supabase Edge Function Secrets තුළ පමණක් තබන්න.
 
 Home Page product recommendations: Setup steps, schema dependencies, scoring formula, hourly pg_cron schedule, 100-visitor new-item experiment, and the Sponsored payment flow are in RECOMMENDATION-SYSTEM-SETUP-SI.txt. Run product-recommendations-schema.sql as a separate Supabase SQL Editor query after seller-marketplace-schema.sql, product-listing-options-schema.sql, seller-orders-schema.sql and product-comments-schema.sql.
+
+
+PayHere direct payment update (2026-12-09): Country Ad, Popup Ad, Homepage Banner, and Verified Badge requests can use secure PayHere checkout instead of sending those paid requests through WhatsApp. ALEE hosts review each successfully paid request before publishing. Offer pricing still needs manual confirmation. Follow AD-PAYMENTS-SETUP-SI.txt for the SQL, Supabase secrets, Edge Function deployment, sandbox setup, and website files.

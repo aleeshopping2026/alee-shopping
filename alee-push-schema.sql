@@ -44,9 +44,8 @@ values ('alee-push-images', 'alee-push-images', true, 10485760,
 on conflict (id) do update set public = true, file_size_limit = 10485760,
   allowed_mime_types = excluded.allowed_mime_types;
 
+-- Public object URLs work without a SELECT policy; do not expose bucket listings.
 drop policy if exists "Anyone can read ALEE notification images" on storage.objects;
-create policy "Anyone can read ALEE notification images"
-  on storage.objects for select using (bucket_id = 'alee-push-images');
 
 drop policy if exists "Only ALEE main admin can upload notification images" on storage.objects;
 create policy "Only ALEE main admin can upload notification images"

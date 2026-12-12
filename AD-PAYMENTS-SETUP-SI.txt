@@ -1,0 +1,76 @@
+ALEE Shopping — PayHere ගෙවීම් සැකසුම
+========================================
+
+PayHere Activation Form සඳහා public policy URLs (GitHub Pages deploy වූ පසු):
+- Return Policy: https://www.aleeshopping.com/return-policy.html
+- Privacy Policy: https://www.aleeshopping.com/privacy-policy.html
+- Business Terms & Conditions: https://www.aleeshopping.com/business-terms.html
+
+මෙම feature එකෙන් Country Ad, Homepage Banner, Product Popup සහ Verified Badge සඳහා USD ගෙවීම් PayHere checkout එකෙන් ගන්න පුළුවන්. Offer එකට දැනට ස්ථිර මිලක් නැති නිසා එය තවමත් WhatsApp හරහා මිල තහවුරු කරගනී.
+
+ගෙවීම සාර්ථක වූ පමණින් අන්තර්ගතය ස්වයංක්‍රීයව පළ නොවේ. PayHere server callback එකෙන් ගෙවීම තහවුරු වූ පසු Content Managers → Paid Ad Requests තුළ ALEE host කෙනෙක් පරීක්ෂා කර Approve කළ විට පළ වේ. Verified Badge එකක් දීමට පෙර shop එක පරීක්ෂා කරන්න.
+
+Request එක ප්‍රතික්ෂේප කළොත් මුදල් ආපසු ගෙවීම PayHere dashboard එකෙන් වෙනම කරන්න ඕන.
+
+1. Supabase SQL
+---------------
+Supabase Dashboard → SQL Editor තුළ ad-payments-schema.sql සම්පූර්ණයෙන් එක් query එකක් ලෙස Run කරන්න.
+
+මෙම SQL එකට පෙර පහත schema දැනටමත් සකසා තිබිය යුතුයි:
+- seller-marketplace-schema.sql
+- platform-posts-schema.sql
+- site-promotions-schema.sql
+- banner-pricing-schema.sql
+- verified-badges-schema.sql
+
+ඒවා කලින් සාර්ථකව Run කරලා නම් නැවත ධාවනය කරන්න අවශ්‍ය නැහැ. SQL එක අසාර්ථක වුණොත් එහි සඳහන් අඩු schema එක පමණක් පළමුව සකසන්න.
+
+2. PayHere ව්‍යාපාර ගිණුම
+----------------------
+ALEE සේවාව ලබාදෙන සුදුසු ව්‍යාපාරයේ හෝ ගිණුම් හිමියාගේ නමට PayHere merchant account එක අනුමත කරගන්න. PayHere Integrations තුළ www.aleeshopping.com domain එක එක් කර, එම domain එකට ලබාදෙන Merchant ID සහ Merchant Secret ලබාගන්න. Secret එක chat, HTML, JavaScript, GitHub හෝ website file එකකට දාන්න එපා.
+
+PayHere නිල Checkout API: https://support.payhere.lk/api-%26-mobile-sdk/checkout-api
+PayHere merchant account අයදුම් විස්තර: https://support.payhere.lk/application-process
+
+3. Supabase Edge Function Secrets
+----------------------------------
+Supabase Dashboard → Edge Functions → Secrets තුළ පහත secret එකතු කරන්න:
+
+ALEE_SITE_URL = https://www.aleeshopping.com/
+PAYHERE_MERCHANT_ID = PayHere Merchant ID
+PAYHERE_MERCHANT_SECRET = PayHere Merchant Secret
+PAYHERE_MODE = sandbox
+
+Value තීරුවේ අදාළ සැබෑ අගයන් දාන්න. PAYHERE_MERCHANT_SECRET එක chat එකට හෝ website files වලට එවන්න/දාන්න එපා.
+
+4. Edge Functions deploy
+------------------------
+PowerShell විවෘත කර project එකේ මුල් ෆෝල්ඩරය C:\alee shopping\aleeshopping.com වෙත ගොස් පහත විධාන ක්‍රියාත්මක කරන්න:
+
+  npx supabase link --project-ref derjgoyscmkwnmpblchy
+  npx supabase functions deploy ad-payments
+  npx supabase functions deploy payhere-notify
+
+Project එක කලින් link කරලා නම් පළමු විධානය අවශ්‍ය නොවෙන්න පුළුවන්. CLI එකෙන් Supabase වෙත sign in කරන්න කිව්වොත් account owner තමන්ගේ ගිණුමෙන් sign in කරන්න.
+
+5. Website files publish
+------------------------
+මෙම feature එකේ website code එක www.aleeshopping.com භාවිත කරන GitHub Pages repository එකට publish/upload කරන්න. අවශ්‍ය files:
+- banner-ads.html
+- banner-ads.js
+- paid-ad-requests.html
+- manager-center.html
+- index.html
+- supabase/config.toml
+- supabase/functions/ad-payments/index.ts
+- supabase/functions/payhere-notify/index.ts
+
+ad-payments-schema.sql ගොනුව website එකට upload කිරීම වෙනුවට Supabase SQL Editor තුළ Run කරන්න.
+
+6. Sandbox මඟින් පරීක්ෂා කිරීම
+----------------------------
+PAYHERE_MODE=sandbox තිබෙන විට checkout එක PayHere sandbox වෙත යයි. Sandbox test data පමණක් භාවිත කර callback එකෙන් “Payment received” status එක ලැබෙනවාද බලන්න. ALEE host account එකෙන් My Account → Content Managers → Paid Ad Requests වෙත ගොස් ad එක පරීක්ෂා කර Approve කරන්න. Approve කළ පසු ad එක site එකේ පළ වේ; කාලය අවසන් වූ පසු site එකෙන් ස්වයංක්‍රීයව ඉවත් වේ.
+
+PayHere merchant account සහ domain අනුමත වී live Merchant ID/Secret ලැබුණු පසුව පමණක් PAYHERE_MODE අගය live කරන්න. Card number website එකෙන් එකතු නොවේ; PayHere hosted checkout එක භාවිත වේ.
+
+සටහන: USD මිල banner-pricing-manager.html තුළ සකසා ඇති අගය අනුව server එකෙන් ගණනය වේ. මුදල් ලැබෙන ආකාරය සහ ගාස්තු PayHere merchant plan එක අනුව වෙනස් වේ.

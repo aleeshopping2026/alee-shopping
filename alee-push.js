@@ -19,6 +19,17 @@
         return data;
       });
     },
+    sendOrder(orderId, event, status = "") {
+      if (!orderId || !db || !config?.appId || config.appId === "PASTE_ONESIGNAL_APP_ID_HERE") return Promise.resolve(null);
+      const action = event === "status" ? "order_status" : "order_created";
+      return db.functions.invoke(config?.functionName || "alee-push", {
+        body: { action, orderId: String(orderId), ...(status ? { status: String(status) } : {}) },
+      }).then(({ data, error }) => {
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+        return data;
+      });
+    },
   };
 
   if (!config?.appId || config.appId === "PASTE_ONESIGNAL_APP_ID_HERE") {
@@ -180,7 +191,7 @@
               type: "push",
               autoPrompt: false,
               text: {
-                actionMessage: "Would you like to receive offers and messages from ALEE?",
+                actionMessage: "Would you like to receive ALEE messages and order updates?",
                 acceptButton: "Allow",
                 cancelButton: "Not now",
               },

@@ -90,7 +90,7 @@ begin
 
   if new.shop_id is null then
     v_seller_id := v_alee_owner_id;
-    v_shop_name := 'ALEE SHOPPING';
+    v_shop_name := 'alee shopping';
   else
     select owner_id, shop_name into v_seller_id, v_shop_name
     from public.seller_shops where id = new.shop_id;

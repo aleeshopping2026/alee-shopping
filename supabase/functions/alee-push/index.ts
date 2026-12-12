@@ -107,6 +107,18 @@ function isValidSubscriptionId(value: unknown): value is string {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
+async function saveSiteNotifications(
+  adminClient: ReturnType<typeof createAdminClient>,
+  rows: Array<Record<string, unknown>>,
+) {
+  if (!rows.length) return;
+  const { error } = await adminClient.from("site_notifications").upsert(rows, {
+    onConflict: "source_key",
+    ignoreDuplicates: true,
+  });
+  if (error) console.error("Could not save in-site notifications. Run site-notifications-schema.sql:", error.message);
+}
+
 Deno.serve(async (request) => {
   let siteUrl: URL;
   try {
@@ -187,6 +199,7 @@ Deno.serve(async (request) => {
         headings: { en: title },
         contents: { en: message },
         url: destination,
+        chrome_web_icon: new URL("assets/alee-app-icon-192.png", siteUrl).href,
         ...(imageUrl ? { chrome_web_image: imageUrl } : {}),
       };
       const sent = await sendOneSignal(payload);
@@ -214,6 +227,32 @@ Deno.serve(async (request) => {
       if (conversationError) throw new Error("Could not check the chat participants: " + conversationError.message);
       if (!conversation) return response(404, { error: "The chat was not found." }, siteUrl.origin);
 
+      const metadata = user.user_metadata || {};
+      const accountName = String(metadata.full_name || metadata.name || metadata.display_name || user.email?.split("@")[0] || "Customer").trim();
+      let shopName = "";
+      if (conversation.shop_id) {
+        const { data: shop, error: shopError } = await adminClient.from("seller_shops")
+          .select("shop_name")
+          .eq("id", conversation.shop_id)
+          .maybeSingle();
+        if (shopError) throw new Error("Could not find the shop for this chat: " + shopError.message);
+        shopName = String(shop?.shop_name || "Shop");
+      }
+      const senderName = conversation.is_group
+        ? accountName
+        : conversation.shop_id
+          ? conversation.seller_id === user.id ? shopName : String(conversation.buyer_label || accountName)
+          : conversation.seller_id === user.id ? "alee shopping" : String(conversation.buyer_label || accountName);
+      let messagePreview = String(message.body || "").trim();
+      if (messagePreview.startsWith("::ALEE_CHAT_ACTION::")) {
+        messagePreview = "Sent an update";
+      } else if (messagePreview.startsWith("🛒 New order")) {
+        messagePreview = "Placed a new order";
+      } else if (!messagePreview) {
+        messagePreview = message.attachment_name ? "Sent an attachment" : "Sent a message";
+      }
+      messagePreview = messagePreview.replace(/\s+/g, " ").slice(0, 120);
+
       let recipientIds: string[] = [];
       if (conversation.is_group) {
         const { data: members, error: memberError } = await adminClient.from("seller_chat_group_members")
@@ -240,6 +279,20 @@ Deno.serve(async (request) => {
       recipientIds = recipientIds.filter((id) => !muted.has(id));
       if (!recipientIds.length) return response(200, { ok: true, skipped: "muted" }, siteUrl.origin);
 
+      const chatUrl = new URL("index.html", siteUrl);
+      chatUrl.searchParams.set("openChat", String(conversation.id));
+      if (!String(message.body || "").startsWith("🛒 New order")) {
+        await saveSiteNotifications(adminClient, recipientIds.map((recipientId) => ({
+          user_id: recipientId,
+          source_key: `chat:${messageId}:${recipientId}`,
+          kind: "message",
+          title: senderName.slice(0, 100),
+          body: messagePreview,
+          href: chatUrl.href,
+          conversation_id: String(conversation.id),
+        })));
+      }
+
       const { data: subscriptions, error: subscriptionError } = await adminClient.from("alee_push_subscriptions")
         .select("subscription_id")
         .in("user_id", recipientIds);
@@ -252,13 +305,12 @@ Deno.serve(async (request) => {
       if (reserve.error?.code === "23505") return response(200, { ok: true, skipped: "already_sent" }, siteUrl.origin);
       if (reserve.error) throw new Error("Could not reserve this chat notification: " + reserve.error.message);
 
-      const chatUrl = new URL("index.html", siteUrl);
-      chatUrl.searchParams.set("openChat", String(conversation.id));
       try {
         const sent = await sendOneSignal({
           include_subscription_ids: subscriptionIds,
-          headings: { en: "ALEE" },
-          contents: { en: "You have a new message from a shop." },
+          headings: { en: senderName.slice(0, 64) },
+          contents: { en: messagePreview },
+          chrome_web_icon: new URL("assets/alee-app-icon-192.png", siteUrl).href,
           url: chatUrl.href,
           data: { type: "chat", conversationId: String(conversation.id) },
         });
@@ -272,6 +324,101 @@ Deno.serve(async (request) => {
         await adminClient.from("alee_chat_push_dispatches").delete().eq("message_id", messageId);
         throw error;
       }
+    }
+
+    if (action === "order_created" || action === "order_status") {
+      const orderId = String(body?.orderId || "");
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
+        return response(400, { error: "The order ID is invalid." }, siteUrl.origin);
+      }
+      const { data: order, error: orderError } = await adminClient.from("store_orders")
+        .select("id,shop_id,user_id,customer_name,status,updated_at")
+        .eq("id", orderId)
+        .maybeSingle();
+      if (orderError) throw new Error("Could not check this order: " + orderError.message);
+      if (!order) return response(404, { error: "The order was not found." }, siteUrl.origin);
+
+      let shopOwnerId: string | null = null;
+      let shopName = "alee shopping";
+      if (order.shop_id) {
+        const { data: shop, error: shopError } = await adminClient.from("seller_shops")
+          .select("owner_id,shop_name")
+          .eq("id", order.shop_id)
+          .maybeSingle();
+        if (shopError) throw new Error("Could not check the shop for this order: " + shopError.message);
+        shopOwnerId = shop?.owner_id ? String(shop.owner_id) : null;
+        shopName = String(shop?.shop_name || "the shop");
+      }
+
+      let recipientIds: string[] = [];
+      let title = "";
+      let message = "";
+      let destination = "";
+      if (action === "order_created") {
+        if (order.user_id !== user.id) {
+          return response(403, { error: "Only the buyer who placed this order can trigger its notification." }, siteUrl.origin);
+        }
+        const { data: users, error: usersError } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
+        if (usersError) throw new Error("Could not find the ALEE order inbox account: " + usersError.message);
+        const adminId = users.users.find((item) => String(item.email || "").trim().toLowerCase() === ADMIN_EMAIL)?.id;
+        recipientIds = [shopOwnerId, adminId ? String(adminId) : null]
+          .filter((id): id is string => Boolean(id && id !== user.id));
+        title = "New order received";
+        message = `A customer placed an order at ${shopName}. Open Orders to review it.`;
+        destination = new URL("orders.html", siteUrl).href;
+      } else {
+        const statusLabels: Record<string, string> = {
+          new: "New",
+          confirmed: "Confirmed",
+          processing: "Preparing",
+          shipped: "Shipped",
+          completed: "Completed",
+          cancelled: "Cancelled",
+        };
+        const status = String(body?.status || "");
+        if (!statusLabels[status]) return response(400, { error: "The order status is invalid." }, siteUrl.origin);
+        if (String(order.status) !== status) {
+          return response(409, { error: "The order status has changed. Refresh the order list and try again." }, siteUrl.origin);
+        }
+        const isAdmin = String(user.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+        if (!isAdmin && shopOwnerId !== user.id) {
+          return response(403, { error: "Only the shop owner or ALEE administrator can notify this buyer." }, siteUrl.origin);
+        }
+        recipientIds = order.user_id && order.user_id !== user.id ? [String(order.user_id)] : [];
+        title = "Order update";
+        message = `Your order #${order.id.replace(/-/g, "").slice(0, 8).toUpperCase()} is now ${statusLabels[status]}.`;
+        destination = new URL("index.html", siteUrl).href;
+      }
+
+      recipientIds = [...new Set(recipientIds)];
+      if (!recipientIds.length) return response(200, { ok: true, skipped: "no_recipients" }, siteUrl.origin);
+      await saveSiteNotifications(adminClient, recipientIds.map((recipientId) => ({
+        user_id: recipientId,
+        source_key: action === "order_created"
+          ? `order:created:${order.id}:${recipientId}`
+          : `order:status:${order.id}:${Math.trunc(new Date(String(order.updated_at)).getTime())}:${recipientId}`,
+        kind: action === "order_created" ? "order" : "order_update",
+        title,
+        body: message,
+        href: destination,
+        order_id: String(order.id),
+      })));
+      const { data: subscriptions, error: subscriptionError } = await adminClient.from("alee_push_subscriptions")
+        .select("subscription_id")
+        .in("user_id", recipientIds);
+      if (subscriptionError) throw new Error("Could not find subscribed phones: " + subscriptionError.message);
+      const subscriptionIds = [...new Set((subscriptions || []).map((row) => String(row.subscription_id)))];
+      if (!subscriptionIds.length) return response(200, { ok: true, skipped: "no_subscribed_devices" }, siteUrl.origin);
+
+      const sent = await sendOneSignal({
+        include_subscription_ids: subscriptionIds,
+        headings: { en: title },
+        contents: { en: message },
+        chrome_web_icon: new URL("assets/alee-app-icon-192.png", siteUrl).href,
+        url: destination,
+        data: { type: "order", orderId: String(order.id), event: action },
+      });
+      return response(200, { ok: true, id: sent.id || null, recipients: sent.recipients ?? null }, siteUrl.origin);
     }
 
     return response(400, { error: "Unknown notification action." }, siteUrl.origin);
