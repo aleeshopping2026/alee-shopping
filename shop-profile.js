@@ -12,14 +12,15 @@
   let shopRating = 5;
   let shopProducts = [];
   let shopJobs = [];
-  let shopJobsLoadError = false;
+  let shopJobsLoadError = null;
   let shopFeed = [];
-  let shopFeedLoadError = false;
+  let shopFeedLoadError = null;
   let activeShopTab = 'all';
   let currentUserEmail = '';
   let shopBlocked = false;
   let shopOnHold = false;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const databaseErrorText = (error, publicMessage, adminHint = '') => window.aleeDatabaseErrorText ? window.aleeDatabaseErrorText(error, publicMessage, currentUserEmail, adminHint) : publicMessage;
   const isUuid = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(value || ''));
   const profileOverlay = document.getElementById('profileOverlay');
   const profileStatus = () => document.getElementById('profileStatus');
@@ -68,7 +69,7 @@
       const status = form.querySelector('[role="status"]');
       if (!currentUser) { status.textContent = 'Sign in first to send a report.'; return; }
       const {error} = await supabase.from('shop_profile_reports').insert({shop_key:String(shop.id),reporter_id:currentUser.id,reason:form.elements.reason.value.trim(),details:form.elements.details.value.trim()});
-      status.textContent = error ? 'Report could not be sent. Check the latest seller-marketplace-schema.sql in Supabase.' : 'Thank you. Your report has been sent.';
+      status.textContent = error ? databaseErrorText(error, 'Report could not be sent. Please try again later.', 'Check seller-marketplace-schema.sql if this is a database setup issue.') : 'Thank you. Your report has been sent.';
       if (!error) form.querySelector('button[type="submit"]').disabled = true;
     });
   }
@@ -262,17 +263,18 @@
   function renderShopContent() {
     const productsPanel=document.getElementById('shopProductsPanel'),jobsPanel=document.getElementById('shopJobsPanel'),feedPanel=document.getElementById('shopFeedPanel');
     const productsEl=document.getElementById('products'),jobsEl=document.getElementById('shopJobs'),feedEl=document.getElementById('shopFeed'),heading=document.getElementById('shopContentHeading');
+    const adsCount=document.querySelector('#adsStat strong');if(adsCount)adsCount.textContent=String(shopProducts.length);
     const tabButtons=Array.from(document.querySelectorAll('[data-shop-tab]'));
     tabButtons.forEach(button=>{const active=button.dataset.shopTab===activeShopTab;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
     const showJobs=activeShopTab==='jobs',showFeed=activeShopTab==='feed';productsPanel.hidden=showJobs||showFeed;jobsPanel.hidden=!showJobs;feedPanel.hidden=!showFeed;
     if(showJobs){
       if(shopBlocked||shopOnHold){jobsEl.innerHTML=`<div class="empty">${shopBlocked?'You blocked this shop on this device.':'This shop is on hold on this device.'}</div>`;return;}
-      jobsEl.innerHTML=shopJobsLoadError?'<div class="empty">Shop jobs could not load. Check platform-posts-schema.sql in Supabase.</div>':shopJobs.length?shopJobs.map(renderShopJob).join(''):'<div class="empty">This shop has no job listings yet.</div>';
+      jobsEl.innerHTML=shopJobsLoadError?`<div class="empty">${esc(databaseErrorText(shopJobsLoadError,'Shop jobs could not load. Please try again later.','Check platform-posts-schema.sql if this is a database setup issue.'))}</div>`:shopJobs.length?shopJobs.map(renderShopJob).join(''):'<div class="empty">This shop has no job listings yet.</div>';
       return;
     }
     if(showFeed){
       if(shopBlocked||shopOnHold){feedEl.innerHTML=`<div class="empty">${shopBlocked?'You blocked this shop on this device.':'This shop is on hold on this device.'}</div>`;return;}
-      feedEl.innerHTML=shopFeedLoadError?'<div class="empty">Shop feed could not load. Check feed-posts-schema.sql in Supabase.</div>':shopFeed.length?shopFeed.map(renderShopFeedPost).join(''):'<div class="empty">This shop has no feed posts yet.</div>';
+      feedEl.innerHTML=shopFeedLoadError?`<div class="empty">${esc(databaseErrorText(shopFeedLoadError,'Shop feed could not load. Please try again later.','Check feed-posts-schema.sql if this is a database setup issue.'))}</div>`:shopFeed.length?shopFeed.map(renderShopFeedPost).join(''):'<div class="empty">This shop has no feed posts yet.</div>';
       return;
     }
     const labels={all:'All',new:'New arrivals',best:'Best selling'};heading.textContent=labels[activeShopTab]||'All';
@@ -333,8 +335,6 @@
     setShopMeta('meta[name="twitter:title"]', document.title);
     setShopMeta('meta[name="twitter:description"]', shopDescription);
     setShopMeta('meta[name="twitter:image"]', shopImageUrl);
-    document.getElementById('headerShopName').textContent = shop.name;
-    document.getElementById('headerShopLogo').src = shop.logo || 'assets/alee-logo.png';
     shopBlocked = localShopFlag('blocked'); shopOnHold = localShopFlag('hold');
     document.getElementById('ratingToolLink').hidden = currentUserEmail.toLowerCase() !== 'aleeshopping2026@gmail.com';
     shopProducts=products.filter(item=>String(item.shopId||shops[0]?.id||'alee-shopping')===String(shop.id));
@@ -393,8 +393,8 @@
       const jobsPromise=isUuid(shop.id)?supabase.from('platform_posts').select('id,title,category,description,link_url,media_url,location,employment_type,salary,created_at').eq('shop_id',shop.id).eq('post_type','job').order('created_at',{ascending:false}).limit(100):null;
       const feedPromise=isUuid(shop.id)?supabase.from('feed_posts').select('id,shop_id,product_id,image_url,caption,post_tag,created_at').eq('shop_id',shop.id).order('created_at',{ascending:false}).limit(50):null;
       const [jobsResult,feedResult]=await Promise.all([jobsPromise,feedPromise,getBusinessStats()]);
-      if(jobsResult){shopJobsLoadError=Boolean(jobsResult.error);shopJobs=jobsResult.error?[]:(jobsResult.data||[]);if(activeShopTab==='jobs')renderShopContent();}
-      if(feedResult){shopFeedLoadError=Boolean(feedResult.error);shopFeed=feedResult.error?[]:(feedResult.data||[]);if(activeShopTab==='feed')renderShopContent();}
+       if(jobsResult){shopJobsLoadError=jobsResult.error||null;shopJobs=jobsResult.error?[]:(jobsResult.data||[]);if(activeShopTab==='jobs')renderShopContent();}
+       if(feedResult){shopFeedLoadError=feedResult.error||null;shopFeed=feedResult.error?[]:(feedResult.data||[]);if(activeShopTab==='feed')renderShopContent();}
     }
   }
 

@@ -133,7 +133,7 @@
       await updateOrder();
       status.textContent = 'Order saved and published.';
     } catch (error) {
-      status.textContent = `Could not save the order: ${error.message || error}`;
+      status.textContent = `Could not save the order: ${window.aleeDatabaseErrorText(error,'Could not save the order. Please try again.')}`;
       await start();
     }
   }
@@ -151,7 +151,7 @@
       render();
       status.textContent = 'Changes saved and published.';
     } catch (error) {
-      status.textContent = `Could not save changes: ${error.message || error}`;
+      status.textContent = `Could not save changes: ${window.aleeDatabaseErrorText(error,'Could not save the changes. Please try again.')}`;
     }
   }
 
@@ -171,7 +171,7 @@
       await updateOrder();
       status.textContent = 'Promotion deleted from the live site.';
     } catch (error) {
-      status.textContent = `Could not delete promotion: ${error.message || error}`;
+      status.textContent = `Could not delete promotion: ${window.aleeDatabaseErrorText(error,'Could not delete the promotion. Please try again.')}`;
       await start();
     }
   }
@@ -196,7 +196,7 @@
       status.textContent = 'Replacement media saved and published.';
     } catch (error) {
       if (uploaded?.path) await client.storage.from(bucket).remove([uploaded.path]).catch(() => {});
-      status.textContent = `Could not replace media: ${error.message || error}`;
+      status.textContent = `Could not replace media: ${window.aleeDatabaseErrorText(error,'Could not replace the media. Please try again.')}`;
     }
   }
 
@@ -226,7 +226,7 @@
       status.textContent = `${itemLabel} saved and published. Refresh the home page or open a product to see it.`;
     } catch (error) {
       if (uploaded?.path) await client.storage.from(bucket).remove([uploaded.path]).catch(() => {});
-      status.textContent = `Could not add ${itemLabel}: ${error.message || error}`;
+      status.textContent = `Could not add ${itemLabel}: ${window.aleeDatabaseErrorText(error,'Could not add the item. Please try again.')}`;
     } finally {
       if (submit) submit.disabled = false;
     }

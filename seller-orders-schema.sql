@@ -1,5 +1,5 @@
 -- ALEE SHOPPING order inbox. Run once in Supabase SQL Editor.
--- Public buyers can submit orders; only the ALEE owner and the relevant shop owner can read them.
+-- Signed-in buyers can submit orders; only the ALEE owner and the relevant shop owner can read them.
 create table if not exists public.store_orders (
   id uuid primary key default gen_random_uuid(),
   shop_id uuid references public.seller_shops(id) on delete set null,
@@ -25,11 +25,11 @@ alter table public.store_orders enable row level security;
 
 drop policy if exists "Buyers can submit new orders" on public.store_orders;
 create policy "Buyers can submit new orders" on public.store_orders
-  for insert to anon, authenticated with check (
+  for insert to authenticated with check (
     status = 'new'
-    and user_id is not distinct from (select auth.uid())
+    and user_id = (select auth.uid())
     -- The foreign key validates shop_id. Avoid querying seller_shops here:
-    -- anonymous checkout cannot read that private table under its RLS policies.
+    -- checkout does not need to read that private table under its RLS policies.
   );
 
 drop policy if exists "Shop owners and ALEE owner can read orders" on public.store_orders;
@@ -55,7 +55,8 @@ create policy "Shop owners and ALEE owner can update order status" on public.sto
     ))
   );
 
-grant insert on public.store_orders to anon, authenticated;
+revoke insert on public.store_orders from public, anon;
+grant insert on public.store_orders to authenticated;
 grant select on public.store_orders to authenticated;
 grant update (status) on public.store_orders to authenticated;
 
@@ -65,8 +66,7 @@ alter table public.seller_conversations
   add column if not exists is_group boolean not null default false;
 
 -- When a signed-in buyer orders from a seller-managed shop, post the order
--- details to both the shop owner's chat and the ALEE owner's chat. Guest orders
--- still appear in both relevant Orders inboxes, but cannot create a buyer chat.
+-- details to both the shop owner's chat and the ALEE owner's chat.
 create or replace function public.post_order_to_seller_chat()
 returns trigger
 language plpgsql

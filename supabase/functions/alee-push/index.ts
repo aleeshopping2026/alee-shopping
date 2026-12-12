@@ -277,6 +277,6 @@ Deno.serve(async (request) => {
     return response(400, { error: "Unknown notification action." }, siteUrl.origin);
   } catch (error) {
     console.error("ALEE push error:", error);
-    return response(500, { error: (error as Error)?.message || "Could not send the notification." }, siteUrl.origin);
+    return response(500, { error: "Could not send the notification. Please try again." }, siteUrl.origin);
   }
 });

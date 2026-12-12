@@ -61,7 +61,7 @@
         const result = await client.from('banner_ad_pricing').select('ad_type,base_price_usd');
         if (result.error) {
           showGate('Pricing setup is needed', 'Run banner-pricing-schema.sql in the Supabase SQL Editor, then reload this manager.');
-          document.getElementById('gateMessage').textContent += ` Details: ${result.error.message}`;
+          document.getElementById('gateMessage').textContent += ` Details: ${window.aleeDatabaseErrorText(result.error,'Could not load banner pricing. Please try again.')}`;
           return;
         }
         const values = { country: 6, popup: 4, banner: 12, verified: 10 };
@@ -89,9 +89,9 @@
         status.textContent = 'Saving prices…';
         try {
           const { error } = await client.from('banner_ad_pricing').upsert(rows, { onConflict: 'ad_type' });
-          status.textContent = error ? `Could not save prices. Check the banner-pricing-schema.sql policies. ${error.message}` : 'Prices saved. New estimates will use these prices.';
+          status.textContent = error ? `Could not save prices. Please try again. ${window.aleeDatabaseErrorText(error,'Could not save banner pricing. Please try again.')}` : 'Prices saved. New estimates will use these prices.';
         } catch (error) {
-          status.textContent = `Could not save prices. Check your connection and the banner-pricing-schema.sql policies. ${error?.message || ''}`;
+          status.textContent = `Could not save prices. Please check your connection and try again. ${window.aleeDatabaseErrorText(error,'Could not save banner pricing. Please try again.')}`;
         } finally {
           button.disabled = false;
         }
@@ -99,7 +99,7 @@
 
       load().catch(error => {
         document.getElementById('signedIn').textContent = 'Access check failed';
-        showGate('Could not check host access', error?.message || 'Reload this page and try again.');
+        showGate('Could not check host access', window.aleeDatabaseErrorText(error,'Could not check host access. Reload the page.'));
       });
     })();
   </script>

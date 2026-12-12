@@ -297,3 +297,13 @@ drop policy if exists "Signed-in shoppers can report shops" on public.shop_profi
 create policy "Signed-in shoppers can report shops" on public.shop_profile_reports
   for insert to authenticated with check (reporter_id = (select auth.uid()));
 grant insert on public.shop_profile_reports to authenticated;
+
+-- If catalog security has been applied, keep its invoker views after re-running
+-- this base schema. On a fresh install, the hardening migration can be run last.
+do $public_catalog_security$
+begin
+  if to_regprocedure('public.refresh_public_catalog_views()') is not null then
+    perform public.refresh_public_catalog_views();
+  end if;
+end
+$public_catalog_security$;

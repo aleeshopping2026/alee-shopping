@@ -427,3 +427,11 @@ begin
 exception when undefined_table or undefined_function then
   raise notice 'Enable pg_cron in Supabase and rerun this schema to schedule hourly ranking refreshes.';
 end $$;
+
+do $public_catalog_security$
+begin
+  if to_regprocedure('public.refresh_public_catalog_views()') is not null then
+    perform public.refresh_public_catalog_views();
+  end if;
+end
+$public_catalog_security$;

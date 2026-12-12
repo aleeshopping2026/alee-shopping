@@ -155,7 +155,7 @@
           }
         } catch (sendError) {
           console.error("ALEE push campaign failed.", sendError);
-          status.textContent = "Could not send: " + (sendError.message || "Check the configuration.");
+          status.textContent = "Could not send: " + window.aleeDatabaseErrorText(sendError,'Could not send the notification. Please try again.');
         } finally {
           button.disabled = false;
         }
@@ -163,7 +163,7 @@
     })().catch((error) => {
       const gate = document.getElementById("gate");
       gate.hidden = false;
-      gate.textContent = "Could not check sign-in: " + (error.message || "Reopen this page.");
+      gate.textContent = "Could not check sign-in: " + window.aleeDatabaseErrorText(error,'Could not check sign-in. Reopen this page.');
     });
   </script>
 <script src="site-theme.js?v=20261114-account-only-theme"></script></body>

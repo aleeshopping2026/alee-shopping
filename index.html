@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ff6900">
+  <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="aleeshopping">
   <link rel="manifest" href="manifest.webmanifest">
@@ -1070,6 +1070,16 @@
     #buyerDashboard #accountProfilePanel .seller-action-row { gap:5px; margin-top:9px; }
     #buyerDashboard #accountProfilePanel .seller-action-row .seller-action-button { min-height:34px; padding:5px 8px; border-radius:8px; font-size:11.5px; line-height:1.2; }
     #buyerDashboard #accountProfilePanel .seller-action-row .seller-action-button i { font-size:11px; }
+    #adminDatabaseErrorPanel { margin-top:16px;padding:14px;border:1px solid #f0c98b;border-radius:12px;background:#fffaf2; }
+    #adminDatabaseErrorPanel[hidden] { display:none!important; }
+    .admin-db-error-toolbar { display:flex;align-items:center;justify-content:space-between;gap:10px; }
+    .admin-db-error-toolbar h4 { margin:0;color:#172033; }
+    .admin-db-error-toolbar button { border:1px solid #d0d5dd;border-radius:8px;background:#fff;padding:7px 10px;color:#172033;font-weight:700; }
+    #adminDatabaseErrorStatus { margin:8px 0;color:#667085;font-size:13px; }
+    #adminDatabaseErrorList { display:grid;gap:9px; }
+    .admin-db-error-entry { overflow-wrap:anywhere;padding:10px;border:1px solid #e5e7eb;border-radius:9px;background:#fff;font-size:12px; }
+    .admin-db-error-entry strong,.admin-db-error-entry span { display:block;margin:3px 0; }
+    .admin-db-error-entry .admin-db-error-detail { color:#9b2c20; }
     .account-menu-grid { display:grid;gap:0;margin:0; }
     .account-menu-grid button { display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:12px;min-height:58px;padding:12px 8px;border:0;border-bottom:1px solid #e5e7eb;border-radius:0;background:#fff;color:#172033;text-align:left;cursor:pointer; }
     .account-menu-grid button[hidden] { display:none !important; }
@@ -2175,7 +2185,7 @@
             <small class="cart-saved-details-note">Your delivery details and note are saved on this device for your next order. You can edit them anytime. Order details are also sent to the relevant shop’s Orders inbox and Messages.</small>
             <button class="clear-checkout-details" type="button" onclick="clearCheckoutDetails()">Clear saved details</button>
             <div id="orderStatus" class="cart-stage-status" role="status" aria-live="polite"></div>
-          </section>
+       </section>
         </div>
         <footer class="cart-footer" id="cartFooter">
           <div class="cart-total-copy"><span id="cartTotalLabel">Selected total · 0 items</span><strong id="total">LKR 0.00</strong></div>
@@ -2240,7 +2250,12 @@
         <div class="seller-muted"><i class="fa-solid fa-lock"></i> Only you can see these personal details.</div><div class="account-private-details" id="buyerPrivateDetails"><div><span>Mobile</span><strong id="buyerPrivateMobile">—</strong></div><div><span>Address</span><strong id="buyerPrivateAddress">—</strong></div><div><span>Country</span><strong id="buyerPrivateCountry">—</strong></div></div>
         <form id="buyerDetailsForm" onsubmit="saveBuyerDetails(event)" hidden><div class="seller-form-grid"><label>Full name<input id="buyerDisplayName" minlength="2" maxlength="80" autocomplete="name" required></label><label>Mobile number<input id="buyerMobile" type="tel" inputmode="tel" minlength="5" maxlength="32" autocomplete="tel" required></label><label>Country<input class="country-search-input" type="search" data-country-search="buyerCountryCode" placeholder="Search country…" aria-label="Search countries"><select id="buyerCountryCode" required aria-label="Your country"></select></label></div><label>Home / delivery address<textarea id="buyerAddress" minlength="3" maxlength="500" autocomplete="street-address" required></textarea></label><button class="seller-action-button primary" type="submit">Save private details</button><div class="seller-notice" id="buyerDetailsStatus" role="status"></div></form>
         <div class="seller-action-row"><button class="seller-action-button" type="button" onclick="editBuyerDetails()"><i class="fa-solid fa-user-pen"></i> Edit Details</button><a class="seller-action-button" href="orders.html"><i class="fa-solid fa-box-open"></i> My Orders</a><button class="seller-action-button" type="button" onclick="openPlatformPostForm()"><i class="fa-solid fa-bullhorn"></i> Post Ad / Job</button><button class="seller-action-button primary" id="buyerOpenShopButton" type="button" onclick="openAccountMyShop()"><i class="fa-solid fa-store"></i> My Shop</button><button class="seller-action-button" id="buyerSwitchShopButton" type="button" onclick="switchAccountRole('seller')" hidden><i class="fa-solid fa-right-left"></i> Switch to Shop profile</button></div>
-      </section>
+                 <section id="adminDatabaseErrorPanel" hidden aria-labelledby="adminDatabaseErrorTitle">
+          <div class="admin-db-error-toolbar"><h4 id="adminDatabaseErrorTitle">Admin · Database errors</h4><button type="button" onclick="loadAdminDatabaseErrors()">Refresh</button></div>
+          <p id="adminDatabaseErrorStatus" role="status" aria-live="polite">Only admins can view these diagnostics.</p>
+          <div id="adminDatabaseErrorList"></div>
+        </section>
+</section>
     </div>
   </div>
 
@@ -2424,7 +2439,7 @@
     let editingSellerProductId = null;
 
     const newId = () => window.crypto?.randomUUID ? window.crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2,10)}`;
-    function loadShopDirectoryOrder(){if(shopDirectoryOrderLoaded)return Promise.resolve(shopDirectoryOrderIds);if(shopDirectoryOrderFetch)return shopDirectoryOrderFetch;if(!supabaseClient){shopDirectoryOrderLoaded=true;return Promise.resolve(shopDirectoryOrderIds);}shopDirectoryOrderFetch=supabaseClient.from('shop_directory_settings').select('shop_order').eq('setting_key','main').maybeSingle().then(({data,error})=>{if(!error&&Array.isArray(data?.shop_order))shopDirectoryOrderIds=data.shop_order.map(String);shopDirectoryOrderLoaded=true;return shopDirectoryOrderIds;}).catch(error=>{shopDirectoryOrderLoaded=true;console.info('Using the default shop order until shop order settings are available.',error);return shopDirectoryOrderIds;});return shopDirectoryOrderFetch;}
+    function loadShopDirectoryOrder(){if(shopDirectoryOrderLoaded)return Promise.resolve(shopDirectoryOrderIds);if(shopDirectoryOrderFetch)return shopDirectoryOrderFetch;if(!supabaseClient){shopDirectoryOrderLoaded=true;return Promise.resolve(shopDirectoryOrderIds);}shopDirectoryOrderFetch=supabaseClient.from('shop_directory_settings').select('shop_order').eq('setting_key','main').maybeSingle().then(({data,error})=>{if(!error&&Array.isArray(data?.shop_order))shopDirectoryOrderIds=data.shop_order.map(String);else if(error)databaseErrorNotice(error,'Shop directory order settings are unavailable.','Check shop-directory-settings-schema.sql if this is a database setup issue.');shopDirectoryOrderLoaded=true;return shopDirectoryOrderIds;}).catch(error=>{shopDirectoryOrderLoaded=true;console.info('Using the default shop order until shop order settings are available.',error);return shopDirectoryOrderIds;});return shopDirectoryOrderFetch;}
     const shopPublicUrl = shopId => { const url=new URL('shop.html',location.href); url.searchParams.set('shop',shopId); return url.href; };
     const productPublicUrl = productId => { const url=new URL('index.html',location.href); url.searchParams.set('product',String(1000000000+Number(productId))); return url.href; };
     function renderBrandedShopQr(link,root){
@@ -2448,7 +2463,7 @@
       if(!supabaseClient){status.textContent='Supabase login is not configured. See the setup guide.';return;}
       status.textContent='Opening Google sign-in…';
       const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0],queryParams:{prompt:'select_account'}}});
-      if(error)status.textContent=`Google sign-in failed: ${error.message}`;
+      if(error)status.textContent=databaseErrorNotice(error,'Google sign-in failed. Please try again.');
     }
 
     function getAccountRole() {
@@ -2479,6 +2494,34 @@
     }
 
     function isAleeHost(){return ['aleeshopping2026@gmail.com','aleeshopping@gmail.com'].includes(String(activeUser?.email||'').trim().toLowerCase());}
+    function databaseErrorNotice(error,publicMessage,adminHint=''){return window.aleeDatabaseErrorText?window.aleeDatabaseErrorText(error,publicMessage,activeUser?.email,adminHint):publicMessage;}
+
+    async function loadAdminDatabaseErrors(){
+      if(!isAleeHost()||!supabaseClient)return;
+      const status=document.getElementById('adminDatabaseErrorStatus'),root=document.getElementById('adminDatabaseErrorList');
+      if(!status||!root)return;
+      status.textContent='Loading recent database errors…';root.replaceChildren();
+      try{
+        const {data,error}=await supabaseClient.from('admin_database_error_logs')
+          .select('id,created_at,user_id,page_path,action,error_code,error_message,schema_hint')
+          .order('created_at',{ascending:false}).limit(50);
+        if(error){status.textContent='Could not load admin diagnostics: '+String(error.message||error);return;}
+        const rows=data||[];
+        status.textContent=rows.length?'Showing the latest '+rows.length+' reported database errors.':'No database errors have been reported.';
+        for(const row of rows){
+          const card=document.createElement('article');card.className='admin-db-error-entry';
+          const heading=document.createElement('strong');
+          const when=Number.isFinite(Date.parse(row.created_at||''))?new Date(row.created_at).toLocaleString():'Unknown time';
+          heading.textContent=when+' · '+(row.page_path||'/');
+          const who=document.createElement('span');who.textContent='User ID: '+(row.user_id||'unknown')+(row.error_code?' · Code: '+row.error_code:'');
+          const action=document.createElement('span');action.textContent='Action: '+(row.action||'Database operation');
+          const detail=document.createElement('span');detail.className='admin-db-error-detail';detail.textContent='Database: '+(row.error_message||'No error detail');
+          card.append(heading,who,action,detail);
+          if(row.schema_hint){const hint=document.createElement('span');hint.textContent='Setup hint: '+row.schema_hint;card.append(hint);}
+          root.append(card);
+        }
+      }catch(error){status.textContent='Could not load admin diagnostics: '+String(error?.message||error||'Unknown error');}
+    }
 
     // The old Buyer/Seller chooser is now the required, owner-only ALEE Profile setup.
     async function ensurePrivateAccountProfile() {
@@ -2491,7 +2534,7 @@
         document.getElementById('accountProfileSetupEmail').textContent=user.email||'Your details are private to your account';
         const {data,error}=await supabaseClient.from('alee_profiles').select('full_name,address,mobile,country_code').eq('user_id',user.id).maybeSingle();
         if(activeUser?.id!==user.id)return false;
-        if(error){showAccountProfileSetup();status.textContent=!navigator.onLine?'Could not connect to load your private profile. Reconnect, then check again.':'Private profile setup is not ready. Run account-profile-schema.sql in Supabase, then check again.';submit.disabled=true;document.getElementById('accountProfileRetry').hidden=false;return false;}
+        if(error){showAccountProfileSetup();status.textContent=!navigator.onLine?'Could not connect to load your private profile. Reconnect, then check again.':databaseErrorNotice(error,'Private profile setup is not ready. Please try again later.','Check account-profile-schema.sql if this is a database setup issue.');submit.disabled=true;document.getElementById('accountProfileRetry').hidden=false;return false;}
         submit.disabled=false;document.getElementById('accountProfileRetry').hidden=true;
         if(data){privateAccountProfile=data;closeAccountProfileSetup();if(data.country_code&&countryCatalog.some(country=>country.code===data.country_code)){shopperCountryCode=data.country_code;try{localStorage.setItem('alee-shopper-country',shopperCountryCode);}catch(_){}setShopperCurrency(shopperCountryCode);displayProducts(activeProductArray,preserveProductOrder);}overlay.classList.remove('show');loadHomeRecommendationData();
           document.getElementById('buyerProfileName').textContent=data.full_name;
@@ -2515,7 +2558,7 @@
       const {data,error}=await supabaseClient.from('alee_profiles').upsert(profile,{onConflict:'user_id'}).select('full_name,address,mobile,country_code').single();
       button.disabled=false;
       if(activeUser?.id!==user.id)return;
-      if(error){status.textContent=`Could not save your profile. Run account-profile-schema.sql in Supabase and try again. ${error.message}`;return;}
+      if(error){status.textContent=databaseErrorNotice(error,'Could not save your profile. Please try again later.','Check account-profile-schema.sql if this is a database setup issue.');return;}
       privateAccountProfile=data;shopperCountryCode=data.country_code||shopperCountryCode;try{localStorage.setItem('alee-shopper-country',shopperCountryCode);}catch(_){}setShopperCurrency(shopperCountryCode);displayProducts(products);loadHomeRecommendationData();document.getElementById('buyerProfileName').textContent=data.full_name;document.getElementById('buyerPrivateMobile').textContent=data.mobile;document.getElementById('buyerPrivateAddress').textContent=data.address;document.getElementById('buyerPrivateCountry').textContent=countryCatalog.find(country=>country.code===data.country_code)?.name||data.country_code;closeAccountProfileSetup();
     }
 
@@ -2562,7 +2605,7 @@
     async function editAccountDetails() {
       document.getElementById('profileDropdown')?.classList.remove('show');
       if(!activeUser){openAccountModal();return;}
-      await openBuyerAccount();document.getElementById('accountProfilePanel').hidden=false;if(privateAccountProfile)editBuyerDetails();document.getElementById('accountProfilePanel').scrollIntoView({behavior:'smooth',block:'start'});
+      await openBuyerAccount();document.getElementById('accountProfilePanel').hidden=false;const adminLogPanel=document.getElementById('adminDatabaseErrorPanel');if(adminLogPanel){adminLogPanel.hidden=!isAleeHost();if(!adminLogPanel.hidden)loadAdminDatabaseErrors();}if(privateAccountProfile)editBuyerDetails();document.getElementById('accountProfilePanel').scrollIntoView({behavior:'smooth',block:'start'});
     }
 
     function editBuyerDetails() {
@@ -2579,7 +2622,7 @@
       status.textContent='Saving private details…';
       const {data,error}=await supabaseClient.from('alee_profiles').upsert(profile,{onConflict:'user_id'}).select('full_name,address,mobile,country_code').single();
       if(activeUser?.id!==user.id)return;
-      if(error){status.textContent=`Could not save your details. ${error.message}`;return;}
+      if(error){status.textContent=databaseErrorNotice(error,'Could not save your details. Please try again later.','Check account-profile-schema.sql if this is a database setup issue.');return;}
       privateAccountProfile=data;shopperCountryCode=data.country_code||shopperCountryCode;try{localStorage.setItem('alee-shopper-country',shopperCountryCode);}catch(_){}setShopperCurrency(shopperCountryCode);displayProducts(products);document.getElementById('buyerProfileName').textContent=data.full_name;document.getElementById('buyerPrivateMobile').textContent=data.mobile;document.getElementById('buyerPrivateAddress').textContent=data.address;document.getElementById('buyerPrivateCountry').textContent=countryCatalog.find(country=>country.code===data.country_code)?.name||data.country_code;document.getElementById('buyerDetailsForm').hidden=true;status.textContent='Private details saved.';
     }
 
@@ -2632,16 +2675,16 @@
       buttons.forEach(button=>button.disabled=true);if(status)status.textContent='Removing your shop and its public content…';
       try{
         const products=await supabaseClient.from('seller_products').select('image_urls').eq('shop_id',shop.id).eq('owner_id',activeUser.id);
-        if(products.error)throw new Error(`Could not collect the shop's product photos: ${products.error.message}`);
+        if(products.error)throw products.error;
         let reels=[],feedPosts=[];
         const reelResult=await supabaseClient.from('seller_reels').select('storage_path').eq('shop_id',shop.id).eq('owner_id',activeUser.id);
         if(!reelResult.error)reels=reelResult.data||[];
-        else if(!['42P01','PGRST205'].includes(reelResult.error.code))throw new Error(`Could not collect the shop's reels: ${reelResult.error.message}`);
+        else if(!['42P01','PGRST205'].includes(reelResult.error.code))throw reelResult.error;
         const feedResult=await supabaseClient.from('feed_posts').select('storage_path').eq('shop_id',shop.id).eq('owner_id',activeUser.id);
         if(!feedResult.error)feedPosts=feedResult.data||[];
-        else if(!['42P01','PGRST205'].includes(feedResult.error.code))throw new Error(`Could not collect the shop's Feed photos: ${feedResult.error.message}`);
+        else if(!['42P01','PGRST205'].includes(feedResult.error.code))throw feedResult.error;
         const {error}=await supabaseClient.rpc('delete_my_shop',{p_shop_id:shop.id});
-        if(error)throw new Error(`Could not delete the shop. Run the latest account-profile-schema.sql in Supabase, then try again. ${error.message}`);
+        if(error)throw error;
         currentSellerShop=null;sellerProducts=[];
         let mediaWarning='';
         try{await removeSellerImages([shop.logo_url,...(products.data||[]).flatMap(item=>item.image_urls||[])]);}
@@ -2656,7 +2699,7 @@
         if(status)status.textContent=`Shop and all related records, including order history, were deleted.${mediaWarning}`;
         if(!sellerDashboardWasOpen)showCartToast(mediaWarning?`Shop “${shop.shop_name}” was deleted; some media could not be cleaned up.`:`Shop “${shop.shop_name}” and its related data were deleted.`,4200);
         try{localStorage.setItem(`alee-account-role:${activeUser.id}`,'buyer');}catch(error){}
-      }catch(error){console.error(error);if(status)status.textContent=error.message||'Could not remove the shop. Please try again.';else alert(error.message||'Could not remove the shop. Please try again.');}
+      }catch(error){console.error(error);const message=databaseErrorNotice(error,'Could not remove the shop. Please try again later.','Check account-profile-schema.sql if this is a database setup issue.');if(status)status.textContent=message;else alert(message);}
       finally{buttons.forEach(button=>button.disabled=false);}
     }
 
@@ -2910,7 +2953,7 @@
       if(!supabaseClient){status.textContent='Follower and following information is not available right now.';root.replaceChildren();return;}
       const {data,error}=await supabaseClient.rpc(activeSellerSocialKind==='following'?'get_shop_following':'get_shop_followers',{p_shop_id:currentSellerShop.id});
       if(request!==sellerSocialListRequest||panel.hidden)return;
-      if(error){status.textContent='Could not load this list. Check seller-profile-social-schema.sql in Supabase.';root.replaceChildren();return;}
+        if(error){status.textContent=databaseErrorNotice(error,'This list is temporarily unavailable.','Check seller-profile-social-schema.sql if this is a database setup issue.');root.replaceChildren();return;}
       sellerSocialListRows=data||[];renderSellerSocialList();
     }
     function toggleSellerSocialManage(){if(activeSellerSocialKind!=='following')return;sellerSocialManageMode=!sellerSocialManageMode;renderSellerSocialList();}
@@ -2934,7 +2977,7 @@
       if(!supabaseClient){status.textContent='Profile views are unavailable right now.';return;}
       const {data,error}=await supabaseClient.rpc('get_my_seller_profile_viewers',{p_shop_id:currentSellerShop.id});
       if(request!==sellerProfileViewsRequest||panel.hidden)return;
-      if(error){status.textContent='Profile-view history needs seller-dashboard-profile-schema.sql in Supabase. Anonymous visits appear in the count but cannot be identified.';return;}
+        if(error){status.textContent=databaseErrorNotice(error,'Profile view history is temporarily unavailable.','Check seller-dashboard-profile-schema.sql if this is a database setup issue.')+(isAleeHost()?' Anonymous visits appear in the count but cannot be identified.':'');return;}
       status.textContent='';
       const rows=data||[];
       if(!rows.length){root.innerHTML='<p class="seller-muted">No signed-in profile viewers in the last 30 days.</p>';return;}
@@ -2953,7 +2996,7 @@
       const request=(async()=>{
         const {data,error}=await supabaseClient.from('platform_posts').select('id,title,category,description,link_url,location,employment_type,salary,media_url,created_at').eq('owner_id',activeUser.id).eq('shop_id',shopId).eq('post_type','job').order('created_at',{ascending:false}).limit(100);
         if(String(currentSellerShop?.id)!==shopId)return;
-        if(error){root.innerHTML='<p class="seller-muted">Could not load jobs. Check platform-posts-schema.sql.</p>';return;}
+        if(error){root.innerHTML='<p class="seller-muted">'+escapeHTML(databaseErrorNotice(error,'Jobs are temporarily unavailable.','Check platform-posts-schema.sql if this is a database setup issue.'))+'</p>';return;}
         root.innerHTML=data?.length?data.map(job=>`<article class="seller-job-card"><img src="${escapeHTML(job.media_url||'assets/alee-logo.png')}" alt="" onerror="this.onerror=null;this.src='assets/alee-logo.png'"><div><strong>${escapeHTML(job.title)}</strong><small>${escapeHTML([job.category,job.location,job.employment_type,job.salary].filter(Boolean).join(' · '))}</small></div><div class="seller-job-actions"><button type="button" onclick="editPlatformPost('${escapeHTML(job.id)}')">Edit</button><button type="button" onclick="deletePlatformPost('${escapeHTML(job.id)}','${escapeHTML(job.media_url||'')}')">Delete</button></div></article>`).join(''):'<p class="seller-muted">No jobs posted for this shop yet. Add a job to show it here.</p>';
         root.dataset.loadedFor=shopId;root.dataset.loadedAt=String(Date.now());
       })();
@@ -3016,7 +3059,7 @@
           populateCountrySelect(document.getElementById('sellerShopCountry'),shopperCountryCode||'LK');document.getElementById('sellerShopCountry').value=shopperCountryCode||'LK';populateSellerCurrencies(currencyForCountry(shopperCountryCode));
         }
         status.textContent=currentSellerShop?.is_locked?'This shop is locked by ALEE. It is hidden from customers, and shop updates and new orders are disabled. Contact ALEE support for help.':'';
-      } catch(error) { console.error(error);status.textContent='Could not load your shop. Run seller-marketplace-schema.sql in Supabase, then reload.'; }
+      } catch(error) { console.error(error);status.textContent=databaseErrorNotice(error,'Could not load your shop. Please try again later.','Check seller-marketplace-schema.sql if this is a database setup issue.'); }
     }
 
     function denyLockedShopAction(){
@@ -3046,7 +3089,7 @@
       const status=document.getElementById('sellerDashboardStatus');if(!['image/jpeg','image/png','image/webp','image/gif','image/avif'].includes(file.type)||file.size>10*1024*1024){status.textContent='Choose a JPG, PNG, WEBP, GIF, or AVIF banner up to 10 MB.';return;}
       status.textContent='Uploading shop banner…';let uploaded=null;
       try{uploaded=await uploadSellerImage(file,`${activeUser.id}/shop-banners`);const {data,error}=await supabaseClient.from('seller_shops').update({banner_url:uploaded.url}).eq('id',currentSellerShop.id).eq('owner_id',activeUser.id).select().single();if(error)throw error;const old=currentSellerShop.banner_url;currentSellerShop=data;const image=document.getElementById('sellerShopBanner');image.src=data.banner_url;image.hidden=false;if(old)try{await removeSellerImages([old]);}catch(cleanupError){console.warn('Previous banner could not be removed.',cleanupError);}await loadSellerCatalog();status.textContent='Shop banner updated.';}
-      catch(error){if(uploaded)try{await supabaseClient.storage.from('seller-uploads').remove([uploaded.path]);}catch(_){}status.textContent=`Could not update the banner. Run seller-dashboard-profile-schema.sql in Supabase. ${error.message||''}`;}
+      catch(error){if(uploaded)try{await supabaseClient.storage.from('seller-uploads').remove([uploaded.path]);}catch(_){}status.textContent=databaseErrorNotice(error,'Could not update the banner. Please try again later.','Check seller-dashboard-profile-schema.sql if this is a database setup issue.');}
     });
 
     function cancelEditSellerShop() {
@@ -3068,11 +3111,12 @@
       if(selectedShopCategory==='Other'&&!customShopCategory){status.textContent='Enter the type of shop for the Other category.';form.elements.shopCategoryCustom.focus();return;}
       if(externalLink&&!/^https?:\/\//i.test(externalLink)){status.textContent='Shop link must start with https:// or http://';return;}
       if(socialUrl){status.textContent='Social links must start with https:// or http://';return;}
-      const button=document.getElementById('sellerShopSubmit'),logoFile=sellerShopLogoCroppedFile;button.disabled=true;status.textContent='Saving your shop profile…';
+      const button=document.getElementById('sellerShopSubmit'),logoFile=sellerShopLogoCroppedFile;
+      if(!currentSellerShop&&!logoFile){status.textContent='Choose a shop profile picture before submitting.';document.getElementById('sellerLogoChooseButton')?.focus();return;}
+      button.disabled=true;status.textContent='Saving your shop profile…';
       let uploadedLogo=null;
       try {
         const phone2=normalizeShopPhone(form.elements.phone2.value,form.elements.phone2Country.value);
-        if(!currentSellerShop&&!logoFile)throw new Error('Add a shop profile picture before submitting.');
         if(logoFile)uploadedLogo=await uploadSellerImage(logoFile,`${activeUser.id}/shop-profile`);
         const payload={owner_id:activeUser.id,shop_name:name,country_code:form.elements.countryCode.value||'LK',currency_code:form.elements.currencyCode.value||currencyForCountry(form.elements.countryCode.value),bio:form.elements.bio.value.trim(),phone,phone2:phone2||null,address,external_link:externalLink||null,shop_category:shopCategory||'Other',...socialValues};
         payload.logo_url=uploadedLogo?.url||currentSellerShop?.logo_url||null;
@@ -3086,7 +3130,7 @@
         await loadSellerCatalog();
         await loadSellerWorkspace();
         document.getElementById('sellerDashboardStatus').textContent=isNewShop?'Shop profile saved. You are still in your Shop profile.':'Shop profile updated.';
-      } catch(error) { console.error(error);if(uploadedLogo)try{await supabaseClient.storage.from('seller-uploads').remove([uploadedLogo.path]);}catch(cleanupError){}status.textContent=`Could not save your shop profile. Check Supabase setup and try again. ${error.message||''}`; }
+      } catch(error) { console.error(error);if(uploadedLogo)try{await supabaseClient.storage.from('seller-uploads').remove([uploadedLogo.path]);}catch(cleanupError){}status.textContent=databaseErrorNotice(error,'Could not save your shop profile. Please try again later.','Check seller-marketplace-schema.sql and seller-dashboard-profile-schema.sql if this is a database setup issue.'); }
       finally {button.disabled=false;}
     }
 
@@ -3123,8 +3167,8 @@
         if(requestId!==sellerAnalyticsRequest||String(currentSellerShop?.id)!==shopId)return;
         const validOrders=orders.filter(o=>o.status!=='cancelled'),total=validOrders.reduce((sum,o)=>sum+Number(o.total||0),0);el('sellerAnalyticsOrders').textContent=validOrders.length.toLocaleString();el('sellerAnalyticsValue').textContent=formatCurrencyAmount(total,currentSellerShop.currency_code||'LKR');el('sellerAnalyticsShopViews').textContent=periodViewResult.error?(range.mode==='all'&&!shopViewsResult.error?Number(shopViewsResult.data?.view_count||0).toLocaleString():'—'):Number(periodViewResult.data?.shop_views||0).toLocaleString();
         const byProduct=new Map(periodViewResult.error?(productViewsResult.data||[]).map(row=>[String(row.product_id),Number(row.view_count||0)]):Object.entries(periodViewResult.data?.products||{}).map(([id,count])=>[String(id),Number(count||0)]));el('sellerAnalyticsProductViews').textContent=periodViewResult.error?(range.mode==='all'&&!productViewsResult.error?[...byProduct.values()].reduce((sum,n)=>sum+n,0).toLocaleString():'—'):Number(periodViewResult.data?.product_views||0).toLocaleString();const sorted=[...(sellerProducts||[])].sort((x,y)=>(byProduct.get(String(y.id))||0)-(byProduct.get(String(x.id))||0));el('sellerAnalyticsProducts').innerHTML=sorted.length?sorted.map(item=>'<div class="seller-analytics-product"><img src="'+escapeHTML(item.image_urls?.[0]||'assets/alee-logo.png')+'" alt=""><div><strong>'+escapeHTML(item.name)+'</strong><small>'+formatCurrencyAmount(Number(item.price||0),currentSellerShop.currency_code||'LKR')+'</small></div><strong>'+(byProduct.get(String(item.id))||0).toLocaleString()+' views</strong></div>').join(''):'<p class="seller-muted">Add products to see their views.</p>';
-        const events=[...validOrders.map(order=>({time:new Date(order.created_at),title:'Order #'+String(order.id||'').slice(0,8),detail:(order.customer_name||'Buyer')+' · '+(order.status||'new'),amount:formatCurrencyAmount(Number(order.total||0),currentSellerShop.currency_code||'LKR')})),...(sellerProducts||[]).slice(0,4).map(item=>({time:new Date(item.created_at||Date.now()),title:'Product listing',detail:item.name,amount:''}))].sort((a,b)=>b.time-a.time).slice(0,8);el('sellerAnalyticsActivity').innerHTML=events.map(event=>'<div class="seller-analytics-event"><div><strong>'+escapeHTML(event.title)+'</strong><small>'+escapeHTML(event.detail)+' · '+(Number.isNaN(event.time.getTime())?'':event.time.toLocaleString())+'</small></div><strong>'+escapeHTML(event.amount)+'</strong></div>').join('')||'<p class="seller-muted">Your recent orders and product updates will show here.</p>';drawSellerAnalyticsChart(validOrders);status.textContent=range.label+' · Cancelled orders are excluded.'+(periodViewResult.error?' Run the latest seller-analytics-schema.sql to enable period-based views. Older view totals still show for the shop lifetime.':'');status.dataset.loadedKey=cacheKey;status.dataset.loadedAt=String(Date.now());
-      }catch(error){if(requestId!==sellerAnalyticsRequest)return;console.error(error);status.textContent='Analytics could not load. Check seller-orders-schema.sql and seller-analytics-schema.sql in Supabase.';}finally{if(status.dataset.loadingKey===cacheKey)delete status.dataset.loadingKey;}
+        const events=[...validOrders.map(order=>({time:new Date(order.created_at),title:'Order #'+String(order.id||'').slice(0,8),detail:(order.customer_name||'Buyer')+' · '+(order.status||'new'),amount:formatCurrencyAmount(Number(order.total||0),currentSellerShop.currency_code||'LKR')})),...(sellerProducts||[]).slice(0,4).map(item=>({time:new Date(item.created_at||Date.now()),title:'Product listing',detail:item.name,amount:''}))].sort((a,b)=>b.time-a.time).slice(0,8);el('sellerAnalyticsActivity').innerHTML=events.map(event=>'<div class="seller-analytics-event"><div><strong>'+escapeHTML(event.title)+'</strong><small>'+escapeHTML(event.detail)+' · '+(Number.isNaN(event.time.getTime())?'':event.time.toLocaleString())+'</small></div><strong>'+escapeHTML(event.amount)+'</strong></div>').join('')||'<p class="seller-muted">Your recent orders and product updates will show here.</p>';drawSellerAnalyticsChart(validOrders);status.textContent=range.label+' · Cancelled orders are excluded.'+(periodViewResult.error?' '+databaseErrorNotice(periodViewResult.error,'','Check seller-analytics-schema.sql if this is a database setup issue.'):'');status.dataset.loadedKey=cacheKey;status.dataset.loadedAt=String(Date.now());
+      }catch(error){if(requestId!==sellerAnalyticsRequest)return;console.error(error);status.textContent=databaseErrorNotice(error,'Analytics could not load right now. Please try again later.','Check seller-orders-schema.sql and seller-analytics-schema.sql if this is a database setup issue.');}finally{if(status.dataset.loadingKey===cacheKey)delete status.dataset.loadingKey;}
     }
     function exportSellerAnalyticsPdf(){
       if(!currentSellerShop)return;const range=getSellerAnalyticsRange(),views=document.getElementById('sellerAnalyticsShopViews')?.textContent||'—',productViews=document.getElementById('sellerAnalyticsProductViews')?.textContent||'—',orders=document.getElementById('sellerAnalyticsOrders')?.textContent||'—',revenue=document.getElementById('sellerAnalyticsValue')?.textContent||'—',chart=document.getElementById('sellerAnalyticsChart'),image=chart?.toDataURL('image/png')||'';const safe=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));const win=window.open('','_blank');if(!win){document.getElementById('sellerAnalyticsStatus').textContent='Allow the PDF print window to open, then choose Save as PDF.';return;}win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Shop analytics</title><style>body{font:16px Arial,sans-serif;color:#172033;max-width:900px;margin:40px auto;padding:0 24px}h1{color:#f36b00}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stats div{border:1px solid #ddd;border-radius:12px;padding:18px}.stats b{display:block;font-size:25px;margin-top:8px}img{width:100%;margin-top:24px}@media print{button{display:none}}</style></head><body><h1>'+safe(currentSellerShop.shop_name)+'</h1><h2>Shop analytics · '+safe(range.label)+'</h2><div class="stats"><div>Shop views<b>'+safe(views)+'</b></div><div>Product views<b>'+safe(productViews)+'</b></div><div>Orders<b>'+safe(orders)+'</b></div><div>Revenue<b>'+safe(revenue)+'</b></div></div>'+(image?'<img src="'+image+'" alt="Growth chart">':'')+'<p>Generated '+safe(new Date().toLocaleString())+'</p><button onclick="window.print()">Print / Save as PDF</button></body></html>');win.document.close();setTimeout(()=>win.print(),500);
@@ -3179,7 +3223,7 @@
       const raw=prompt(`Request a Sponsored placement for “${item.name}”. Choose how many days (1–30):`,'7');if(raw===null)return;
       const days=Number(raw);if(!Number.isInteger(days)||days<1||days>30){alert('Enter a whole number from 1 to 30 days.');return;}
       const {error}=await supabaseClient.rpc('request_sponsored_product',{p_seller_product_id:Number(productId),p_requested_days:days});
-      if(error){alert(error.message||'Could not send the sponsored-placement request. Run product-recommendations-schema.sql in Supabase.');return;}
+        if(error){alert(databaseErrorNotice(error,'Could not send the sponsored-placement request. Please try again later.','Check product-recommendations-schema.sql if this is a database setup issue.'));return;}
       await loadSellerPromotionRequests();alert('Request sent. ALEE will confirm the promotion price and activate it after payment is received.');
     }
 
@@ -3230,7 +3274,7 @@
         if(error)throw error;
         try{await removeSellerImages(item.image_urls||[]);}catch(cleanupError){console.warn('Deleted item photos could not be removed.',cleanupError);}
         await loadSellerCatalog();await loadSellerWorkspace();status.textContent='Item deleted.';
-      } catch(error) { console.error(error);status.textContent=`Could not delete the item. ${error.message||''}`; }
+      } catch(error) { console.error(error);status.textContent=databaseErrorNotice(error,'Could not delete the item. Please try again later.'); }
     }
 
     async function loadSellerFeedManager({force=false}={}){
@@ -3242,7 +3286,7 @@
       root.innerHTML='<p class="seller-muted">Loading your photo posts…</p>';
       const {data,error}=await supabaseClient.from('feed_posts').select('id,image_url,storage_path,caption,post_tag,created_at').eq('owner_id',activeUser.id).eq('shop_id',shopId).order('created_at',{ascending:false}).limit(50);
       if(String(currentSellerShop?.id)!==shopId)return;
-      if(error){root.innerHTML=`<p class="seller-muted">Could not load photo posts. Run feed-posts-schema.sql in Supabase. ${escapeHTML(error.message||'')}</p>`;return;}
+      if(error){root.innerHTML=`<p class="seller-muted">${escapeHTML(databaseErrorNotice(error,'Photo posts are temporarily unavailable.','Check feed-posts-schema.sql if this is a database setup issue.'))}</p>`;return;}
       if(!data?.length){root.innerHTML='<p class="seller-muted">You have not published any photo posts yet.</p>';root.dataset.loadedFor=shopId;root.dataset.loadedAt=String(Date.now());return;}
       root.innerHTML=data.map(post=>`<article class="seller-feed-manager-card"><img src="${escapeHTML(post.image_url)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/alee-logo.png'"><div><strong>${escapeHTML(post.post_tag==='announcement'?'Announcement':post.post_tag==='offer'?'Offer':'Photo post')}</strong><p class="seller-muted">${escapeHTML(post.caption||'No caption')}<br>${escapeHTML(post.created_at?new Date(post.created_at).toLocaleDateString():'')}</p><div class="seller-feed-manager-actions"><button class="seller-action-button" type="button" onclick="openFeedPost('${escapeHTML(post.id)}')">View post</button><button class="seller-action-button delete" type="button" onclick="deleteSellerFeedPost(this,'${escapeHTML(post.id)}','${escapeHTML(post.storage_path||'')}')"><i class="fa-solid fa-trash"></i> Delete</button></div><div class="seller-notice" role="status" aria-live="polite"></div></div></article>`).join('');
       root.dataset.loadedFor=shopId;root.dataset.loadedAt=String(Date.now());
@@ -3251,7 +3295,7 @@
       if(!activeUser||!supabaseClient||!confirm('Delete this photo post permanently?'))return;
       const status=button.closest('.seller-feed-manager-card')?.querySelector('.seller-notice');button.disabled=true;if(status)status.textContent='Deleting post…';
       const {data,error}=await supabaseClient.from('feed_posts').delete().eq('id',id).eq('owner_id',activeUser.id).select('id').maybeSingle();
-      if(error||!data){button.disabled=false;if(status)status.textContent=`Could not delete this post. ${error?.message||''}`;return;}
+      if(error||!data){button.disabled=false;if(status)status.textContent=`Could not delete this post. ${databaseErrorNotice(error,'Could not delete this post. Please try again later.','Check platform-posts-schema.sql if this is a database setup issue.')}`;return;}
       if(storagePath){const {error:cleanupError}=await supabaseClient.storage.from('feed-posts').remove([storagePath]);if(cleanupError)console.warn('Deleted Feed photo could not be removed from storage.',cleanupError);}
       const root=document.getElementById('sellerFeedList');if(root)delete root.dataset.loadedAt;await loadSellerFeedManager({force:true});
     }
@@ -3288,11 +3332,11 @@
         const {data,error}=await query;if(error)throw error;
         if(editingItem&&files.length)try{await removeSellerImages(editingItem.image_urls||[]);}catch(cleanupError){console.warn('Old item photos could not be removed.',cleanupError);}
         const isEdit=Boolean(editingItem);let notificationError=null,notificationSkipped=false;
-        if(!isEdit){try{const notification=await supabaseClient.rpc('notify_alee_new_seller_product',{p_product_id:data.id});notificationError=notification.error||null;notificationSkipped=!notificationError&&notification.data===false;}catch(error){notificationError=error;}if(notificationError)console.warn('The item was saved, but the ALEE Messages notification failed. Run seller-product-notifications-schema.sql.',notificationError);}
+        if(!isEdit){try{const notification=await supabaseClient.rpc('notify_alee_new_seller_product',{p_product_id:data.id});notificationError=notification.error||null;notificationSkipped=!notificationError&&notification.data===false;}catch(error){notificationError=error;}if(notificationError){databaseErrorNotice(notificationError,'The item was saved, but its notification could not be sent.','Check seller-product-notifications-schema.sql if this is a database setup issue.');console.warn('The item was saved, but its ALEE Messages notification failed.');}}
         await loadSellerCatalog();await loadSellerWorkspace();cancelEditSellerProduct();
         if(isEdit){status.textContent='Item updated successfully.';}
-        else status.textContent=notificationError?'Item saved, but the ALEE Messages copy could not be sent. Run seller-product-notifications-schema.sql in Supabase.':notificationSkipped?'Item saved.':'Item saved. A copy was sent to ALEE Messages.';
-      } catch(error) { console.error(error);if(uploaded.length)try{await supabaseClient.storage.from('seller-uploads').remove(uploaded.map(item=>item.path));}catch(cleanupError){}status.textContent=`Could not save the item. Check Supabase database/storage setup and try again. ${error.message||''}`; }
+        else status.textContent=notificationError?'Item saved, but the ALEE Messages copy could not be sent. '+databaseErrorNotice(notificationError,'Please try again later.','Check seller-product-notifications-schema.sql if this is a database setup issue.'):notificationSkipped?'Item saved.':'Item saved. A copy was sent to ALEE Messages.';
+      } catch(error) { console.error(error);if(uploaded.length)try{await supabaseClient.storage.from('seller-uploads').remove(uploaded.map(item=>item.path));}catch(cleanupError){}status.textContent=databaseErrorNotice(error,'Could not save the item. Please try again later.','Check the Supabase database and storage setup if this is a configuration issue.'); }
       finally {button.disabled=false;}
     }
 
@@ -3434,7 +3478,7 @@
         document.getElementById('setPasswordForm').reset();
         status.textContent = 'Password saved. On another device, choose Sign In and enter this Gmail with your new ALEE password.';
       } catch (err) {
-        status.textContent = 'Could not save the password. Please sign in with Google again and retry.' + (err?.message ? ` Details: ${err.message}` : '');
+        status.textContent = 'Could not save the password. Please sign in with Google again and retry.';
       } finally { button.disabled = false; }
     }
 
@@ -3721,7 +3765,7 @@
     }
     async function openPlatformPostForm(defaultType='app'){
       if(defaultType==='job'&&denyLockedShopAction())return;
-      if(!supabaseClient){alert('Run platform-posts-schema.sql in Supabase first.');return;}
+      if(!supabaseClient){alert(databaseErrorNotice(null,'This feature is temporarily unavailable.','Run platform-posts-schema.sql in Supabase first.'));return;}
       if(!activeUser){const {data}=await supabaseClient.auth.getUser();activeUser=data?.user||null;}
       if(!activeUser){openAccountModal();document.getElementById('accountStatus').textContent='Sign in to post your own app, ad, or job.';return;}
       if(defaultType==='ad'&&!isAleeHost()){alert('Only the aleeshopping host account can publish country ads.');return;}
@@ -3733,7 +3777,7 @@
     async function loadMyPlatformPosts(){
       const root=document.getElementById('myPlatformPosts');root.innerHTML='<p class="seller-muted">Loading…</p>';
       const {data,error}=await supabaseClient.from('platform_posts').select('id,post_type,title,category,description,link_url,media_url,location,employment_type,salary,created_at').eq('owner_id',activeUser.id).order('created_at',{ascending:false}).limit(100);
-      if(error){root.innerHTML='<p class="seller-muted">Your post list is unavailable. Check platform-posts-schema.sql.</p>';return;}
+      if(error){root.innerHTML='<p class="seller-muted">'+escapeHTML(databaseErrorNotice(error,'Your post list is temporarily unavailable.','Check platform-posts-schema.sql if this is a database setup issue.'))+'</p>';return;}
       if(!data?.length){root.innerHTML='<p class="seller-muted">You have not posted anything yet.</p>';return;}
       root.innerHTML=data.map(item=>`<div class="seller-product-row"><div><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.post_type.toUpperCase())} · ${escapeHTML(item.category||'')}</small></div><button class="seller-item-action edit" type="button" onclick="editPlatformPost('${escapeHTML(item.id)}')">Edit</button><button class="seller-item-action delete" type="button" onclick="deletePlatformPost('${escapeHTML(item.id)}','${escapeHTML(item.media_url||'')}')">Delete</button></div>`).join('');
     }
@@ -3754,13 +3798,13 @@
         const query=editingPlatformPostId?supabaseClient.from('platform_posts').update(payload).eq('id',editingPlatformPostId).eq('owner_id',activeUser.id):supabaseClient.from('platform_posts').insert(payload);const {error}=await query;if(error)throw error;if(file&&oldMediaUrl){const marker='/storage/v1/object/public/platform-posts/',at=oldMediaUrl.indexOf(marker);if(at>=0)try{await supabaseClient.storage.from('platform-posts').remove([decodeURIComponent(oldMediaUrl.slice(at+marker.length))]);}catch(_){}}
          editingPlatformPostId=null;form.reset();updatePlatformPostFields();document.getElementById('platformPostTitle').textContent='Post on aleeshopping';document.getElementById('platformPostSubmit').textContent='Publish';if(type==='job'){hubJobsCache=null;if(document.getElementById('sellerDashboard').classList.contains('show')&&currentSellerShop)await loadSellerJobs({force:true});}if(type==='ad')loadAccountCountryAds();status.textContent='Saved. Your post is updated.';await loadMyPlatformPosts();if(reopenMyAdsAfterPostEdit){reopenMyAdsAfterPostEdit=false;accountLibraryReturnToHub=true;document.getElementById('accountLibraryOverlay').classList.add('show');showAccountLibrary('ads');}
         const panel=document.getElementById('hubContentBody');if(!document.getElementById('hubContentPanel').hidden){const active=document.querySelector('.hub-shortcut.active');if(active?.textContent.includes('Apps'))renderHubApps('apps',panel);if(active?.textContent.includes('Games'))renderHubApps('games',panel);if(active?.textContent.includes('Jobs'))renderHubJobs(panel);}
-      }catch(error){console.error(error);if(path)try{await supabaseClient.storage.from('platform-posts').remove([path]);}catch(cleanupError){}status.textContent=`Could not publish. Run platform-posts-schema.sql in Supabase. ${error.message||''}`;}
+      }catch(error){console.error(error);if(path)try{await supabaseClient.storage.from('platform-posts').remove([path]);}catch(cleanupError){}status.textContent=databaseErrorNotice(error,'Could not publish your post. Please try again later.','Check platform-posts-schema.sql if this is a database setup issue.');}
       finally{button.disabled=false;}
     }
     async function deletePlatformPost(id,mediaUrl){
       if(!confirm('Delete this post?'))return;
       const {error}=await supabaseClient.from('platform_posts').delete().eq('id',id).eq('owner_id',activeUser.id);
-      if(error){alert(error.message);return;}
+      if(error){alert(databaseErrorNotice(error,'Could not delete your post. Please try again later.'));return;}
       const marker='/storage/v1/object/public/platform-posts/',index=String(mediaUrl||'').indexOf(marker);
       if(index>=0){const path=decodeURIComponent(mediaUrl.slice(index+marker.length));await supabaseClient.storage.from('platform-posts').remove([path]);}
        await loadMyPlatformPosts();if(document.getElementById('accountLibraryOverlay').classList.contains('show'))loadAccountMyAds(document.getElementById('accountAdsFilter').value);if(document.getElementById('sellerDashboard').classList.contains('show')&&currentSellerShop)await loadSellerJobs({force:true});
@@ -3872,7 +3916,7 @@
     async function loadHubFeed(body){
       const loadId=++feedLoadSequence;
       body.innerHTML='<div class="feed-page"><div class="feed-empty">Loading Feed…</div></div>';
-      if(!supabaseClient){body.innerHTML='<div class="feed-page"><div class="feed-empty feed-load-error">Feed needs Supabase. Run feed-posts-schema.sql after seller-marketplace-schema.sql.</div></div>';return;}
+      if(!supabaseClient){body.innerHTML='<div class="feed-page"><div class="feed-empty feed-load-error">'+escapeHTML(databaseErrorNotice(null,'The feed is temporarily unavailable.','Set up feed-posts-schema.sql and seller-marketplace-schema.sql.'))+'</div></div>';return;}
       activeFeedShop=null;
       try{
         const sessionPromise=supabaseClient.auth.getSession().catch(error=>({data:null,error}));
@@ -3940,7 +3984,7 @@
           }catch(error){console.warn('Feed detail data could not be loaded.',error);}
         };
         void hydrateFeed();
-      }catch(error){console.error('Could not load photo Feed:',error);if(loadId===feedLoadSequence)body.innerHTML=`<div class="feed-page"><div class="feed-empty feed-load-error">Feed could not load. Check feed-posts-schema.sql in Supabase. ${escapeHTML(error.message||'')}</div></div>`;}
+      }catch(error){console.error('Could not load photo Feed:',error);if(loadId===feedLoadSequence)body.innerHTML=`<div class="feed-page"><div class="feed-empty feed-load-error">${escapeHTML(databaseErrorNotice(error,'The feed could not load. Please try again later.','Check feed-posts-schema.sql if this is a database setup issue.'))}</div></div>`;}
     }
     function setFeedSort(sort,button){activeFeedSort=sort;document.querySelectorAll('.feed-sort-tab').forEach(tab=>tab.classList.toggle('active',tab===button));applyFeedFilters();}
     function setFeedCategory(category,button){activeFeedCategory=category;document.querySelectorAll('.feed-category-tab').forEach(tab=>tab.classList.toggle('active',tab===button));applyFeedFilters();}
@@ -3965,7 +4009,7 @@
           supabaseClient.rpc('record_feed_view',{p_post_id:card.id.replace(/^feed-post-/,'')}).then(({data,error})=>{
             if(error)throw error;
             if(data){const count=card.querySelector('[data-feed-view-count]'),next=Number(count?.textContent||0)+1;if(count)count.textContent=String(next);card.dataset.feedViews=String(next);}
-          }).catch(error=>{const status=card.querySelector('[data-feed-status]');if(status)status.textContent=`View count could not be updated. ${error.message||''}`;});
+      }).catch(error=>{const status=card.querySelector('[data-feed-status]');if(status)status.textContent=databaseErrorNotice(error,'View count could not be updated.');});
         });
       },{threshold:.6});
       document.querySelectorAll('#hubContentBody .feed-post').forEach(card=>feedPostViewObserver.observe(card));
@@ -3993,7 +4037,7 @@
         if(!document.getElementById(`feed-post-${id}`)||card.dataset.feedCommentsRequest!==String(requestId))return;
         const comments=data||[];card.dataset.feedCommentCount=String(count??comments.length);setFeedCommentRows(card,comments,activeUser?.id);renderFeedCommentsInDialog(card);
         if(dialog?.dataset.postId===String(id)&&status)status.textContent='';
-      }catch(error){if(card.dataset.feedCommentsRequest===String(requestId)&&dialog?.dataset.postId===String(id)&&status)status.textContent=`Could not load comments. ${error.message||''}`;}
+      }catch(error){if(card.dataset.feedCommentsRequest===String(requestId)&&dialog?.dataset.postId===String(id)&&status)status.textContent=databaseErrorNotice(error,'Could not load comments. Please try again later.');}
     }
     function openFeedComments(id){
       const card=document.getElementById(`feed-post-${id}`),dialog=document.getElementById('feedCommentsDialog');if(!card||!dialog)return;
@@ -4030,7 +4074,7 @@
         if(error)throw error;
         const preview=document.getElementById('feedPhotoPreview');if(preview?.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
         form.reset();document.getElementById('feedPhotoPreview').hidden=true;document.getElementById('feedCreateFields').hidden=true;status.textContent='Your post is published.';await loadHubFeed(document.getElementById('hubContentBody'));
-      }catch(error){if(uploaded){const cleanup=await supabaseClient.storage.from('feed-posts').remove([path]);if(cleanup.error)console.warn('Failed to clean up an unpublished Feed photo.',cleanup.error);}status.textContent=`Could not publish the post. Check feed-posts-schema.sql and the feed-posts storage bucket. ${error.message||''}`;}
+      }catch(error){if(uploaded){const cleanup=await supabaseClient.storage.from('feed-posts').remove([path]);if(cleanup.error)console.warn('Failed to clean up an unpublished Feed photo.',cleanup.error);}status.textContent=databaseErrorNotice(error,'Could not publish the post. Please try again later.','Check feed-posts-schema.sql and the feed-posts storage bucket if this is a setup issue.');}
       finally{button.disabled=false;}
     }
     async function feedCurrentUser(){
@@ -4054,24 +4098,24 @@
         const countLabel=card.querySelector('.feed-likes-count');if(countLabel)countLabel.textContent=`${nextCount.toLocaleString()} Likes`;
         if(forceLike)feedAnimateHeart(id);
       }catch(error){
-        alert(`Could not update the like. ${error.message||''}`);
+      alert(databaseErrorNotice(error,'Could not update the like. Please try again later.'));
       }finally{if(card){delete card.dataset.feedLikePending;const button=card.querySelector('.feed-post-actions .feed-action-button[onclick^="toggleFeedLike"]');if(button)button.disabled=false;}}
     }
     async function postFeedComment(event,id){
       event.preventDefault();const form=event.currentTarget,body=form.elements.comment.value.trim(),status=document.getElementById('feedCommentsDialogStatus'),button=form.querySelector('button[type="submit"]');if(!body)return;
       try{const user=await feedCurrentUser();if(!user)return;button.disabled=true;const name=String(user.user_metadata?.full_name||user.user_metadata?.name||user.email?.split('@')[0]||'Shopper').slice(0,80);const {data,error}=await supabaseClient.from('feed_comments').insert({post_id:id,user_id:user.id,display_name:name,body}).select('id,post_id,user_id,display_name,body,created_at').single();if(error)throw error;form.reset();const card=document.getElementById(`feed-post-${id}`);if(card){card._feedComments=[data,...(card._feedComments||[])];card.dataset.feedCommentCount=String((Number(card.dataset.feedCommentCount)||0)+1);setFeedCommentRows(card,card._feedComments,user.id);renderFeedCommentsInDialog(card);}if(status)status.textContent='';void refreshFeedComments(id);}
-      catch(error){if(status)status.textContent=`Could not post your comment. ${error.message||''}`;}
+      catch(error){if(status)status.textContent=databaseErrorNotice(error,'Could not post your comment. Please try again later.');}
       finally{button.disabled=false;}
     }
     async function deleteFeedComment(commentId,postId){
       try{const user=await feedCurrentUser();if(!user)return;const {error}=await supabaseClient.from('feed_comments').delete().eq('id',commentId).eq('user_id',user.id);if(error)throw error;const card=document.getElementById(`feed-post-${postId}`);if(card){card._feedComments=(card._feedComments||[]).filter(comment=>String(comment.id)!==String(commentId));card.dataset.feedCommentCount=String(Math.max(0,(Number(card.dataset.feedCommentCount)||0)-1));setFeedCommentRows(card,card._feedComments,user.id);renderFeedCommentsInDialog(card);}void refreshFeedComments(postId);}
-      catch(error){const status=document.getElementById('feedCommentsDialogStatus');if(status)status.textContent=`Could not delete the comment. ${error.message||''}`;}
+      catch(error){const status=document.getElementById('feedCommentsDialogStatus');if(status)status.textContent=databaseErrorNotice(error,'Could not delete the comment. Please try again later.');}
     }
     async function toggleFeedSave(id){
       const card=document.getElementById(`feed-post-${id}`),button=card?.querySelector('.feed-action-button[onclick^="toggleFeedSave"]');if(!card||!button||card.dataset.feedSavePending==='true')return;
       let previousSaved=button.classList.contains('is-saved');
       try{const user=await feedCurrentUser();if(!user)return;previousSaved=button.classList.contains('is-saved');card.dataset.feedSavePending='true';button.disabled=true;const {data:existing,error:findError}=await supabaseClient.from('feed_saved').select('post_id').eq('post_id',id).eq('user_id',user.id).maybeSingle();if(findError)throw findError;const saved=Boolean(existing),nextSaved=!saved;const result=nextSaved?await supabaseClient.from('feed_saved').insert({post_id:id,user_id:user.id}):await supabaseClient.from('feed_saved').delete().eq('post_id',id).eq('user_id',user.id);if(result.error)throw result.error;setFeedSaveState(card,nextSaved);}
-      catch(error){if(card?.dataset.feedSavePending==='true')setFeedSaveState(card,previousSaved);alert(`Could not save this post. ${error.message||''}`);}
+      catch(error){if(card?.dataset.feedSavePending==='true')setFeedSaveState(card,previousSaved);alert(databaseErrorNotice(error,'Could not save this post. Please try again later.'));}
       finally{if(card){delete card.dataset.feedSavePending;const button=card.querySelector('.feed-action-button[onclick^="toggleFeedSave"]');if(button)button.disabled=false;}}
     }
     function insertFeedDialogEmoji(emoji){const input=document.querySelector('#feedCommentsDialog input[name="comment"]');if(input){input.value+=emoji;input.focus();}}
@@ -4086,7 +4130,7 @@
         else if(method==='facebook')window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,'_blank','noopener');
         else if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url);if(status)status.textContent='Post link copied.';}
         else{const input=document.createElement('textarea');input.value=url;input.style.position='fixed';input.style.opacity='0';document.body.appendChild(input);input.select();if(!document.execCommand('copy'))throw new Error('Copy is not available in this browser.');input.remove();if(status)status.textContent='Post link copied.';}
-      }catch(error){if(status)status.textContent=`Could not share this post. ${error.message||''}`;}
+      }catch(error){if(status)status.textContent=databaseErrorNotice(error,'Could not share this post. Please try again later.');}
     }
     function messageFeedShop(shopId,shopName){
       if(window.aleeChat?.openShop){window.aleeChat.openShop(shopId,shopName);return;}
@@ -4237,7 +4281,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
         await loadProductReviews(activeGalleryProduct.id);
       } catch(error) {
         console.error('Product comment save failed:',error);
-        status.textContent = error?.message?.includes('product-comment-images') ? 'Photo upload is not set up yet. Run product-comments-schema.sql in Supabase.' : 'Could not save this comment. Check the comment setup in Supabase and try again.';
+      status.textContent = databaseErrorNotice(error,'Could not save this comment. Please try again later.','Check product-comments-schema.sql and the product-comment-images bucket if this is a setup issue.');
       } finally { button.disabled = false; }
     }
     function openReviewImage(src) {
@@ -4268,7 +4312,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       const list = document.getElementById('reviewList'); list.innerHTML = '';
       if (!supabaseClient) return;
       const { data, error } = await supabaseClient.from('product_reviews').select('id,user_id,body,images,rating,created_at,updated_at').eq('product_id', productId).order('created_at', { ascending: false }).limit(50);
-      if (error) { document.getElementById('reviewStatus').textContent = error.code==='42703' ? 'Run product-recommendations-schema.sql to enable product ratings.' : 'Could not load comments right now.'; return; }
+      if (error) { document.getElementById('reviewStatus').textContent = databaseErrorNotice(error,'Could not load comments right now.','Check product-recommendations-schema.sql if this is a database setup issue.'); return; }
       if (!data?.length) { list.innerHTML = '<p style="color:#888;font-size:12px">No comments yet. Be the first to comment.</p>'; return; }
       data.forEach(review => {
         const card=document.createElement('article');card.className='review-card';
@@ -5031,10 +5075,10 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
           const copy=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=shopsById.get(String(post.shop_id))?.shop_name||'Shop';small.textContent=[post.post_tag==='announcement'?'Announcement':post.post_tag==='offer'?'Offer':'Photo post',post.caption].filter(Boolean).join(' · ');copy.append(strong,small);
           const actions=document.createElement('div');actions.className='account-library-actions';
           const open=document.createElement('button');open.type='button';open.textContent='Open';open.onclick=()=>openSavedFeedPost(post.id);
-          const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=async()=>{const {error}=await supabaseClient.from('feed_saved').delete().eq('post_id',post.id).eq('user_id',activeUser.id);if(error){alert(`Could not remove the saved post. ${error.message||''}`);return;}await loadAccountSavedFeedPosts();};
+          const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=async()=>{const {error}=await supabaseClient.from('feed_saved').delete().eq('post_id',post.id).eq('user_id',activeUser.id);if(error){alert(databaseErrorNotice(error,'Could not remove the saved post. Please try again later.','Check feed-posts-schema.sql if this is a database setup issue.'));return;}await loadAccountSavedFeedPosts();};
           actions.append(open,remove);row.append(img,copy,actions);root.append(row);
         });
-      }catch(error){if(isCurrent())root.innerHTML=`<div class="account-library-status">Saved Posts could not load. Run feed-posts-schema.sql in Supabase. ${escapeHTML(error.message||'')}</div>`;}
+      }catch(error){if(isCurrent())root.innerHTML=`<div class="account-library-status">${escapeHTML(databaseErrorNotice(error,'Saved posts are temporarily unavailable.','Check feed-posts-schema.sql if this is a database setup issue.'))}</div>`;}
     }
     function openSavedFeedPost(id){closeAccountLibrary(false,true);const url=new URL(location.href);url.searchParams.set('feedPost',id);history.replaceState(history.state,'',`${url.pathname}${url.search}${url.hash}`);openHubSection('feed',document.querySelector('.hub-shortcut[onclick*="feed"]'));}
     function closeAccountLibrary(fromHistory=false,preserveHistory=false){document.getElementById('accountLibraryOverlay').classList.remove('show');if(accountLibraryReturnToHub){document.getElementById('buyerDashboard').classList.add('show');accountLibraryReturnToHub=false;}closeAppUiLayer('accountLibrary',fromHistory,preserveHistory);}
@@ -5053,13 +5097,13 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       if(filter!=='product')jobs.push(timed('posts',supabaseClient.from('platform_posts').select('id,post_type,title,category,media_url,created_at').eq('owner_id',activeUser.id).order('created_at',{ascending:false}).limit(100)));
       if(filter==='all'||filter==='product')jobs.push(timed('products',supabaseClient.from('seller_products').select('id,name,category_label,price,image_urls,created_at').eq('owner_id',activeUser.id).order('created_at',{ascending:false}).limit(100)));
       const results=await Promise.all(jobs);if(token!==accountLibraryLoadToken||accountLibraryMode!=='ads')return;
-      const data=Object.fromEntries(results.map(result=>[result.label,result.data||[]])),issues=results.filter(result=>result.error).map(result=>result.label);
+      const data=Object.fromEntries(results.map(result=>[result.label,result.data||[]])),issues=results.filter(result=>result.error);
       root.innerHTML='';
       const addRow=(image,title,subtitle,actionButtons=[])=>{const row=document.createElement('article');row.className='account-library-row';const img=document.createElement('img');img.src=image||'assets/alee-logo.png';img.alt='';img.onerror=()=>{img.src='assets/alee-logo.png';};const copy=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=title||'Untitled';small.textContent=subtitle;copy.append(strong,small);const actions=document.createElement('div');actions.className='account-library-actions';actionButtons.forEach(([label,handler])=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=handler;actions.append(button);});row.append(img,copy,actions);root.append(row);};
       (data.posts||[]).filter(row=>filter==='all'||row.post_type===filter).forEach(row=>addRow(row.media_url,row.title,(row.post_type||'post').toUpperCase()+' · '+(row.category||''),[['Edit',()=>editPlatformPost(row.id)],['Delete',()=>deletePlatformPost(row.id,row.media_url||'')]]));
       (data.products||[]).forEach(row=>addRow(row.image_urls?.[0],row.name,'PRODUCT · '+(row.category_label||'')+' · LKR '+Number(row.price||0).toLocaleString(),[['Edit in My Shop',()=>{closeAccountLibrary(false,true);openAccountMyShop();}]]));
-      if(!root.children.length)root.innerHTML='<div class="account-library-status">'+(issues.length?'Your content could not be loaded. Check '+issues.map(label=>label==='posts'?'platform-posts-schema.sql':'seller-marketplace-schema.sql').join(', ')+' in Supabase.':'You have not posted any content yet. Add an ad, job, or item from your account.')+'</div>';
-      else if(issues.length){const note=document.createElement('div');note.className='account-library-status';note.textContent='Some content could not load. Check the database setup for: '+issues.join(', ')+'.';root.append(note);}
+      if(!root.children.length)root.innerHTML='<div class="account-library-status">'+(issues.length?escapeHTML(databaseErrorNotice(new Error(issues.map(issue=>issue.error?.message||issue.label).join(', ')),'Your content could not be loaded right now.','Check platform-posts-schema.sql and seller-marketplace-schema.sql if this is a database setup issue.')):'You have not posted any content yet. Add an ad, job, or item from your account.')+'</div>';
+      else if(issues.length){const note=document.createElement('div');note.className='account-library-status';note.textContent=databaseErrorNotice(new Error(issues.map(issue=>issue.error?.message||issue.label).join(', ')),'Some content could not load.','Check platform-posts-schema.sql and seller-marketplace-schema.sql if this is a database setup issue.');root.append(note);}
       const manage=document.createElement('div');manage.className='account-library-actions';manage.style.marginTop='14px';const post=document.createElement('button');post.type='button';post.textContent='Post Ad / Job';post.onclick=()=>{closeAccountLibrary(false,true);openPlatformPostForm();};
       const shop=document.createElement('button');shop.type='button';shop.textContent='Open My Shop';shop.onclick=()=>{closeAccountLibrary(false,true);openAccountMyShop();};manage.append(post,shop);root.append(manage);
     }
@@ -6528,7 +6572,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       const userId=activeUser.id;
       const {data,error}=await supabaseClient.from('store_orders').select('id,shop_id,items,total,currency_code,status,created_at').eq('user_id',userId).order('created_at',{ascending:false}).limit(1000);
       if(requestId!==ordersRequestId||activeOrdersTab!==tab||activeUser?.id!==userId)return;
-      if(error){status.textContent='Could not load your orders. Run buyer-orders-history-schema.sql in Supabase, then reload the site.';console.warn('Buyer order history could not be loaded.',error);return;}
+      if(error){status.textContent=databaseErrorNotice(error,'Could not load your orders right now. Please try again later.','Check buyer-orders-history-schema.sql if this is a database setup issue.');console.warn('Buyer order history could not be loaded.',error);return;}
       const cutoff=Date.now()-4*24*60*60*1000;
       const filtered=(data||[]).filter(order=>{const created=Date.parse(order.created_at)||0;return isPending?created>=cutoff:created<cutoff;});
       if(!filtered.length){list.innerHTML=`<div class="cart-empty-state"><strong>${isPending?'No pending orders':'No order history yet'}</strong><p>${isPending?'Orders placed in the last 4 days will appear here.':'Orders move here after they have been pending for 4 days.'}</p></div>`;status.textContent='';return;}
@@ -6568,8 +6612,18 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
     function goToCartCheckout() {
       const items=selectedCartItems();
       if(!items.length){document.getElementById('cartListStatus').textContent='Select at least one item to continue.';return;}
+      if(!requireSignedInForOrder('cartListStatus'))return;
       setCartStage('checkout');
       document.getElementById('customerName').focus({preventScroll:true});
+    }
+
+    function requireSignedInForOrder(statusId='orderStatus'){
+      if(activeUser)return true;
+      const status=document.getElementById(statusId);
+      if(status)status.textContent='Sign in before checkout. Your cart will stay saved.';
+      openAccountModal();
+      document.getElementById('accountStatus').textContent='Sign in before placing an order. Your cart will stay saved.';
+      return false;
     }
 
     function toggleAllCartItems() {
@@ -6593,6 +6647,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
     }
 
     function openOrderConfirmation(){
+      if(!requireSignedInForOrder('orderStatus'))return;
       const order=selectedCartItems();
       if(!order.length){document.getElementById('orderStatus').textContent='Select at least one item before placing your order.';return;}
       for(const [id,label] of [['customerName','Enter your name first.'],['customerAddress','Enter your delivery address first.'],['customerPhone1','Enter your phone number first.']]){const field=document.getElementById(id);if(!field.value.trim()){document.getElementById('orderStatus').textContent=label;field.focus();return;}}
@@ -6638,6 +6693,9 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
 
     async function submitOrder(placeButton=null) {
       if(cartSubmitting)return;
+      const status=document.getElementById('orderStatus');
+      if(!supabaseClient){status.textContent=databaseErrorNotice(null,'Order placement is temporarily unavailable. Please try again later.','Run seller-orders-schema.sql in Supabase and publish the updated site.');return;}
+      if(!requireSignedInForOrder('orderStatus'))return;
       const orderItems=selectedCartItems();
       if(orderItems.length===0){document.getElementById('orderStatus').textContent='Select at least one item before placing your order.';return;}
       saveCheckoutDetails();
@@ -6648,10 +6706,8 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       const note=document.getElementById('customerNote').value.trim();
       if(name.trim()===''||address.trim()===''||phone1.trim()===''){document.getElementById('orderStatus').textContent='Enter your name, delivery address and first phone number to continue.';return;}
 
-      const status=document.getElementById('orderStatus'),confirmButton=placeButton||document.getElementById('cartConfirmButton');
+      const confirmButton=placeButton||document.getElementById('cartConfirmButton');
       if(orderItems.length>50){status.textContent='Please place no more than 50 different cart items per order.';return;}
-      if(supabaseClient&&!activeUser){openAccountModal();document.getElementById('accountStatus').textContent='Sign in before placing an order. Your order will appear in aleeshopping and the shop owner’s Messages.';status.textContent='Please sign in first. Your cart and delivery details will stay here.';return;}
-      if(!supabaseClient){status.textContent='Order inbox is not configured yet. Run seller-orders-schema.sql in Supabase, then publish the updated site.';return;}
 
       cartSubmitting=true;confirmButton.disabled=true;status.textContent='Sending your order to the shop…';
       try {
@@ -6666,9 +6722,9 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
           group.items.push({product_id:item.product.sellerProductId||item.product.id,name:item.product.name,price:Number(item.product.price),currency_code:cartCurrencyCode(item.product),quantity:Number(item.quantity),color:item.color||null,size:item.size||null,image_url:item.product.images?.[0]||null,shop_name:productShop.name||'alee shopping'});
           group.total+=Number(item.product.price)*Number(item.quantity);
         });
-        const payloads=[...groups.values()].map(group=>({shop_id:group.shop_id,user_id:activeUser?.id||null,customer_name:name.trim(),customer_address:address.trim(),customer_phone:phone1.trim(),customer_phone2:phone2||null,customer_note:note||null,items:group.items,total:group.total,currency_code:group.currency_code||'LKR',payment_method:'Cash on Delivery',status:'new'}));
+        const payloads=[...groups.values()].map(group=>({shop_id:group.shop_id,user_id:activeUser.id,customer_name:name.trim(),customer_address:address.trim(),customer_phone:phone1.trim(),customer_phone2:phone2||null,customer_note:note||null,items:group.items,total:group.total,currency_code:group.currency_code||'LKR',payment_method:'Cash on Delivery',status:'new'}));
         const {error}=await supabaseClient.from('store_orders').insert(payloads);
-        if(error)throw new Error(`Could not save the order to the website (${error.message}). Check the Supabase order setup.`);
+        if(error)throw error;
         orderItems.forEach(item=>recordRecommendationEvent(item.product.id,'buy'));
         const orderedKeys=new Set(orderItems.map(item=>String(item._cartKey||'')));
         cart=cart.filter(item=>!orderedKeys.has(String(item._cartKey||'')));saveCartItems();updateCart();
@@ -6676,7 +6732,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
         setOrdersTab('pending');
         showOrderSuccess('Your order details were sent to the relevant shop through Messages. Your items are now in Pending orders. Returning to Home…');
       } catch(error) {
-        console.error(error);status.textContent=error.message||'Could not save your order. Please try again.';
+        console.error(error);status.textContent=databaseErrorNotice(error,'Could not save your order. Please try again later.','Check seller-orders-schema.sql if this is a database setup issue.');
       } finally {
         cartSubmitting=false;confirmButton.disabled=false;
       }

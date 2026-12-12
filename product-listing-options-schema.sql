@@ -26,3 +26,11 @@ from public.seller_products p
 join public.seller_shops s on s.id = p.shop_id;
 
 grant select on public.seller_products_profile_public to anon, authenticated;
+
+do $public_catalog_security$
+begin
+  if to_regprocedure('public.refresh_public_catalog_views()') is not null then
+    perform public.refresh_public_catalog_views();
+  end if;
+end
+$public_catalog_security$;

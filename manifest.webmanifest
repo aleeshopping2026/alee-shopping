@@ -5,9 +5,13 @@
   "description": "Shop products from aleeshopping and local shops.",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
-  "background_color": "#ff6900",
-  "theme_color": "#ff6900",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "display": "fullscreen",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "assets/alee-app-icon-192.png",
