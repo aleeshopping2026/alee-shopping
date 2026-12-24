@@ -1,6 +1,12 @@
+---
+permalink: /notification-manager/
+redirect_from:
+  - /notification-manager.html
+---
 <!doctype html>
 <html lang="en">
-<head><script>try{document.documentElement.dataset.theme=localStorage.getItem('alee-theme')==='dark'?'dark':'light';}catch(_){document.documentElement.dataset.theme='light';}</script>
+<head>
+  <base href="/"><script>try{document.documentElement.dataset.theme=localStorage.getItem('alee-theme')==='dark'?'dark':'light';}catch(_){document.documentElement.dataset.theme='light';}</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#ff6900">
@@ -12,13 +18,13 @@
 <body data-shared-theme="site">
   <main class="wrap">
     <header class="top">
-      <a href="manager-center.html">← Back to manager</a>
+      <a href="/manager-center/">← Back to manager</a>
       <h1>Notification Manager</h1>
       <span class="who" id="signedIn">Checking sign-in…</span>
     </header>
     <section id="gate" class="card gate" hidden>
       This manager is available only to the <strong>aleeshopping2026@gmail.com</strong> account.
-      <p><a href="index.html">Return to the website</a></p>
+      <p><a href="/">Return to the website</a></p>
     </section>
     <section id="manager" class="card" hidden>
       <p class="intro">The title, message, and selected destination will be sent to phones and computers that have allowed notifications.</p>
@@ -97,7 +103,7 @@
 
       const getDestination = () => {
         const type = typeSelect.value;
-        const destination = new URL("index.html", baseUrl);
+        const destination = new URL("/", baseUrl);
         if (type === "product") {
           destination.searchParams.set("product", form.elements.destinationId.value.trim());
         } else if (type === "chat") {

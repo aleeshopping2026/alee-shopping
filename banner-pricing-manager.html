@@ -1,6 +1,12 @@
+---
+permalink: /banner-pricing-manager/
+redirect_from:
+  - /banner-pricing-manager.html
+---
 <!doctype html>
 <html lang="en">
-<head><script>try{document.documentElement.dataset.theme=localStorage.getItem('alee-theme')==='dark'?'dark':'light';}catch(_){document.documentElement.dataset.theme='light';}</script>
+<head>
+  <base href="/"><script>try{document.documentElement.dataset.theme=localStorage.getItem('alee-theme')==='dark'?'dark':'light';}catch(_){document.documentElement.dataset.theme='light';}</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ff6900">
@@ -12,7 +18,7 @@
 <link rel="stylesheet" href="site-theme.css?v=20261116-close-controls"></head>
 <body data-shared-theme="site">
   <main class="wrap">
-    <header class="top"><a href="manager-center.html">← Content Managers</a><h1>Banner Ad Pricing</h1><span class="signed-in" id="signedIn">Checking host access…</span></header>
+    <header class="top"><a href="/manager-center/">← Content Managers</a><h1>Banner Ad Pricing</h1><span class="signed-in" id="signedIn">Checking host access…</span></header>
     <section class="card" id="workspace" hidden>
       <p class="intro">Set the starting USD rates shown on the Banner Ads request page. New price estimates use your saved rates straight away. Existing requests are not changed.</p>
       <form class="form" id="pricingForm">
@@ -25,7 +31,7 @@
       </form>
       <p class="note">The existing 10% monthly and 20% yearly discounts remain in place. Offer requests continue to be priced by the host after review.</p>
     </section>
-    <section class="gate" id="gate" hidden><strong id="gateTitle">Host access only</strong><p id="gateMessage">Sign in with an approved aleeshopping host account.</p><a href="index.html">Return to aleeshopping</a></section>
+    <section class="gate" id="gate" hidden><strong id="gateTitle">Host access only</strong><p id="gateMessage">Sign in with an approved aleeshopping host account.</p><a href="/">Return to aleeshopping</a></section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="backend-config.js"></script>

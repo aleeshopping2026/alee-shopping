@@ -1,4 +1,4 @@
-// Product popup advertisements. Add or manage entries with product-ad-manager.html.
+// Product popup advertisements. Add or manage entries with /product-ad-manager/.
 window.aleeProductDetailAds = [
   {
     "image": "assets/product-popup-ad-1-1793634643058-71-alee-1.jpeg",

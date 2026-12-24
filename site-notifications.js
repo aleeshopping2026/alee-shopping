@@ -223,7 +223,7 @@
       await window.aleeChat.openConversation(item.conversation_id, activeUser);
       return;
     }
-    const destination = new URL(item.href || 'index.html', location.href);
+    const destination = new URL(item.href || '/', location.href);
     if (destination.origin === location.origin) location.href = destination.href;
   }
 

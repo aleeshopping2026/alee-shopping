@@ -1,6 +1,12 @@
+---
+permalink: /games/alee-2048/
+redirect_from:
+  - /games/alee-2048.html
+---
 <!doctype html>
 <html lang="en">
 <head>
+  <base href="/">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fff7ef">
@@ -12,12 +18,12 @@
 </head>
 <body data-game-key="alee_2048">
   <main class="wrap">
-    <nav class="top"><a class="back" href="../index.html">← Back to alee shopping</a><span class="brand">ALEE GAMES</span></nav>
+    <nav class="top"><a class="back" href="/">← Back to alee shopping</a><span class="brand">ALEE GAMES</span></nav>
     <section class="hero"><div><h1>2048</h1><p>Merge matching tiles. Reach 2048!</p></div><div class="scores"><div class="score"><span>SCORE</span><b id="score">0</b></div><div class="score"><span>BEST</span><b id="best">0</b></div></div></section>
     <div class="toolbar"><span class="hint">Use arrow keys, WASD, or swipe</span><button class="restart" id="restart" type="button">New game</button></div>
     <div class="board" id="board" role="grid" aria-label="2048 game board"></div>
     <div class="message" id="message" aria-live="polite">Join the tiles and make 2048.</div>
-    <section class="game-coin-wallet" aria-label="ALEE game coins"><div><strong>🪙 ALEE Coins</strong><b id="coinBalance">—</b></div><a id="coinLogin" href="../index.html" hidden>Sign in to save coins</a><p id="coinStatus" role="status" aria-live="polite">Checking your account…</p></section>
+    <section class="game-coin-wallet" aria-label="ALEE game coins"><div><strong>🪙 ALEE Coins</strong><b id="coinBalance">—</b></div><a id="coinLogin" href="/" hidden>Sign in to save coins</a><p id="coinStatus" role="status" aria-live="polite">Checking your account…</p></section>
     <div class="controls" aria-label="Touch controls"><span class="empty"></span><button type="button" data-dir="up" aria-label="Move up">↑</button><span class="empty"></span><button type="button" data-dir="left" aria-label="Move left">←</button><button type="button" data-dir="down" aria-label="Move down">↓</button><button type="button" data-dir="right" aria-label="Move right">→</button></div>
     <p class="foot">A little ALEE brain break ✨</p>
   </main>

@@ -1,6 +1,12 @@
+---
+permalink: /shop-directory-manager/
+redirect_from:
+  - /shop-directory-manager.html
+---
 <!doctype html>
 <html lang="en">
-<head><script>try{document.documentElement.dataset.theme=localStorage.getItem('alee-theme')==='dark'?'dark':'light';}catch(_){document.documentElement.dataset.theme='light';}</script>
+<head>
+  <base href="/"><script>try{document.documentElement.dataset.theme=localStorage.getItem('alee-theme')==='dark'?'dark':'light';}catch(_){document.documentElement.dataset.theme='light';}</script>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ff6900">
   <title>Shop Order Manager | aleeshopping</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +19,7 @@
 <link rel="stylesheet" href="site-theme.css?v=20261116-close-controls"></head>
 <body data-shared-theme="site">
   <main class="wrap">
-    <header class="top"><a href="manager-center.html">← Content Managers</a><h1>Shop Order Manager</h1><span id="signedIn" class="signed-in">Checking host access…</span></header>
+    <header class="top"><a href="/manager-center/">← Content Managers</a><h1>Shop Order Manager</h1><span id="signedIn" class="signed-in">Checking host access…</span></header>
     <section id="workspace" class="card" hidden>
       <p class="intro">Arrange the shop directory order. The same order is used in the homepage shop row. Use the arrows to move a shop; save when you are happy with the order.</p>
       <div class="toolbar"><label for="shopFilter">All shops</label><input id="shopFilter" class="filter" type="search" placeholder="Filter shops by name or category…"></div>
@@ -22,7 +28,7 @@
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <p class="hint">The first shop appears first in the directory. New shops are added after the saved list until you move them into place.</p>
     </section>
-    <section id="gate" class="gate" hidden><strong id="gateTitle">Host access only</strong><p id="gateMessage">Sign in with an approved aleeshopping host account.</p><a href="manager-center.html">Return to Content Managers</a></section>
+    <section id="gate" class="gate" hidden><strong id="gateTitle">Host access only</strong><p id="gateMessage">Sign in with an approved aleeshopping host account.</p><a href="/manager-center/">Return to Content Managers</a></section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="backend-config.js"></script><script src="shops.js?v=20261113-shop-categories-order"></script>
   <script>

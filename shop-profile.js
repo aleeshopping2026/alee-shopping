@@ -104,7 +104,7 @@
   });
 
   function shareUrl() {
-    const url = new URL('shop.html', location.href);
+    const url = new URL('/shop/', location.href);
     url.searchParams.set('shop', String(shop.id));
     return url.href;
   }
@@ -238,7 +238,7 @@
     if (error) { document.getElementById('profileDialogContent').innerHTML='<p>Run the updated seller profile SQL to view following.</p>'; return; }
     const rows = data || [];
     document.getElementById('profileDialogContent').innerHTML = rows.length
-      ? `<div class="profile-list">${rows.map(row=>`<a class="profile-list-item" href="shop.html?shop=${encodeURIComponent(row.id)}"><img src="${esc(row.logo_url||'assets/alee-logo.png')}" alt=""><span>${esc(row.shop_name)}</span></a>`).join('')}</div>`
+      ? `<div class="profile-list">${rows.map(row=>`<a class="profile-list-item" href="/shop/?shop=${encodeURIComponent(row.id)}"><img src="${esc(row.logo_url||'assets/alee-logo.png')}" alt=""><span>${esc(row.shop_name)}</span></a>`).join('')}</div>`
       : '<p>This business is not following any shops yet.</p>';
   }
 
@@ -257,7 +257,7 @@
     const image=safeJobLink(post.image_url);
     if(!image)return '<div class="empty">This photo is unavailable.</div>';
     const badge=post.post_tag==='announcement'?'<span class="shop-feed-badge">Announcement</span>':post.post_tag==='offer'?'<span class="shop-feed-badge offer">Offer</span>':'';
-    const productLink=post.product_id?`<a class="shop-feed-product" href="index.html?product=${1000000000+Number(post.product_id)}&amp;shopReturn=${encodeURIComponent(shop.id)}">View Product</a>`:'';
+    const productLink=post.product_id?`<a class="shop-feed-product" href="/?product=${1000000000+Number(post.product_id)}&amp;shopReturn=${encodeURIComponent(shop.id)}">View Product</a>`:'';
     return `<article class="shop-feed-card">${badge}<img class="shop-feed-photo" src="${esc(image)}" alt="${esc(post.caption||shop.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/alee-logo.png'">${post.caption?`<p class="shop-feed-caption"><strong>${esc(shop.name)}</strong> ${esc(post.caption)}</p>`:''}<small class="shop-feed-time">${esc(post.created_at?new Date(post.created_at).toLocaleDateString():'')}</small>${productLink}</article>`;
   }
   function renderShopContent() {
@@ -286,7 +286,7 @@
     } else if(activeShopTab==='best'){
       items.sort((a,b)=>(Number(b.soldCount)||0)-(Number(a.soldCount)||0)||((Date.parse(b.createdAt||b.created_at||'')||0)-(Date.parse(a.createdAt||a.created_at||'')||0)));
     }
-    productsEl.innerHTML=items.length?items.map(item=>{let price;try{price=new Intl.NumberFormat(undefined,{style:'currency',currency:shop.currency_code||'LKR',maximumFractionDigits:2}).format(Number(item.price||0));}catch(_){price=`${shop.currency_code||'LKR'} ${Number(item.price||0).toLocaleString()}`;}const publicProductId=Number(item.id);return `<a class="card" href="index.html?product=${encodeURIComponent(publicProductId)}&amp;shopReturn=${encodeURIComponent(shop.id)}"><img src="${esc(item.images?.[0]||'assets/alee-logo.png')}" alt="${esc(item.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/alee-logo.png'">${item.freeShipping?'<span class="free-shipping-badge shop-free-shipping-badge"><i class="fa-solid fa-truck" aria-hidden="true"></i> FREE SHIPPING</span>':''}<div class="shop-meta"><span>${esc(shop.name)}</span></div><h3>${esc(item.name)}</h3><div class="price">${price}</div></a>`;}).join(''):`<div class="empty">${activeShopTab==='new'?'No products were added in the last 7 days.':activeShopTab==='best'?'No best-selling products yet.':'This business has no products yet.'}</div>`;
+    productsEl.innerHTML=items.length?items.map(item=>{let price;try{price=new Intl.NumberFormat(undefined,{style:'currency',currency:shop.currency_code||'LKR',maximumFractionDigits:2}).format(Number(item.price||0));}catch(_){price=`${shop.currency_code||'LKR'} ${Number(item.price||0).toLocaleString()}`;}const publicProductId=Number(item.id);return `<a class="card" href="/?product=${encodeURIComponent(publicProductId)}&amp;shopReturn=${encodeURIComponent(shop.id)}"><img src="${esc(item.images?.[0]||'assets/alee-logo.png')}" alt="${esc(item.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/alee-logo.png'">${item.freeShipping?'<span class="free-shipping-badge shop-free-shipping-badge"><i class="fa-solid fa-truck" aria-hidden="true"></i> FREE SHIPPING</span>':''}<div class="shop-meta"><span>${esc(shop.name)}</span></div><h3>${esc(item.name)}</h3><div class="price">${price}</div></a>`;}).join(''):`<div class="empty">${activeShopTab==='new'?'No products were added in the last 7 days.':activeShopTab==='best'?'No best-selling products yet.':'This business has no products yet.'}</div>`;
   }
 
 
@@ -303,7 +303,7 @@
       if(currentUser&&supabase)try{await supabase.from('user_favorites').delete().eq('user_id',currentUser.id).eq('item_type','shop').eq('item_id',String(shop.id));}catch(_){}
       return;
     }
-    const row={type:'shop',id:String(shop.id),title:shop.name,image:shop.logo||'assets/alee-logo.png',summary:'Shop profile',url:'shop.html?shop='+encodeURIComponent(shop.id),data:{id:String(shop.id),name:shop.name,logo:shop.logo||'assets/alee-logo.png'}};
+    const row={type:'shop',id:String(shop.id),title:shop.name,image:shop.logo||'assets/alee-logo.png',summary:'Shop profile',url:'/shop/?shop='+encodeURIComponent(shop.id),data:{id:String(shop.id),name:shop.name,logo:shop.logo||'assets/alee-logo.png'}};
     rows.unshift(row);
     try{localStorage.setItem(storageKey,JSON.stringify(rows.slice(0,300)));}catch(_){}
     refreshShopAccountControls();
@@ -316,7 +316,7 @@
       document.getElementById('products').innerHTML = ''; return;
     }
     document.documentElement.style.setProperty('--shop-accent', /^#[0-9a-f]{6}$/i.test(shop.accentColor || '') ? shop.accentColor : '#ff6900');
-    const shopUrl = new URL('https://www.aleeshopping.com/shop.html');
+    const shopUrl = new URL('https://www.aleeshopping.com/shop/');
     shopUrl.searchParams.set('shop', String(shop.id));
     const shopDescription = String(shop.bio || `${shop.shopCategory || 'Independent'} shop in Sri Lanka. Explore products from ${shop.name} on alee shopping.`).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
     const shopImage = shop.banner || shop.logo || 'assets/alee-app-icon-512.png';

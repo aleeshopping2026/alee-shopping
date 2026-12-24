@@ -1,6 +1,12 @@
+---
+permalink: /product-manager/
+redirect_from:
+  - /product-manager.html
+---
 <!doctype html>
 <html lang="en">
-<head><script>try{document.documentElement.dataset.theme=localStorage.getItem('alee-theme')==='dark'?'dark':'light';}catch(_){document.documentElement.dataset.theme='light';}</script>
+<head>
+  <base href="/"><script>try{document.documentElement.dataset.theme=localStorage.getItem('alee-theme')==='dark'?'dark':'light';}catch(_){document.documentElement.dataset.theme='light';}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Add Products — aleeshopping</title>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -14,12 +20,12 @@
 <body data-shared-theme="site"><main class="wrap">
 <h1>aleeshopping — Add a product</h1>
 <p class="help">Enter the details and choose photos. Select “Create ZIP” and extract the downloaded ZIP into the folder containing your website files. Then publish the website again. No coding is required.</p>
-<p><a href="shop-manager.html">Click here to add a shop</a></p>
+<p><a href="/shop-manager/">Click here to add a shop</a></p>
 <p id="catalogCount" class="muted"></p>
 <form id="productForm">
 <div class="grid"><label>Product name<input name="name" id="productNameInput" required></label><label>Price (LKR)<input name="price" type="number" min="1" required></label></div>
 <label>Category<select name="category" id="categorySelect" required></select><span class="muted" id="categorySuggestion" aria-live="polite">Start typing the product name for a category suggestion. You can still choose any category manually.</span></label>
-<label>Shop selling this product<select name="shopId" id="shopSelect"></select><span class="muted">To add a new shop, use shop-manager.html.</span></label>
+<label>Shop selling this product<select name="shopId" id="shopSelect"></select><span class="muted">To add a new shop, use /shop-manager/.</span></label>
 <label>Old price, if applicable<input name="oldPrice" type="number" min="0"></label>
 <label>Product description<textarea name="desc"></textarea></label>
 <label>Features (separate with commas)<input name="features" placeholder="e.g. Cotton fabric, machine washable"></label>

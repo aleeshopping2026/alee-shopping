@@ -1,6 +1,12 @@
+---
+permalink: /shop-access-manager/
+redirect_from:
+  - /shop-access-manager.html
+---
 <!doctype html>
 <html lang="en">
 <head>
+  <base href="/">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#ff6900">
@@ -42,8 +48,8 @@
 </head>
 <body data-shared-theme="site">
   <main class="wrap">
-    <header class="top"><a href="manager-center.html">← Back to Content Managers</a><h1>Shop Access Manager</h1><span id="adminEmail">Checking access…</span></header>
-    <section class="panel" id="gate" hidden><h2 id="gateTitle">Admin access only</h2><p id="gateMessage">Sign in with an approved ALEE host account, then reopen this manager.</p><a class="button" href="index.html">Go to site</a></section>
+    <header class="top"><a href="/manager-center/">← Back to Content Managers</a><h1>Shop Access Manager</h1><span id="adminEmail">Checking access…</span></header>
+    <section class="panel" id="gate" hidden><h2 id="gateTitle">Admin access only</h2><p id="gateMessage">Sign in with an approved ALEE host account, then reopen this manager.</p><a class="button" href="/">Go to site</a></section>
     <section id="content" hidden>
       <section class="panel"><h2>Shop owners and access</h2><p>Shop Gmail addresses are visible only to the two approved ALEE host accounts. Locking hides the shop and its items from public pages and stops new listings and orders. Unlocking restores shop access.</p><div class="tools"><input id="search" type="search" placeholder="Search shop name or Gmail" aria-label="Search shops"><button class="button" type="button" id="reload">Refresh</button></div><div id="status" class="status" role="status" aria-live="polite"></div></section>
       <div class="list" id="shops"></div>

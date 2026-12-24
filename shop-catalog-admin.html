@@ -1,6 +1,12 @@
+---
+permalink: /shop-catalog-admin/
+redirect_from:
+  - /shop-catalog-admin.html
+---
 <!doctype html>
 <html lang="en">
 <head>
+  <base href="/">
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ff6900">
   <title>Shop & Product Admin | aleeshopping</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,8 +20,8 @@
 </head>
 <body data-shared-theme="site">
   <main class="wrap">
-    <header class="top"><a href="manager-center.html">← Content Managers</a><h1>Shop & Product Admin</h1><span id="signedIn" class="signed-in">Checking host access…</span></header>
-    <section id="gate" class="card gate" hidden><strong id="gateTitle">Admin access only</strong><p id="gateMessage">Sign in with an approved ALEE host account.</p><a href="index.html">Go to aleeshopping</a></section>
+    <header class="top"><a href="/manager-center/">← Content Managers</a><h1>Shop & Product Admin</h1><span id="signedIn" class="signed-in">Checking host access…</span></header>
+    <section id="gate" class="card gate" hidden><strong id="gateTitle">Admin access only</strong><p id="gateMessage">Sign in with an approved ALEE host account.</p><a href="/">Go to aleeshopping</a></section>
     <section id="content" hidden>
       <section class="card"><h2>Choose a shop</h2><p class="intro">Select any shop to edit its profile and manage the items it has listed.</p><div class="toolbar"><input id="shopSearch" type="search" placeholder="Search shop name or owner Gmail"><select id="shopSelect" aria-label="Select shop"><option value="">Choose a shop…</option></select><button class="button secondary" id="reload" type="button">Refresh</button></div><p id="shopStatus" class="status" role="status" aria-live="polite"></p></section>
       <section id="editShopCard" class="card" hidden><h2>Edit shop details</h2><p id="shopOwner" class="intro"></p><form id="shopForm"><div class="shop-grid">

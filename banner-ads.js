@@ -30,7 +30,7 @@
     gate.textContent = message;
     if (link) {
       const anchor = document.createElement("a");
-      anchor.href = "index.html";
+      anchor.href = "/";
       anchor.textContent = " Return to aleeshopping";
       gate.append(anchor);
     }
@@ -148,7 +148,7 @@
     const phone = "94761389936";
     const period = form.elements.period.value;
     const quantity = Number(form.elements.quantity.value) || 1;
-    const shopUrl = shop?.id ? new URL(`shop.html?shop=${encodeURIComponent(shop.id)}`, location.href).href : "No shop profile";
+    const shopUrl = shop?.id ? new URL(`/shop/?shop=${encodeURIComponent(shop.id)}`, location.href).href : "No shop profile";
     const message = `aleeshopping Offer request\n\nAdvertiser: ${shop?.shop_name || profile?.full_name || user.email}\nShop link: ${shopUrl}\nContact: ${shop?.phone || profile?.mobile || "Please ask me"}\nName: ${form.elements.title.value.trim()}\nDescription: ${form.elements.description.value.trim()}\nCustomer link: ${form.elements.link.value.trim()}\nDuration: ${quantity} ${period}${quantity === 1 ? "" : "s"}\nImage: ${mediaUrl}\n\nPlease confirm the offer price and review this request.`;
     location.href = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   }

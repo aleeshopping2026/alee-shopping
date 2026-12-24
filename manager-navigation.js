@@ -1,11 +1,12 @@
 (() => {
-  const page = location.pathname.split('/').pop()?.toLowerCase() || '';
+  const page = location.pathname.replace(/\/+$/, '').split('/').pop()?.toLowerCase() || '';
+  const routePage = page.replace(/\.html$/, '');
   const returnTo = new URLSearchParams(location.search).get('aleeReturnTo');
-  const accountUrl = 'index.html?aleeOpenAccount=1';
-  const managerCenterUrl = 'manager-center.html?aleeReturnTo=account';
+  const accountUrl = '/?aleeOpenAccount=1';
+  const managerCenterUrl = '/manager-center/?aleeReturnTo=account';
   const returnUrl = returnTo === 'manager-center' ? managerCenterUrl : accountUrl;
 
-  if (page === 'manager-center.html') {
+  if (routePage === 'manager-center') {
     const backLink = document.querySelector('.top a');
     if (backLink) backLink.href = accountUrl;
     document.querySelectorAll('#content .card a.button').forEach(link => {
@@ -15,15 +16,15 @@
     });
   }
 
-  if (page === 'banner-pricing-manager.html' && returnTo !== 'manager-center') {
+  if (routePage === 'banner-pricing-manager' && returnTo !== 'manager-center') {
     const backLink = document.querySelector('.top a');
     if (backLink) backLink.href = accountUrl;
-  } else if (page !== 'manager-center.html') {
+  } else if (routePage !== 'manager-center') {
     const backLink = document.querySelector('.top a');
     if (backLink) backLink.href = returnUrl;
   }
 
-  document.querySelectorAll('a[href="index.html"]').forEach(link => {
+  document.querySelectorAll('a[href="/"]').forEach(link => {
     link.href = returnUrl;
   });
 
@@ -31,7 +32,7 @@
     const link = event.target.closest('a');
     if (!link || link.hasAttribute('download')) return;
     const target = new URL(link.href, location.href);
-    if (target.pathname === new URL('index.html', location.href).pathname) {
+    if (target.pathname === new URL('/', location.href).pathname) {
       event.preventDefault();
       location.href = returnUrl;
     }
