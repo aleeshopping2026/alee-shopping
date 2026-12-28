@@ -1,6 +1,6 @@
 (() => {
   const mode = document.body.dataset.staticManager;
-  const placement = mode === 'shelf' ? 'shelf_fill' : mode === 'home' ? 'homepage' : 'product_popup';
+  const placement = mode === 'logo' ? 'site_logo' : mode === 'shelf' ? 'shelf_fill' : mode === 'home' ? 'homepage' : 'product_popup';
   const bucket = 'site-promotion-media';
   const hostEmails = ['aleeshopping2026@gmail.com', 'aleeshopping@gmail.com'];
   const entries = [];
@@ -12,7 +12,7 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char]));
   const slug = value => String(value).normalize('NFKD').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'promotion';
-  const itemLabel = mode === 'shelf' ? 'shelf fill ad' : mode === 'home' ? 'homepage banner' : 'product popup ad';
+  const itemLabel = mode === 'logo' ? 'site logo' : mode === 'shelf' ? 'shelf fill ad' : mode === 'home' ? 'homepage banner' : 'product popup ad';
   function buildCategoryOptions(selected) {
     return ['<option value="all">All categories (everyone)</option>', ...(window.aleeCategoryGroups || []).map(category =>
       '<option value="' + esc(category.id) + '" ' + (category.id === selected ? 'selected' : '') + '>' + esc(category.label) + '</option>'
@@ -70,6 +70,7 @@
   }
 
   function render() {
+    if (mode === 'logo') { const section = document.getElementById('logoAddSection'); if (section) section.hidden = entries.length > 0; }
     document.getElementById('count').textContent = `${entries.length} saved · changes publish immediately`;
     root.innerHTML = entries.length ? entries.map((entry, index) => {
       const media = entry.video || entry.image || '';
@@ -100,6 +101,7 @@
       card.querySelector('[data-down]').onclick = () => move(index, 1);
       card.querySelector('[data-save]').onclick = () => saveEntry(index, card);
       card.querySelector('[data-delete]').onclick = () => removeEntry(index);
+      if (mode === 'logo') card.querySelector('[data-replace]').accept = 'image/png,image/jpeg,image/webp,image/avif,image/gif';
       card.querySelector('[data-replace]').onchange = event => replaceMedia(index, event.target.files?.[0]);
     });
   }
@@ -109,6 +111,7 @@
   }
 
   async function uploadMedia(file) {
+    if (mode === 'logo' && !file.type.startsWith('image/')) throw new Error('Choose an image for the site logo.');
     const isVideo = file.type.startsWith('video/');
     const allowedImageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
     const allowedVideoTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
@@ -118,7 +121,7 @@
     if (file.size > (isVideo ? 50 : 10) * 1024 * 1024) throw new Error(`${isVideo ? 'Video' : 'Image'} exceeds the size limit.`);
     const extension = (file.name.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || (isVideo ? 'mp4' : 'jpg');
     const fileId = window.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-    const path = `${mode === 'shelf' ? 'shelf-fill' : mode === 'home' ? 'homepage' : 'product-popup'}/${fileId}-${slug(file.name.replace(/\.[^.]+$/, ''))}.${extension}`;
+    const path = `${mode === 'logo' ? 'site-logo' : mode === 'shelf' ? 'shelf-fill' : mode === 'home' ? 'homepage' : 'product-popup'}/${fileId}-${slug(file.name.replace(/\.[^.]+$/, ''))}.${extension}`;
     const { error } = await client.storage.from(bucket).upload(path, file, { contentType: file.type, upsert: false });
     if (error) throw error;
     const { data } = client.storage.from(bucket).getPublicUrl(path);
@@ -218,6 +221,7 @@
     const link = form.elements.link.value.trim();
     const targetCategory = (mode === 'home' || mode === 'shelf') ? (form.elements.target_category?.value || 'all') : 'all';
     if (!file) return;
+    if (mode === 'logo' && entries.length) { status.textContent = 'Replace the current logo instead.'; return; }
     if (entries.length >= 2000) { status.textContent = 'The maximum is 2,000 promotions.'; return; }
     if (!validateLink(link)) { status.textContent = 'Use an http:// or https:// destination link.'; return; }
     status.textContent = `Uploading and saving ${itemLabel}…`;

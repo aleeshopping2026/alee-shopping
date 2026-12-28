@@ -1,0 +1,46 @@
+---
+permalink: /site-logo-manager/
+redirect_from:
+  - /site-logo-manager.html
+---
+<!doctype html>
+<html lang="si">
+<head>
+  <base href="/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Site Logo Manager — aleeshopping</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="backend-config.js"></script>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#172033;font:15px system-ui,Arial}
+    .wrap{max-width:760px;margin:24px auto;padding:0 16px}.card,.top{background:white;border:1px solid #e1e5eb;border-radius:16px;padding:20px;margin-bottom:14px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1,h2{margin:0 0 10px}a{color:#c45100;font-weight:700}
+    .entry{display:grid;gap:14px}.preview img{width:140px;height:140px;object-fit:contain;border-radius:14px;background:#f3f5f7}
+    .fields label,#addForm label{display:grid;gap:8px;font-weight:700}.fields label:not(:has([data-replace])),.controls [data-up],.controls [data-down],.controls .rank,.controls [data-save]{display:none}
+    button,input{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:700;background:#ff6900;color:white}.danger{background:#a62b21}
+    .muted,#status{color:#667085;line-height:1.5}.controls{display:flex;gap:8px}.empty{padding:14px;border:1px dashed #cbd5e1;border-radius:10px}
+    [hidden]{display:none!important}
+  </style>
+  <link rel="stylesheet" href="site-theme.css">
+</head>
+<body data-static-manager="logo" data-shared-theme="site">
+  <main class="wrap">
+    <header class="top"><a href="/manager-center/">← Content Managers</a><h1>Site Logo Manager</h1><span id="signedIn"></span></header>
+    <p class="muted">Upload a square logo to change the ALEE site header, loading screen and browser icon. PNG or WebP is recommended.</p>
+    <section id="accessGate" class="card" hidden><strong>Host access only</strong><p id="accessMessage"></p><a href="/">Go to aleeshopping</a></section>
+    <div id="workspace" hidden>
+      <section class="card"><h2>Current site logo <small id="count"></small></h2><div id="entryList"></div><p class="muted">Choose a replacement image to publish it. Delete the saved logo to restore the default.</p></section>
+      <section class="card" id="logoAddSection"><h2>Set site logo</h2>
+        <form id="addForm"><label>Logo image<input name="media" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif" required></label>
+          <input name="title" type="hidden" value="ALEE site logo"><input name="link" type="hidden" value="">
+          <p><button type="submit">Publish logo</button></p>
+        </form>
+      </section>
+      <p id="status" role="status"></p>
+    </div>
+  </main>
+  <script src="static-content-manager.js?v=20261217-site-logo"></script>
+  <script src="manager-navigation.js"></script><script src="site-theme.js?v=20261217-site-logo"></script>
+</body>
+</html>
