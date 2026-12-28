@@ -326,3 +326,5 @@ html[data-theme="dark"] #productPopup .review-photo-choice {
 }
 html[data-theme="dark"] .review-photo-chooser h3 { color: #eef1f5 !important; }
 html[data-theme="dark"] .review-photo-chooser p { color: #cbd5e1 !important; }
+
+.alee-pos-shop-only[hidden]{display:none!important}
