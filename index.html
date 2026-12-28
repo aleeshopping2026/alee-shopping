@@ -1974,6 +1974,7 @@
         <button class="desktop-sidebar-action" type="button" data-view="messages" onclick="openDesktopSidebarView('messages')"><i class="fa-solid fa-comments"></i><span>Messages</span></button>
         <button class="desktop-sidebar-action" type="button" data-view="cart" onclick="openDesktopSidebarView('cart')"><i class="fa-solid fa-cart-shopping"></i><span>Cart</span></button>
         <button class="desktop-sidebar-action" type="button" data-view="categories" aria-controls="mobileCategorySheet" aria-haspopup="dialog" aria-expanded="false" onclick="openDesktopSidebarView('categories')"><i class="fa-solid fa-layer-group"></i><span>Categories</span></button>
+        <button class="desktop-sidebar-action desktop-sidebar-only" type="button" data-view="pos" onclick="openAleePos()" aria-label="ALEE POS"><i class="fa-solid fa-cash-register"></i><span>POS</span></button>
       </div>
       <div id="hubShopsPanel" hidden>
         <h2 class="shops-heading" style="margin-top:12px">Shops <span><small>Choose a shop to see its products</small> <a href="/shops/" style="margin-left:8px;color:var(--light-leaf);font-size:11px;font-weight:800;text-decoration:none">Search all →</a></span></h2>
@@ -1992,7 +1993,7 @@
       <button type="button" class="recommendation-tab-btn" data-scroll-target="topRatedSection">Top Rating</button>
       <button type="button" class="recommendation-tab-btn" data-scroll-target="productList" data-filter="free-shipping">Free Shipping</button>
     </div>
-    <div class="alee-pos-shortcut"><a href="/alee-pos.html" onclick="return openAleePos()"><i class="fa-solid fa-cash-register" aria-hidden="true"></i><span>ALEE POS</span><small>SHOP REGISTER</small></a></div>
+    <div class="alee-pos-shortcut"><a href="/alee-pos.html" onclick="return openAleePos()">ALEE POS</a></div>
     <section class="category-browse-panel" id="categoryBrowsePanel" aria-label="Subcategories" hidden>
       <h2 class="category-browse-heading" id="categoryBrowseHeading"></h2>
       <div class="category-browse-grid" id="categoryBrowseGrid"></div>
