@@ -146,8 +146,9 @@
     @media (max-width: 700px) { .logo-img { height: 48px; width: 108px; } }
     .scroll-fixed-brand { display:none; }
     @media (min-width: 701px) {
-      body.scrolled-brand-visible .scroll-fixed-brand { position:fixed; top:49px; left:10px; z-index:121; display:flex; align-items:center; justify-content:center; width:116px; height:58px; padding:2px 5px; border-radius:8px; background:var(--card-bg); }
-      .scroll-fixed-brand img { display:block; width:100%; height:100%; object-fit:contain; object-position:center; }
+      body.scrolled-brand-visible #shopsSection>.scroll-fixed-brand { position:static; z-index:auto; display:flex; flex:0 0 54px; align-items:center; justify-content:center; width:100%; height:54px; margin:0 0 7px; padding:2px 7px 8px; border:0; border-bottom:1px solid #eef0f3; border-radius:0; background:transparent; }
+      #shopsSection>.scroll-fixed-brand img { display:block; width:100%; height:100%; object-fit:contain; object-position:center; }
+      body.scrolled-brand-visible #shopsSection { top:49px !important; }
     }
     .logo-text { min-width:0; overflow:hidden; text-overflow:ellipsis; font-size: 18px; font-weight: 800; color: var(--light-leaf); }
     .logo-text span { color: var(--text-white); }
@@ -1839,9 +1840,6 @@
       </div>
     </div>
 
-    <a class="scroll-fixed-brand" href="/" aria-label="alee home">
-      <img data-alee-site-logo src="assets/alee-site-logo.png?v=20261228-fixed-logo-v3" alt="alee">
-    </a>
 
     <!-- Search Bar -->
     <div class="search-bar">
@@ -2007,7 +2005,9 @@
       <div class="hero-dots" id="heroDots" aria-label="Choose banner"></div>
     </div>
     <section class="shops-section" id="shopsSection" aria-label="ALEE shortcuts">
-      
+      <a class="scroll-fixed-brand" href="/" aria-label="alee home">
+        <img data-alee-site-logo src="assets/alee-site-logo.png?v=20261228-fixed-logo-v3" alt="alee">
+      </a>
       <div class="hub-shortcuts" role="navigation" aria-label="Shops and services">
         <button class="hub-shortcut desktop-sidebar-only" type="button" onclick="showDesktopHome(this)" aria-label="Items and home"><span class="hub-shortcut-icon"><i class="fa-solid fa-grip"></i></span><span class="hub-shortcut-label">Items</span></button>
         <a class="hub-shortcut" href="/shops/"><span class="hub-shortcut-icon"><i class="fa-solid fa-cart-shopping"></i></span><span class="hub-shortcut-label">Shops</span></a>
