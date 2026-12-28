@@ -673,6 +673,7 @@
      .product-google-ad-card ins.adsbygoogle { display:block; width:100%; }
       .popup-detail-google-ad { box-sizing:border-box; margin:16px 0 4px; }
       .popup-detail-google-ad ins.adsbygoogle { display:block; width:100%; }
+      @media (max-width:700px) { #productDetailGoogleAd { display:none !important; } }
 
     .card {
       background: var(--card-bg); border-radius: 12px; padding: 6px; border: 1px solid #e3e5e8;
@@ -6540,6 +6541,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       renderProductPopupAd(activeProductPopupAdIndex);
     }
     function requestProductDetailGoogleAd() {
+      if(window.matchMedia('(max-width:700px)').matches)return;
       const slot=document.querySelector('#productDetailGoogleAd ins.adsbygoogle');
       if(!slot||slot.dataset.aleeRequested)return;
       slot.dataset.aleeRequested='true';
