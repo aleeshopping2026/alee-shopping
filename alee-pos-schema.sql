@@ -153,8 +153,7 @@ begin
   select coalesce(jsonb_agg(kept.value order by kept.ordinality), '[]'::jsonb)
     into v_kept_sales
   from jsonb_array_elements(jsonb_build_array(v_sale) || coalesce(v_shop.pos_sales, '[]'::jsonb))
-       with ordinality as kept(value, ordinality)
-;
+       with ordinality as kept(value, ordinality);
 
   update public.seller_shops
   set pos_sales = v_kept_sales,
