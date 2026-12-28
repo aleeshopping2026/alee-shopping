@@ -179,8 +179,17 @@
       };
       const { data, error } = await client.functions.invoke("ad-payments", { body });
       if (error) {
-        const message = error.context?.json?.error || error.message;
-        throw new Error(message || "Could not start PayHere checkout.");
+        let message = "";
+        if (typeof error.context?.json === "function") {
+          try {
+            const response = await error.context.json();
+            message = response?.error || response?.message || "";
+          } catch (_) {}
+        }
+        if (!message && error.name === "FunctionsFetchError") {
+          message = "Could not reach the payment service. Check your connection and try again.";
+        }
+        throw new Error(message || error.message || "Could not start PayHere checkout.");
       }
       status.textContent = "Opening PayHere secure checkout…";
       submitPayHere(data);
