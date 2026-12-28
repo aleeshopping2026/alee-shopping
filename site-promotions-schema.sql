@@ -1,7 +1,7 @@
 -- Run once in the Supabase SQL Editor before using the homepage and product popup managers.
 create table if not exists public.site_promotions (
   id uuid primary key default gen_random_uuid(),
-  placement text not null check (placement in ('homepage', 'product_popup')),
+  placement text not null check (placement in ('homepage', 'product_popup', 'shelf_fill')),
   media_type text not null check (media_type in ('image', 'video')),
   media_url text not null,
   media_path text,

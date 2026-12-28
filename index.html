@@ -1700,7 +1700,7 @@
   </style>
   <link rel="stylesheet" href="site-theme.css?v=20261123-offer-feed-cards">
   <link rel="stylesheet" href="site-notifications.css?v=20261202-notification-events">
-</head>
+<link rel="stylesheet" href="shelf-fill-ads.css?v=1"></head>
 <body class="has-top-searches">
   <div class="site-loader" id="siteLoader" aria-live="polite"><div class="site-loader-ring"><img src="assets/alee-logo.png" alt=""></div><span>Loading aleeshopping…</span></div>
 
@@ -3207,7 +3207,8 @@
       }catch(error){if(requestId!==sellerAnalyticsRequest)return;console.error(error);status.textContent=databaseErrorNotice(error,'Analytics could not load right now. Please try again later.','Check seller-orders-schema.sql and seller-analytics-schema.sql if this is a database setup issue.');}finally{if(status.dataset.loadingKey===cacheKey)delete status.dataset.loadingKey;}
     }
     function exportSellerAnalyticsPdf(){
-      if(!currentSellerShop)return;const range=getSellerAnalyticsRange(),views=document.getElementById('sellerAnalyticsShopViews')?.textContent||'—',productViews=document.getElementById('sellerAnalyticsProductViews')?.textContent||'—',orders=document.getElementById('sellerAnalyticsOrders')?.textContent||'—',revenue=document.getElementById('sellerAnalyticsValue')?.textContent||'—',chart=document.getElementById('sellerAnalyticsChart'),image=chart?.toDataURL('image/png')||'';const safe=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));const win=window.open('','_blank');if(!win){document.getElementById('sellerAnalyticsStatus').textContent='Allow the PDF print window to open, then choose Save as PDF.';return;}win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Shop analytics</title><style>body{font:16px Arial,sans-serif;color:#172033;max-width:900px;margin:40px auto;padding:0 24px}h1{color:#f36b00}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stats div{border:1px solid #ddd;border-radius:12px;padding:18px}.stats b{display:block;font-size:25px;margin-top:8px}img{width:100%;margin-top:24px}@media print{button{display:none}}</style></head><body><h1>'+safe(currentSellerShop.shop_name)+'</h1><h2>Shop analytics · '+safe(range.label)+'</h2><div class="stats"><div>Shop views<b>'+safe(views)+'</b></div><div>Product views<b>'+safe(productViews)+'</b></div><div>Orders<b>'+safe(orders)+'</b></div><div>Revenue<b>'+safe(revenue)+'</b></div></div>'+(image?'<img src="'+image+'" alt="Growth chart">':'')+'<p>Generated '+safe(new Date().toLocaleString())+'</p><button onclick="window.print()">Print / Save as PDF</button></body></html>');win.document.close();setTimeout(()=>win.print(),500);
+      if(!currentSellerShop)return;const range=getSellerAnalyticsRange(),views=document.getElementById('sellerAnalyticsShopViews')?.textContent||'—',productViews=document.getElementById('sellerAnalyticsProductViews')?.textContent||'—',orders=document.getElementById('sellerAnalyticsOrders')?.textContent||'—',revenue=document.getElementById('sellerAnalyticsValue')?.textContent||'—',chart=document.getElementById('sellerAnalyticsChart'),image=chart?.toDataURL('image/png')||'';const safe=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));const win=window.open('','_blank');if(!win){document.getElementById('sellerAnalyticsStatus').textContent='Allow the PDF print window to open, then choose Save as PDF.';return;}win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Shop analytics</title><style>body{font:16px Arial,sans-serif;color:#172033;max-width:900px;margin:40px auto;padding:0 24px}h1{color:#f36b00}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stats div{border:1px solid #ddd;border-radius:12px;padding:18px}.stats b{display:block;font-size:25px;margin-top:8px}img{width:100%;margin-top:24px}@media print{button{display:none}}</style></head><body><h1>'+safe(currentSellerShop.shop_name)+'</h1><h2>Shop analytics · '+safe(range.label)+'</h2><div class="stats"><div>Shop views<b>'+safe(views)+'</b></div><div>Product views<b>'+safe(productViews)+'</b></div><div>Orders<b>'+safe(orders)+'</b></div><div>Revenue<b>'+safe(revenue)+'</b></div></div>'+(image?'<img src="'+image+'" alt="Growth chart">':'')+'<p>Generated '+safe(new Date().toLocaleString())+'</p><button onclick="window.print()">Print / Save as PDF</button><script src="shelf-fill-ads.js?v=1"></script>
+</body></html>');win.document.close();setTimeout(()=>win.print(),500);
     }
     async function trackSellerProductView(product) {
       if(!supabaseClient||!product?.id)return;
@@ -4512,9 +4513,11 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       return 'all';
     }
     let activeBannerCategoryId=readBannerCategoryPreference(activeUser);
+    window.aleeShelfCategory=()=>activeBannerCategoryId;
     function applyBannerCategory(categoryId,persist=true) {
       const target=normalizeBannerCategory(categoryId);
       activeBannerCategoryId=target;
+      window.aleeShelfAds?.refresh();
       if(persist){try{localStorage.setItem(`alee-banner-category:${activeUser?.id||'guest'}`,target);}catch(_){}}
       const currentId=bannerMediaId(bannerList[activeBannerIndex]);
       let matching=homepageBannerCatalog.filter(banner=>{
@@ -4741,6 +4744,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       if (!shelf) return;
       shelf.innerHTML = items.length ? items.map((item,index)=>recommendationCardMarkup(item,index,sponsoredIds.has(String(item.id)),showRating)).join('') : `<p class="recommendation-empty">${escapeHTML(emptyText)}</p>`;
       observeRecommendationImpressions(shelf);
+      window.aleeShelfAds?.refresh();
     }
     let followingShelfRequest=0;
     async function loadFollowingRecommendationShelf() {
@@ -6421,6 +6425,8 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
         const toAd=row=>{const entry={title:row.title||'',alt:row.alt||row.title||'',link:row.link||'',targetCategory:row.target_category||'all'};entry[row.media_type==='video'?'video':'image']=row.media_url;return entry;};
         const activePromotions=(data||[]).filter(row=>!row.expires_at||Date.parse(row.expires_at)>Date.now());const homepage=activePromotions.filter(row=>row.placement==='homepage').map(toAd);
         const productAds=activePromotions.filter(row=>row.placement==='product_popup').map(toAd);
+        window.aleeShelfAdRows=activePromotions.filter(row=>row.placement==='shelf_fill');
+        window.aleeShelfAds?.refresh();
         homepageBannerCatalog=homepage;
         productPopupAds.splice(0,productPopupAds.length,...productAds);
         applyBannerCategory(activeBannerCategoryId,false);

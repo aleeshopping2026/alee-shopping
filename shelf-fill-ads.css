@@ -1,0 +1,37 @@
+
+/* Product shelves use the next available column. */
+.recommendation-section .recommendation-shelf.is-packed {
+  --packed-columns: 2;
+  display: grid !important;
+  grid-template-columns: repeat(var(--packed-columns), minmax(0, 1fr)) !important;
+  grid-template-rows: none !important;
+  grid-auto-rows: 1px !important;
+  grid-auto-flow: row !important;
+  column-count: initial !important;
+  column-gap: 8px !important;
+  row-gap: 0 !important;
+  align-items: start !important;
+}
+.recommendation-section .recommendation-shelf.is-packed > .recommendation-card-wrap {
+  display: flex !important;
+  width: 100% !important;
+  height: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  align-self: start !important;
+}
+.recommendation-section .recommendation-shelf.is-packed > .recommendation-card-wrap > .card {
+  height: auto !important;
+  width: 100% !important;
+}
+.shelf-fill-ad { min-width: 0; overflow: hidden; border-radius: 10px; position: relative; align-self: start; }
+.shelf-fill-ad[hidden] { display: none !important; }
+.shelf-fill-ad-link { display: block; width: 100%; height: 100%; position: relative; }
+.shelf-fill-ad-link img, .shelf-fill-ad-link video { width: 100%; height: 100%; display: block; object-fit: contain; background: var(--card-bg, #f1f3f5); }
+.shelf-fill-ad-label { position: absolute; top: 7px; left: 7px; padding: 3px 7px; border-radius: 5px; color: #fff; background: rgba(20, 25, 35, .75); font: 700 10px system-ui, sans-serif; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .recommendation-section .recommendation-shelf.is-packed { --packed-columns: 3; }
+}
+@media (min-width: 1024px) {
+  .recommendation-section .recommendation-shelf.is-packed { --packed-columns: 5; }
+}

@@ -1,6 +1,6 @@
 (() => {
   const mode = document.body.dataset.staticManager;
-  const placement = mode === 'home' ? 'homepage' : 'product_popup';
+  const placement = mode === 'shelf' ? 'shelf_fill' : mode === 'home' ? 'homepage' : 'product_popup';
   const bucket = 'site-promotion-media';
   const hostEmails = ['aleeshopping2026@gmail.com', 'aleeshopping@gmail.com'];
   const entries = [];
@@ -12,7 +12,7 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[char]));
   const slug = value => String(value).normalize('NFKD').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'promotion';
-  const itemLabel = mode === 'home' ? 'homepage banner' : 'product popup ad';
+  const itemLabel = mode === 'shelf' ? 'shelf fill ad' : mode === 'home' ? 'homepage banner' : 'product popup ad';
   function buildCategoryOptions(selected) {
     return ['<option value="all">All categories (everyone)</option>', ...(window.aleeCategoryGroups || []).map(category =>
       '<option value="' + esc(category.id) + '" ' + (category.id === selected ? 'selected' : '') + '>' + esc(category.label) + '</option>'
@@ -73,7 +73,7 @@
     document.getElementById('count').textContent = `${entries.length} saved · changes publish immediately`;
     root.innerHTML = entries.length ? entries.map((entry, index) => {
       const media = entry.video || entry.image || '';
-      const title = entry.title || entry.alt || `${mode === 'home' ? 'Banner' : 'Promotion'} ${index + 1}`;
+      const title = entry.title || entry.alt || `${(mode === 'home' || mode === 'shelf') ? 'Banner' : 'Promotion'} ${index + 1}`;
       const preview = entry.video
         ? `<video src="${esc(media)}" muted playsinline preload="metadata"></video>`
         : `<img src="${esc(media)}" alt="" onerror="this.src='assets/alee-logo.png'">`;
@@ -82,7 +82,7 @@
         <div class="fields">
           <label>Title / description<input data-title value="${esc(title)}" maxlength="120"></label>
           <label>Destination link<input data-link type="url" value="${esc(entry.link)}" placeholder="https://…"></label>
-          ${mode === 'home' ? '<label>Show to customers browsing<select data-target-category>' + buildCategoryOptions(entry.targetCategory) + '</select></label>' : ''}
+          ${(mode === 'home' || mode === 'shelf') ? '<label>Show to customers browsing<select data-target-category>' + buildCategoryOptions(entry.targetCategory) + '</select></label>' : ''}
           <label>Replace media<input data-replace type="file" accept="image/*,video/mp4,video/webm,video/quicktime"></label>
         </div>
         <div class="controls"><span class="rank">Order ${index + 1}</span>
@@ -118,7 +118,7 @@
     if (file.size > (isVideo ? 50 : 10) * 1024 * 1024) throw new Error(`${isVideo ? 'Video' : 'Image'} exceeds the size limit.`);
     const extension = (file.name.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase() || (isVideo ? 'mp4' : 'jpg');
     const fileId = window.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-    const path = `${mode === 'home' ? 'homepage' : 'product-popup'}/${fileId}-${slug(file.name.replace(/\.[^.]+$/, ''))}.${extension}`;
+    const path = `${mode === 'shelf' ? 'shelf-fill' : mode === 'home' ? 'homepage' : 'product-popup'}/${fileId}-${slug(file.name.replace(/\.[^.]+$/, ''))}.${extension}`;
     const { error } = await client.storage.from(bucket).upload(path, file, { contentType: file.type, upsert: false });
     if (error) throw error;
     const { data } = client.storage.from(bucket).getPublicUrl(path);
@@ -150,7 +150,7 @@
   async function saveEntry(index, card) {
     const title = card.querySelector('[data-title]').value.trim();
     const link = card.querySelector('[data-link]').value.trim();
-    const targetCategory = mode === 'home' ? (card.querySelector('[data-target-category]')?.value || 'all') : 'all';
+    const targetCategory = (mode === 'home' || mode === 'shelf') ? (card.querySelector('[data-target-category]')?.value || 'all') : 'all';
     if (!validateLink(link)) { status.textContent = 'Use an http:// or https:// destination link.'; return; }
     status.textContent = 'Saving changes…';
     try {
@@ -216,7 +216,7 @@
     const file = form.elements.media.files[0];
     const title = form.elements.title.value.trim() || file?.name || 'Promotion';
     const link = form.elements.link.value.trim();
-    const targetCategory = mode === 'home' ? (form.elements.target_category?.value || 'all') : 'all';
+    const targetCategory = (mode === 'home' || mode === 'shelf') ? (form.elements.target_category?.value || 'all') : 'all';
     if (!file) return;
     if (entries.length >= 2000) { status.textContent = 'The maximum is 2,000 promotions.'; return; }
     if (!validateLink(link)) { status.textContent = 'Use an http:// or https:// destination link.'; return; }
