@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="aleeshopping">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/alee-app-icon-192.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="/assets/alee-app-icon-512.png">
-  <link rel="apple-touch-icon" href="/assets/alee-app-icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest?v=20261228-alee-logo">
+  <link rel="icon" href="/favicon.ico?v=20261228-alee-logo">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/alee-app-icon-192.png?v=20261228-alee-logo">
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/alee-app-icon-512.png?v=20261228-alee-logo">
+  <link rel="apple-touch-icon" href="/assets/alee-app-icon-180.png?v=20261228-alee-logo">
   <title>Grow your business. | aleeshopping</title>
   <meta name="description" content="Grow your business with aleeshopping and reach customers across Sri Lanka. Shop products from ALEE and local sellers.">
   <meta name="robots" content="max-image-preview:large">
@@ -19,18 +20,18 @@
   <meta property="og:title" content="Grow your business. | aleeshopping">
   <meta property="og:description" content="Grow your business with aleeshopping and reach customers across Sri Lanka. Shop products from ALEE and local sellers.">
   <meta property="og:url" content="https://www.aleeshopping.com/">
-  <meta property="og:image" content="https://www.aleeshopping.com/assets/alee-app-icon-512.png">
+  <meta property="og:image" content="https://www.aleeshopping.com/assets/alee-site-logo.png?v=20261228-alee-logo">
   <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="512">
-  <meta property="og:image:height" content="512">
-  <meta property="og:image:alt" content="alee shopping orange logo with a white shopping cart">
+  <meta property="og:image:width" content="1434">
+  <meta property="og:image:height" content="508">
+  <meta property="og:image:alt" content="alee orange logo with a white shopping bag and “alee” wordmark">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Grow your business. | aleeshopping">
   <meta name="twitter:description" content="Grow your business with aleeshopping and reach customers across Sri Lanka. Shop products from ALEE and local sellers.">
-  <meta name="twitter:image" content="https://www.aleeshopping.com/assets/alee-app-icon-512.png">
-  <meta name="twitter:image:alt" content="alee shopping orange logo with a white shopping cart">
+  <meta name="twitter:image" content="https://www.aleeshopping.com/assets/alee-site-logo.png?v=20261228-alee-logo">
+  <meta name="twitter:image:alt" content="alee orange logo with a white shopping bag and “alee” wordmark">
   <script type="application/ld+json">
-    {"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.aleeshopping.com/#organization","name":"aleeshopping","url":"https://www.aleeshopping.com/","logo":{"@type":"ImageObject","url":"https://www.aleeshopping.com/assets/alee-app-icon-512.png","width":512,"height":512},"sameAs":["https://www.facebook.com/profile.php?id=61594937084284","https://www.instagram.com/alee_shoppingnew/","https://www.tiktok.com/@aleeshoppingnew3"]},{"@type":"WebSite","@id":"https://www.aleeshopping.com/#website","url":"https://www.aleeshopping.com/","name":"aleeshopping","alternateName":"alee shopping","publisher":{"@id":"https://www.aleeshopping.com/#organization"}},{"@type":"WebPage","@id":"https://www.aleeshopping.com/#webpage","url":"https://www.aleeshopping.com/","name":"Grow your business. | aleeshopping","isPartOf":{"@id":"https://www.aleeshopping.com/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://www.aleeshopping.com/assets/alee-app-icon-512.png","width":512,"height":512}}]}
+    {"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.aleeshopping.com/#organization","name":"aleeshopping","url":"https://www.aleeshopping.com/","logo":{"@type":"ImageObject","url":"https://www.aleeshopping.com/assets/alee-site-logo.png?v=20261228-alee-logo","width":1434,"height":508},"sameAs":["https://www.facebook.com/profile.php?id=61594937084284","https://www.instagram.com/alee_shoppingnew/","https://www.tiktok.com/@aleeshoppingnew3"]},{"@type":"WebSite","@id":"https://www.aleeshopping.com/#website","url":"https://www.aleeshopping.com/","name":"aleeshopping","alternateName":"alee shopping","publisher":{"@id":"https://www.aleeshopping.com/#organization"}},{"@type":"WebPage","@id":"https://www.aleeshopping.com/#webpage","url":"https://www.aleeshopping.com/","name":"Grow your business. | aleeshopping","isPartOf":{"@id":"https://www.aleeshopping.com/#website"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://www.aleeshopping.com/assets/alee-site-logo.png?v=20261228-alee-logo","width":1434,"height":508}}]}
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -134,7 +135,9 @@
 
     .header { width:100%; min-width:0; background: var(--card-bg); padding: 10px 3%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; border-bottom: 1px solid var(--glass-border); z-index: 100; }
     .logo-area { display: flex; align-items: center; gap: 8px; min-width:0; }
-    .logo-img { height: 32px; width: 32px; border-radius: 50%; object-fit: cover; border: 0; }
+    .logo-img { height: 46px; width: 130px; border-radius: 0; object-fit: contain; object-position: left center; border: 0; }
+    .logo-area .logo-text { display: none !important; }
+    @media (max-width: 700px) { .logo-img { height: 38px; width: 108px; } }
     .logo-text { min-width:0; overflow:hidden; text-overflow:ellipsis; font-size: 18px; font-weight: 800; color: var(--light-leaf); }
     .logo-text span { color: var(--text-white); }
     
@@ -1703,7 +1706,7 @@
 <link rel="stylesheet" href="shelf-fill-ads.css?v=1"><link rel="stylesheet" href="/alee-pos-shortcut.css">
 </head>
 <body class="has-top-searches">
-  <div class="site-loader" id="siteLoader" aria-live="polite"><div class="site-loader-ring"><img src="assets/alee-logo.png" alt=""></div><span>Loading aleeshopping…</span></div>
+  <div class="site-loader" id="siteLoader" aria-live="polite"><div class="site-loader-ring"><img src="assets/alee-app-icon-192.png?v=20261228-alee-logo" alt=""></div><span>Loading aleeshopping…</span></div>
 
   <!-- ================= ACCOUNT MODAL ================= -->
   <div id="accountModal" aria-hidden="true">
@@ -1746,7 +1749,7 @@
   <div id="shopPageContent">
     <div class="header">
       <div class="logo-area">
-        <img src="assets/alee-logo.png" class="logo-img" alt="Logo" >
+        <img src="assets/alee-site-logo.png?v=20261228-alee-logo" class="logo-img" alt="aleeshopping logo">
         <div class="logo-text">aleeshopping</div>
       </div>
       
@@ -2426,16 +2429,16 @@
        document.title=title;
        if(seoCanonical)seoCanonical.href=productUrl.href;
        setSeoMeta('meta[name="description"]',description);
-       setSeoMeta('meta[property="og:type"]','product');setSeoMeta('meta[property="og:title"]',title);setSeoMeta('meta[property="og:description"]',description);setSeoMeta('meta[property="og:url"]',productUrl.href);setSeoMeta('meta[property="og:image"]',imageUrls[0]||'https://www.aleeshopping.com/assets/alee-app-icon-512.png');
-       setSeoMeta('meta[name="twitter:title"]',title);setSeoMeta('meta[name="twitter:description"]',description);setSeoMeta('meta[name="twitter:image"]',imageUrls[0]||'https://www.aleeshopping.com/assets/alee-app-icon-512.png');
+       setSeoMeta('meta[property="og:type"]','product');setSeoMeta('meta[property="og:title"]',title);setSeoMeta('meta[property="og:description"]',description);setSeoMeta('meta[property="og:url"]',productUrl.href);setSeoMeta('meta[property="og:image"]',imageUrls[0]||'https://www.aleeshopping.com/assets/alee-site-logo.png?v=20261228-alee-logo');
+       setSeoMeta('meta[name="twitter:title"]',title);setSeoMeta('meta[name="twitter:description"]',description);setSeoMeta('meta[name="twitter:image"]',imageUrls[0]||'https://www.aleeshopping.com/assets/alee-site-logo.png?v=20261228-alee-logo');
        let schema=document.getElementById('productSeoSchema');if(!schema){schema=document.createElement('script');schema.id='productSeoSchema';schema.type='application/ld+json';document.head.appendChild(schema);}
        const stock=Number(product.stock),offer={"@type":"Offer","url":productUrl.href,"priceCurrency":/^[A-Z]{3}$/.test(String(product.currencyCode||shop.currencyCode||'LKR').toUpperCase())?String(product.currencyCode||shop.currencyCode||'LKR').toUpperCase():'LKR',"price":Number(product.price||0).toFixed(2),"seller":{"@type":"Organization","name":shop.name}};
        if(Number.isFinite(stock))offer.availability=stock>0?'https://schema.org/InStock':'https://schema.org/OutOfStock';
-       schema.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product","name":product.name,"description":plainDescription,"image":imageUrls.length?imageUrls:['https://www.aleeshopping.com/assets/alee-app-icon-512.png'],"url":productUrl.href,"offers":offer});
+       schema.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product","name":product.name,"description":plainDescription,"image":imageUrls.length?imageUrls:['https://www.aleeshopping.com/assets/alee-site-logo.png?v=20261228-alee-logo'],"url":productUrl.href,"offers":offer});
      }
      function resetProductSeo(){
        document.title=seoHomeTitle;if(seoCanonical)seoCanonical.href='https://www.aleeshopping.com/';
-       setSeoMeta('meta[name="description"]',seoHomeDescription);setSeoMeta('meta[property="og:type"]','website');setSeoMeta('meta[property="og:title"]',seoHomeTitle);setSeoMeta('meta[property="og:description"]',seoHomeDescription);setSeoMeta('meta[property="og:url"]','https://www.aleeshopping.com/');setSeoMeta('meta[property="og:image"]','https://www.aleeshopping.com/assets/alee-app-icon-512.png');setSeoMeta('meta[name="twitter:title"]',seoHomeTitle);setSeoMeta('meta[name="twitter:description"]',seoHomeDescription);setSeoMeta('meta[name="twitter:image"]','https://www.aleeshopping.com/assets/alee-app-icon-512.png');
+       setSeoMeta('meta[name="description"]',seoHomeDescription);setSeoMeta('meta[property="og:type"]','website');setSeoMeta('meta[property="og:title"]',seoHomeTitle);setSeoMeta('meta[property="og:description"]',seoHomeDescription);setSeoMeta('meta[property="og:url"]','https://www.aleeshopping.com/');setSeoMeta('meta[property="og:image"]','https://www.aleeshopping.com/assets/alee-site-logo.png?v=20261228-alee-logo');setSeoMeta('meta[name="twitter:title"]',seoHomeTitle);setSeoMeta('meta[name="twitter:description"]',seoHomeDescription);setSeoMeta('meta[name="twitter:image"]','https://www.aleeshopping.com/assets/alee-site-logo.png?v=20261228-alee-logo');
        document.getElementById('productSeoSchema')?.remove();
      }
     const productPopupAds = Array.isArray(window.aleeProductDetailAds) ? window.aleeProductDetailAds.slice(0,2000) : [];
