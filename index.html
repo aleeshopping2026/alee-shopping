@@ -1743,7 +1743,10 @@
       #shopsSection .desktop-sidebar-action i{width:38px!important;height:38px!important;font-size:16px!important}
       #shopsSection .desktop-sidebar-divider{margin:3px 5px!important}
     }
-      /* Keep Google product ads inside a single product-sized cell. */
+    @media(min-width:701px){
+      #productList .product-grid-google-ad,.recommendation-section .recommendation-google-ad-card{height:250px!important;min-height:250px!important;max-height:250px!important;align-self:start!important;box-sizing:border-box!important;}
+    }
+    /* Keep Google product ads inside a single product-sized cell. */
     .product-grid-google-ad{display:flex;flex-direction:column;box-sizing:border-box;min-width:0;min-height:250px}
     .product-grid-google-ad ins.adsbygoogle,.recommendation-google-ad-card ins.adsbygoogle{display:block;width:100%;max-width:100%}
     .recommendation-ad-wrap{display:flex;min-width:0;height:auto!important;align-self:start!important}
@@ -4838,7 +4841,10 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       shelf.querySelectorAll('[data-recommendation-product]').forEach(node=>observer.observe(node));
     }
     function productGoogleAdMarkup(className='product-grid-google-ad') {
-      return '<aside class="product-google-ad-card '+className+'" aria-label="Advertisement"><span class="product-google-ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block;height:200px" data-ad-client="ca-pub-6541969733940366" data-ad-slot="9678538563" data-ad-format="auto" data-full-width-responsive="true"></ins></aside>';
+      const desktop=window.matchMedia('(min-width:701px)').matches;
+      const format=desktop?'':' data-ad-format="auto" data-full-width-responsive="true"';
+      const size=desktop?'display:block;width:100%;height:200px':'display:block;height:200px';
+      return '<aside class="product-google-ad-card '+className+'" aria-label="Advertisement"><span class="product-google-ad-label">Advertisement</span><ins class="adsbygoogle" style="'+size+'" data-ad-client="ca-pub-6541969733940366" data-ad-slot="9678538563"'+format+'></ins></aside>';
     }
     function recommendationGoogleAdMarkup() {
       return '<div class="recommendation-card-wrap recommendation-ad-wrap">'+productGoogleAdMarkup('recommendation-google-ad-card')+'</div>';
