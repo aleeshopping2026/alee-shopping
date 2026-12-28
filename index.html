@@ -7,7 +7,7 @@
   <meta name="google-adsense-account" content="ca-pub-6541969733940366">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="aleeshopping">
-  <link rel="manifest" href="manifest.webmanifest?v=20261228-alee-logo-v2">
+  <link rel="manifest" href="manifest.webmanifest?v=root-url-canonical-1">
   <link rel="icon" href="/favicon.ico?v=20261228-alee-logo-v2">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/alee-app-icon-192.png?v=20261228-alee-logo-v2">
   <link rel="icon" type="image/png" sizes="512x512" href="/assets/alee-app-icon-512.png?v=20261228-alee-logo-v2">
@@ -16,6 +16,11 @@
   <meta name="description" content="Grow your business with aleeshopping and reach customers across Sri Lanka. Shop products from ALEE and local sellers.">
   <meta name="robots" content="max-image-preview:large">
   <link rel="canonical" href="https://www.aleeshopping.com/">
+  <script>
+    if (window.location.pathname.toLowerCase() === '/index.html') {
+      window.history.replaceState(window.history.state, '', '/' + window.location.search + window.location.hash);
+    }
+  </script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="aleeshopping">
   <meta property="og:title" content="Grow your business. | aleeshopping">

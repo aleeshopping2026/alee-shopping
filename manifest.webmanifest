@@ -3,7 +3,7 @@
   "name": "aleeshopping",
   "short_name": "ALEE",
   "description": "Shop products from aleeshopping and local shops.",
-  "start_url": "./index.html",
+  "start_url": "/",
   "scope": "./",
   "display_override": [
     "fullscreen",
