@@ -135,7 +135,7 @@
       img.src = source;
     });
     if (current && !document.querySelector('link[rel~="icon"]')) {
-      const icon = document.createElement('link'); icon.rel = 'icon'; icon.href = '/assets/alee-app-icon-192.png?v=20261228-alee-logo'; document.head.appendChild(icon);
+      const icon = document.createElement('link'); icon.rel = 'icon'; icon.href = '/assets/alee-app-icon-192.png?v=20261228-alee-logo-v2'; document.head.appendChild(icon);
     }
     if (current) document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(icon => {
       if (!icon.dataset.aleeOriginalHref) icon.dataset.aleeOriginalHref = icon.getAttribute('href') || '';
