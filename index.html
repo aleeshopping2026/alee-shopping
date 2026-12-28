@@ -1700,7 +1700,8 @@
   </style>
   <link rel="stylesheet" href="site-theme.css?v=20261123-offer-feed-cards">
   <link rel="stylesheet" href="site-notifications.css?v=20261202-notification-events">
-<link rel="stylesheet" href="shelf-fill-ads.css?v=1"></head>
+<link rel="stylesheet" href="shelf-fill-ads.css?v=1"><link rel="stylesheet" href="/alee-pos-shortcut.css">
+</head>
 <body class="has-top-searches">
   <div class="site-loader" id="siteLoader" aria-live="polite"><div class="site-loader-ring"><img src="assets/alee-logo.png" alt=""></div><span>Loading aleeshopping…</span></div>
 
@@ -1774,6 +1775,7 @@
           <div class="dropdown-item" onclick="openBuyerAccount()"><i class="fa-solid fa-user"></i> My Profile</div>
           <div class="dropdown-item" onclick="openMyAds()"><i class="fa-solid fa-rectangle-ad"></i> My Ads</div>
           <div class="dropdown-item" onclick="openAccountFavorites()"><i class="fa-solid fa-star"></i> Favorites</div>
+          <div class="dropdown-item" role="button" tabindex="0" onclick="openAleePos()" onkeydown="if(event.key==='Enter'||event.key===' ')openAleePos()"><i class="fa-solid fa-cash-register"></i> ALEE POS</div>
           <div class="dropdown-item" onclick="openSellerAccount(true)"><i class="fa-solid fa-store"></i> Open Shop</div>
           <div class="dropdown-item" onclick="switchAccountSurface()"><i class="fa-solid fa-repeat"></i> Switch profile</div>
           <div class="dropdown-item" id="accountDeleteShopMenu" onclick="deleteSellerShop()" hidden style="color:#ef4444"><i class="fa-solid fa-trash"></i> Delete Shop</div>
@@ -1990,6 +1992,7 @@
       <button type="button" class="recommendation-tab-btn" data-scroll-target="topRatedSection">Top Rating</button>
       <button type="button" class="recommendation-tab-btn" data-scroll-target="productList" data-filter="free-shipping">Free Shipping</button>
     </div>
+    <div class="alee-pos-shortcut"><a href="/alee-pos.html" onclick="return openAleePos()"><i class="fa-solid fa-cash-register" aria-hidden="true"></i><span>ALEE POS</span><small>SHOP REGISTER</small></a></div>
     <section class="category-browse-panel" id="categoryBrowsePanel" aria-label="Subcategories" hidden>
       <h2 class="category-browse-heading" id="categoryBrowseHeading"></h2>
       <div class="category-browse-grid" id="categoryBrowseGrid"></div>
@@ -2036,6 +2039,7 @@
         <button type="button" class="mobile-sheet-action" id="mobileSponsoredProductsManagerButton" hidden onclick="closeMobileSheet('mobileAccountSheet',false,true);openAccountManagerPage('/sponsored-products-manager/')"><i class="fa-solid fa-rectangle-ad"></i> Sponsored Products Manager</button>
         <button type="button" class="mobile-sheet-action" onclick="closeMobileSheet('mobileAccountSheet',false,true);openMyAds()"><i class="fa-solid fa-rectangle-ad"></i> My Ads</button>
         <button type="button" class="mobile-sheet-action" onclick="closeMobileSheet('mobileAccountSheet',false,true);openAccountFavorites()"><i class="fa-solid fa-star"></i> Favorites</button>
+         <button type="button" class="mobile-sheet-action" onclick="closeMobileSheet('mobileAccountSheet');openAleePos()"><i class="fa-solid fa-cash-register"></i> ALEE POS</button>
         <button type="button" class="mobile-sheet-action" id="mobileMyShopButton" onclick="closeMobileSheet('mobileAccountSheet');setTimeout(openAccountMyShop,0)"><i class="fa-solid fa-store"></i> Open Shop</button>
         <button type="button" class="mobile-sheet-action" onclick="closeMobileSheet('mobileAccountSheet',false,true);location.href='/orders/'"><i class="fa-solid fa-box-open"></i> Orders</button>
         <button type="button" class="mobile-sheet-action" id="mobileSellerAccount" onclick="closeMobileSheet('mobileAccountSheet',false,true);switchAccountSurface()"><i class="fa-solid fa-repeat"></i> Switch profile</button>
@@ -2262,6 +2266,7 @@
         <button type="button" id="accountMyShopButton" onclick="openAccountMyShop()"><i class="fa-solid fa-store"></i><span>My Shop</span><small>Create or manage your shop</small></button>
         <button type="button" onclick="openMyAds()"><i class="fa-solid fa-rectangle-ad"></i><span>My Ads</span><small>Posts, jobs, apps and games</small></button>
         <button type="button" onclick="openAccountFavorites()"><i class="fa-solid fa-star"></i><span>Favorites</span><small>Saved items, jobs and shops</small></button>
+         <button type="button" onclick="closeBuyerAccount(false,true);openAleePos()"><i class="fa-solid fa-cash-register"></i><span>ALEE POS</span><small>Open your shop point of sale</small></button>
         <button type="button" onclick="editAccountDetails();setTimeout(()=>document.getElementById('buyerMobile')?.focus(),100)"><i class="fa-solid fa-phone"></i><span>Phone Numbers</span><small>Private contact details</small></button>
         <button type="button" onclick="closeBuyerAccount(false,true);openSearchDiscovery(false)"><i class="fa-solid fa-magnifying-glass"></i><span>Saved searches</span><small>Searches and product history</small></button>
         <button type="button" id="accountBannerAdsButton" style="display:none" onclick="openAccountManagerPage('/banner-ads/')"><i class="fa-solid fa-bullhorn"></i><span>Banner Ads</span><small>Request country, popup, banner, offer or verified badge</small></button>
@@ -7021,6 +7026,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
 <script src="chat.js?v=20261202-notification-center-v2"></script>
 <script src="site-notifications.js?v=20261202-notification-events"></script>
 <script src="shelf-fill-ads.js?v=1"></script>
+<script src="/alee-pos-link.js"></script>
 </body>
 </html>
 
