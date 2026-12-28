@@ -1775,7 +1775,7 @@
           <div class="dropdown-item" onclick="openBuyerAccount()"><i class="fa-solid fa-user"></i> My Profile</div>
           <div class="dropdown-item" onclick="openMyAds()"><i class="fa-solid fa-rectangle-ad"></i> My Ads</div>
           <div class="dropdown-item" onclick="openAccountFavorites()"><i class="fa-solid fa-star"></i> Favorites</div>
-          <div class="dropdown-item" role="button" tabindex="0" onclick="openAleePos()" onkeydown="if(event.key==='Enter'||event.key===' ')openAleePos()"><i class="fa-solid fa-cash-register"></i> ALEE POS</div>
+          <div class="dropdown-item alee-pos-shop-only" role="button" tabindex="0" onclick="openAleePos()" onkeydown="if(event.key==='Enter'||event.key===' ')openAleePos()" hidden><i class="fa-solid fa-cash-register"></i> ALEE POS</div>
           <div class="dropdown-item" onclick="openSellerAccount(true)"><i class="fa-solid fa-store"></i> Open Shop</div>
           <div class="dropdown-item" onclick="switchAccountSurface()"><i class="fa-solid fa-repeat"></i> Switch profile</div>
           <div class="dropdown-item" id="accountDeleteShopMenu" onclick="deleteSellerShop()" hidden style="color:#ef4444"><i class="fa-solid fa-trash"></i> Delete Shop</div>
@@ -1974,7 +1974,7 @@
         <button class="desktop-sidebar-action" type="button" data-view="messages" onclick="openDesktopSidebarView('messages')"><i class="fa-solid fa-comments"></i><span>Messages</span></button>
         <button class="desktop-sidebar-action" type="button" data-view="cart" onclick="openDesktopSidebarView('cart')"><i class="fa-solid fa-cart-shopping"></i><span>Cart</span></button>
         <button class="desktop-sidebar-action" type="button" data-view="categories" aria-controls="mobileCategorySheet" aria-haspopup="dialog" aria-expanded="false" onclick="openDesktopSidebarView('categories')"><i class="fa-solid fa-layer-group"></i><span>Categories</span></button>
-        <button class="desktop-sidebar-action desktop-sidebar-only" type="button" data-view="pos" onclick="openAleePos()" aria-label="ALEE POS"><i class="fa-solid fa-cash-register"></i><span>POS</span></button>
+        <button class="desktop-sidebar-action desktop-sidebar-only alee-pos-shop-only" type="button" data-view="pos" onclick="openAleePos()" aria-label="ALEE POS" hidden><i class="fa-solid fa-cash-register"></i><span>POS</span></button>
       </div>
       <div id="hubShopsPanel" hidden>
         <h2 class="shops-heading" style="margin-top:12px">Shops <span><small>Choose a shop to see its products</small> <a href="/shops/" style="margin-left:8px;color:var(--light-leaf);font-size:11px;font-weight:800;text-decoration:none">Search all →</a></span></h2>
@@ -1993,7 +1993,7 @@
       <button type="button" class="recommendation-tab-btn" data-scroll-target="topRatedSection">Top Rating</button>
       <button type="button" class="recommendation-tab-btn" data-scroll-target="productList" data-filter="free-shipping">Free Shipping</button>
     </div>
-    <div class="alee-pos-shortcut"><a href="/alee-pos.html" onclick="return openAleePos()">ALEE POS</a></div>
+    <div class="alee-pos-shortcut alee-pos-shop-only" hidden><a href="/alee-pos.html" onclick="return openAleePos()">ALEE POS</a></div>
     <section class="category-browse-panel" id="categoryBrowsePanel" aria-label="Subcategories" hidden>
       <h2 class="category-browse-heading" id="categoryBrowseHeading"></h2>
       <div class="category-browse-grid" id="categoryBrowseGrid"></div>
@@ -2040,7 +2040,7 @@
         <button type="button" class="mobile-sheet-action" id="mobileSponsoredProductsManagerButton" hidden onclick="closeMobileSheet('mobileAccountSheet',false,true);openAccountManagerPage('/sponsored-products-manager/')"><i class="fa-solid fa-rectangle-ad"></i> Sponsored Products Manager</button>
         <button type="button" class="mobile-sheet-action" onclick="closeMobileSheet('mobileAccountSheet',false,true);openMyAds()"><i class="fa-solid fa-rectangle-ad"></i> My Ads</button>
         <button type="button" class="mobile-sheet-action" onclick="closeMobileSheet('mobileAccountSheet',false,true);openAccountFavorites()"><i class="fa-solid fa-star"></i> Favorites</button>
-         <button type="button" class="mobile-sheet-action" onclick="closeMobileSheet('mobileAccountSheet');openAleePos()"><i class="fa-solid fa-cash-register"></i> ALEE POS</button>
+         <button type="button" class="mobile-sheet-action alee-pos-shop-only" onclick="closeMobileSheet('mobileAccountSheet');openAleePos()" hidden><i class="fa-solid fa-cash-register"></i> ALEE POS</button>
         <button type="button" class="mobile-sheet-action" id="mobileMyShopButton" onclick="closeMobileSheet('mobileAccountSheet');setTimeout(openAccountMyShop,0)"><i class="fa-solid fa-store"></i> Open Shop</button>
         <button type="button" class="mobile-sheet-action" onclick="closeMobileSheet('mobileAccountSheet',false,true);location.href='/orders/'"><i class="fa-solid fa-box-open"></i> Orders</button>
         <button type="button" class="mobile-sheet-action" id="mobileSellerAccount" onclick="closeMobileSheet('mobileAccountSheet',false,true);switchAccountSurface()"><i class="fa-solid fa-repeat"></i> Switch profile</button>
@@ -2267,7 +2267,7 @@
         <button type="button" id="accountMyShopButton" onclick="openAccountMyShop()"><i class="fa-solid fa-store"></i><span>My Shop</span><small>Create or manage your shop</small></button>
         <button type="button" onclick="openMyAds()"><i class="fa-solid fa-rectangle-ad"></i><span>My Ads</span><small>Posts, jobs, apps and games</small></button>
         <button type="button" onclick="openAccountFavorites()"><i class="fa-solid fa-star"></i><span>Favorites</span><small>Saved items, jobs and shops</small></button>
-         <button type="button" onclick="closeBuyerAccount(false,true);openAleePos()"><i class="fa-solid fa-cash-register"></i><span>ALEE POS</span><small>Open your shop point of sale</small></button>
+         <button type="button" class="alee-pos-shop-only" onclick="closeBuyerAccount(false,true);openAleePos()" hidden><i class="fa-solid fa-cash-register"></i><span>ALEE POS</span><small>Open your shop point of sale</small></button>
         <button type="button" onclick="editAccountDetails();setTimeout(()=>document.getElementById('buyerMobile')?.focus(),100)"><i class="fa-solid fa-phone"></i><span>Phone Numbers</span><small>Private contact details</small></button>
         <button type="button" onclick="closeBuyerAccount(false,true);openSearchDiscovery(false)"><i class="fa-solid fa-magnifying-glass"></i><span>Saved searches</span><small>Searches and product history</small></button>
         <button type="button" id="accountBannerAdsButton" style="display:none" onclick="openAccountManagerPage('/banner-ads/')"><i class="fa-solid fa-bullhorn"></i><span>Banner Ads</span><small>Request country, popup, banner, offer or verified badge</small></button>
@@ -2689,6 +2689,7 @@
       const accountShopButton=document.getElementById('accountMyShopButton'),mobileShopButton=document.getElementById('mobileMyShopButton');
       if(sponsoredManagerButton)sponsoredManagerButton.hidden=!isAleeHost();if(mobileSponsoredManagerButton)mobileSponsoredManagerButton.hidden=!isAleeHost();
       const showShopActions=(hasShop)=>{
+        document.querySelectorAll('.alee-pos-shop-only').forEach(item=>{item.hidden=!hasShop;});
         if(bannerAdsButton)bannerAdsButton.style.display=hasShop?'':'none';
         if(mobileBannerAdsButton)mobileBannerAdsButton.style.display=hasShop?'':'none';
         if(accountShopButton){const label=accountShopButton.querySelector('span'),help=accountShopButton.querySelector('small');if(label)label.textContent=hasShop?'My Shop':'Open Shop';if(help)help.textContent=hasShop?'Manage your shop and products':'Create or manage your shop';}
@@ -2738,6 +2739,7 @@
         document.getElementById('accountDeleteShopMenu').hidden=true;if(document.getElementById('mobileDeleteShopMenu'))document.getElementById('mobileDeleteShopMenu').hidden=true;
         await loadSellerCatalog();
         if(document.getElementById('sellerDashboard').classList.contains('show'))await loadSellerWorkspace();
+        await refreshAccountShopActions();
         if(status)status.textContent=`Shop and all related records, including order history, were deleted.${mediaWarning}`;
         if(!sellerDashboardWasOpen)showCartToast(mediaWarning?`Shop “${shop.shop_name}” was deleted; some media could not be cleaned up.`:`Shop “${shop.shop_name}” and its related data were deleted.`,4200);
         try{localStorage.setItem(`alee-account-role:${activeUser.id}`,'buyer');}catch(error){}
@@ -3171,6 +3173,7 @@
         currentSellerShop=data;
         await loadSellerCatalog();
         await loadSellerWorkspace();
+        await refreshAccountShopActions();
         document.getElementById('sellerDashboardStatus').textContent=isNewShop?'Shop profile saved. You are still in your Shop profile.':'Shop profile updated.';
       } catch(error) { console.error(error);if(uploadedLogo)try{await supabaseClient.storage.from('seller-uploads').remove([uploadedLogo.path]);}catch(cleanupError){}status.textContent=databaseErrorNotice(error,'Could not save your shop profile. Please try again later.','Check seller-marketplace-schema.sql and seller-dashboard-profile-schema.sql if this is a database setup issue.'); }
       finally {button.disabled=false;}

@@ -1,1 +1,2 @@
 .alee-pos-shortcut{display:flex;justify-content:center;align-items:center;min-height:34px;padding:3px 12px;background:#fff;border-top:1px solid #f1f2f4;border-bottom:1px solid #e8e9ec}.alee-pos-shortcut a{display:inline-flex;align-items:center;padding:5px 8px;color:#f47716;text-decoration:none;font-size:12px;font-weight:800;line-height:1.2}.alee-pos-shortcut a:hover{text-decoration:underline}@media(max-width:700px){.alee-pos-shortcut{min-height:30px;padding:2px 10px}.alee-pos-shortcut a{padding:4px 7px;font-size:11px}}
+.alee-pos-shop-only[hidden]{display:none!important}
