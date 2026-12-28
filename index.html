@@ -1553,18 +1553,18 @@
 @media (max-width:767px){
     /* Two-column masonry for the main product list on phones. */
     #productList.products{display:block!important;column-count:2!important;column-gap:6px!important;}
-    #productList.products>.product-grid-google-ad{display:block!important;width:100%!important;column-span:all!important;break-inside:avoid!important;margin:0 0 6px!important;}
+    #productList.products>.product-grid-google-ad{display:inline-block!important;box-sizing:border-box!important;width:100%!important;min-height:250px!important;break-inside:avoid!important;vertical-align:top!important;margin:0 0 6px!important;}
     #productList.products>.card{display:inline-flex!important;width:100%!important;break-inside:avoid!important;vertical-align:top!important;margin:0 0 6px!important;gap:2px!important;padding:4px!important;border-radius:8px!important;}
     #productList.products>.card>h3{height:auto!important;min-height:0!important;max-height:2.4em!important;margin:0!important;line-height:1.2!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;overflow:hidden!important;}
     #productList.products>.card>.price-block{min-height:0!important;margin:0!important;}
     #productList.products>.card>.card-image-wrap{width:calc(100% + 8px)!important;height:auto!important;aspect-ratio:auto!important;margin:-4px -4px 0!important;border-radius:8px 8px 6px 6px!important;}
     #productList.products>.card>.card-image-wrap>img{position:static!important;display:block!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:inherit!important;}
 }
-/* Keep product cards aligned while giving each AdSense slot its own row. */
+/* Keep product ads in one card-sized grid cell without stretching adjacent cards. */
 @media (min-width:701px){
-    #productList.products{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;align-items:stretch!important;gap:8px!important;}
-    #productList.products>.product-grid-google-ad{display:block!important;grid-column:1/-1!important;width:100%!important;height:auto!important;align-self:start!important;box-sizing:border-box!important;}
-    #productList.products>.card{display:flex!important;width:auto!important;height:100%!important;min-height:250px!important;box-sizing:border-box!important;margin:0!important;gap:1px!important;padding:5px!important;border-radius:8px!important;}
+    #productList.products{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;align-items:start!important;gap:8px!important;}
+    #productList.products>.product-grid-google-ad{display:block!important;grid-column:auto!important;width:auto!important;height:auto!important;min-height:250px!important;align-self:start!important;box-sizing:border-box!important;}
+    #productList.products>.card{display:flex!important;width:auto!important;height:auto!important;min-height:250px!important;align-self:start!important;box-sizing:border-box!important;margin:0!important;gap:1px!important;padding:5px!important;border-radius:8px!important;}
     #productList.products>.card>.card-image-wrap{width:100%!important;height:clamp(132px,12vw,154px)!important;aspect-ratio:auto!important;margin:0!important;flex:none!important;}
     #productList.products>.card>.card-image-wrap>img{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover!important;}
     #productList.products>.card>.product-shop-meta{gap:5px!important;min-height:22px!important;margin:2px 0 1px!important;color:#111827!important;font-size:9px!important;flex:none!important;}
@@ -5532,7 +5532,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
           </div>`);
       });
       const productCards=cards.slice();cards.length=0;
-      productCards.forEach((markup,index)=>{cards.push(markup);if((index+1)%10===0){cards.push("<div class='product-google-ad-card product-grid-google-ad' aria-label='Advertisement'><span class='product-google-ad-label'>Advertisement</span><ins class='adsbygoogle' style='display:block' data-ad-client='ca-pub-6541969733940366' data-ad-slot='9678538563' data-ad-format='auto' data-full-width-responsive='true'></ins></div>");}});
+      productCards.forEach((markup,index)=>{cards.push(markup);if((index+1)%10===0){cards.push("<div class='product-google-ad-card product-grid-google-ad' aria-label='Advertisement'><span class='product-google-ad-label'>Advertisement</span><ins class='adsbygoogle' style='display:block' data-ad-client='ca-pub-6541969733940366' data-ad-slot='9678538563' data-ad-format='rectangle' data-full-width-responsive='false'></ins></div>");}});
       productList.innerHTML = cards.join('');
       scheduleProductGoogleAds();
     }
