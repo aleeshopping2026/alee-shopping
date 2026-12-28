@@ -644,6 +644,9 @@
     
     .products { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:8px; } .products .card { min-width:0; justify-content:flex-start; gap:2px; padding:7px; } .products .card h3 { height:auto; min-height:2.4em; font-size:13px; line-height:1.25; margin:5px 0; } .products .card .price { font-size:15px; } .products .card .price-block { min-height:30px; }
     @media (min-width: 768px) { .products { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; } .products .card h3 { font-size:14px; min-height:40px; } .products .card .price { font-size:18px; } }
+     .product-google-ad-card { min-width:0; align-self:start; padding:8px; border:1px solid #e3e5e8; border-radius:12px; background:var(--card-bg,#fff); box-shadow:0 1px 3px rgba(16,24,40,.045); }
+     .product-google-ad-label { display:block; margin:0 0 5px; color:#667085; font:500 11px/1.25 system-ui,sans-serif; }
+     .product-google-ad-card ins.adsbygoogle { display:block; width:100%; }
 
     .card {
       background: var(--card-bg); border-radius: 12px; padding: 6px; border: 1px solid #e3e5e8;
@@ -5407,17 +5410,39 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       const selected=accountCountryFilter||shopperCountryCode;let ads=accountCountryAds.filter(ad=>selected==='ALL'||(ad.country_code||'LK')===selected);
       if(ads.length){root.innerHTML=ads.map(ad=>{const country=countryCatalog.find(c=>c.code===(ad.country_code||'LK')),link=/^https?:\/\//i.test(ad.link_url||'')?ad.link_url:'#',media=ad.media_url||'assets/alee-logo.png',isVideo=/\.(mp4|webm|mov)(?:[?#]|$)/i.test(media),visual=isVideo?'<video src="'+escapeHTML(media)+'" autoplay muted loop playsinline preload="metadata"></video>':'<img src="'+escapeHTML(media)+'" alt="">';return '<a class="account-country-ad" href="'+escapeHTML(link)+'" '+(link==='#'?'':'target="_blank" rel="noopener"')+'>'+visual+'<div class="account-country-ad-copy"><small>'+flagForCountry(country?.code||'LK')+' '+escapeHTML(country?.name||'Sri Lanka')+'</small><strong>'+escapeHTML(ad.title)+'</strong><span>'+escapeHTML(ad.category||'Company offer')+'</span></div></a>';}).join('');}
       else root.innerHTML='<div class="seller-empty">No company ads yet for this country. Add an ad above or choose Global.</div>';
-      filters.querySelectorAll('[data-account-country]').forEach(button=>button.addEventListener('click',()=>{accountCountryFilter=button.dataset.accountCountry;shopperCountryCode=accountCountryFilter==='ALL'?(privateAccountProfile?.country_code||'LK'):accountCountryFilter;try{localStorage.setItem('alee-shopper-country',shopperCountryCode);}catch(_){}displayProducts(products);renderAccountCountryRail();}));
+      filters.querySelectorAll('[data-account-country]').forEach(button=>button.addEventListener('click',()=>{accountCountryFilter=button.dataset.accountCountry;shopperCountryCode=accountCountryFilter==='ALL'?(privateAccountProfile?.country_code||'LK'):accountCountryFilter;try{localStorage.setItem('alee-shopper-country',shopperCountryCode);}catch(_){}displayProducts(products,false,true);renderAccountCountryRail();}));
       if(!root.dataset.autoplay){root.dataset.autoplay='1';root._accountPauseUntil=0;root.addEventListener('pointerdown',()=>root._accountPauseUntil=Date.now()+9000);setInterval(()=>{if(!document.getElementById('buyerDashboard').classList.contains('show')||Date.now()<root._accountPauseUntil||root.scrollWidth<=root.clientWidth+4)return;const end=root.scrollLeft+root.clientWidth>=root.scrollWidth-12;root.scrollBy({left:end?-root.scrollLeft:Math.max(180,root.clientWidth*.72),behavior:'smooth'});},2500);}
     }
     function productCountryCode(product){const shop=shops.find(item=>String(item.id)===String(product?.shopId));if(shop?.countryCode)return String(shop.countryCode).toUpperCase();const phone=String(shop?.phone||'').replace(/\D/g,'');const matched=countryCatalog.filter(country=>phone.startsWith(country.dialCode.replace(/\D/g,''))).sort((a,b)=>b.dialCode.length-a.dialCode.length)[0];return matched?.code||'LK';}
     function mixProductsForCountry(items){const local=[],global=[];items.forEach(item=>(productCountryCode(item)===shopperCountryCode?local:global).push(item));const mixed=[];while(local.length||global.length){for(let slot=0;slot<4&&local.length;slot++)mixed.push(local.shift());if(global.length)mixed.push(global.shift());else if(local.length)mixed.push(local.shift());}return mixed;}
     async function detectShopperCountry(){try{const response=await fetch('https://ipapi.co/json/',{signal:AbortSignal.timeout(3000)});if(!response.ok)return;const data=await response.json();const code=String(data.country_code||'LK').toUpperCase();if(!countryCatalog.some(country=>country.code===code))return;shopperCountryCode=code;try{localStorage.setItem('alee-shopper-country',code);}catch(_){}setShopperCurrency(code);const shopCountry=document.getElementById('sellerShopCountry');if(shopCountry&&!currentSellerShop){shopCountry.value=code;populateSellerCurrencies(currencyForCountry(code));}const profileCountry=document.getElementById('profileCountryCode');if(profileCountry&&!privateAccountProfile)profileCountry.value=code;const buyerCountry=document.getElementById('buyerCountryCode');if(buyerCountry&&!privateAccountProfile)buyerCountry.value=code;document.querySelectorAll('[data-phone-country]').forEach(select=>{if(!select.closest('label')?.querySelector('[data-phone-local]')?.value)select.value=code;const input=select.closest('label')?.querySelector('[data-phone-local]');if(input)updatePhonePreview(input);});displayProducts(activeProductArray,preserveProductOrder);}catch(_){}}
-    function displayProducts(productArray, preserveOrder=false) {
+    let productGoogleAdTimer=0;
+    function scheduleProductGoogleAds(){
+      window.clearTimeout(productGoogleAdTimer);
+      productGoogleAdTimer=window.setTimeout(()=>{
+        const slots=[...productList.querySelectorAll(".product-google-ad-card ins.adsbygoogle")].filter(slot=>!slot.dataset.aleeRequested);
+        if(!slots.length)return;
+        try{
+          slots.forEach(slot=>{slot.dataset.aleeRequested="true";(window.adsbygoogle=window.adsbygoogle||[]).push({});});
+          productList.dataset.aleeGoogleAdsActive="true";
+        }catch(error){slots.forEach(slot=>delete slot.dataset.aleeRequested);console.warn("Google product ads could not be requested.",error);}
+      },5000);
+    }
+
+    function displayProducts(productArray, preserveOrder=false, userRequested=false) {
       activeProductArray = productArray.slice();
       preserveProductOrder = preserveOrder;
       const orderedProducts = preserveOrder ? productArray : sortProductsBySearchPopularity(productArray);
       const visibleProducts = preserveOrder ? orderedProducts : mixProductsForCountry(orderedProducts);
+      const renderKey=(preserveOrder?"ordered:":"ranked:")+visibleProducts.map(item=>String(item.id)).join(",");
+      if(productList.dataset.aleeGoogleAdsRenderKey===renderKey){
+        const currentById=new Map(visibleProducts.map(item=>[String(item.id),item]));
+        productList.querySelectorAll(".card[data-product-id]").forEach(card=>{const item=currentById.get(card.dataset.productId),price=card.querySelector(".price-block");if(item&&price)price.innerHTML=productPriceMarkup(item);});
+        return;
+      }
+      if(productList.dataset.aleeGoogleAdsActive==="true"&&!userRequested)return;
+      productList.dataset.aleeGoogleAdsRenderKey=renderKey;
+      if(userRequested)delete productList.dataset.aleeGoogleAdsActive;
       productList.innerHTML = "";
       if(visibleProducts.length === 0) {
         productList.innerHTML = "<p style='grid-column:1/-1;text-align:center;color:#888;padding:20px;'>No products found.</p>";
@@ -5430,7 +5455,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
         const shopAccent = /^#[0-9a-f]{6}$/i.test(shop.accentColor || '') ? shop.accentColor : '#FF6900';
         const shopUrl = `/shop/?shop=${encodeURIComponent(shop.id)}`;
         cards.push(`
-          <div class="card" onclick="openProductPopup(${p.id})">
+          <div class="card" data-product-id="${Number(p.id)}" onclick="openProductPopup(${p.id})">
             <div class="card-image-wrap"><img loading="${cards.length < 4 ? 'eager' : 'lazy'}" decoding="async" ${cards.length < 4 ? 'fetchpriority="high"' : ''} src="${escapeHTML(imgUrl)}" onerror="this.onerror=null;this.src='assets/alee-logo.png'" alt="${escapeHTML(p.name)}">${p.freeShipping ? '<span class="free-shipping-badge"><i class="fa-solid fa-truck" aria-hidden="true"></i> FREE SHIPPING</span>' : ''}</div>
             <a class="product-shop-meta" style="--shop-accent:${shopAccent}" href="${shopUrl}" rel="noopener" onclick="event.stopPropagation()"><img loading="lazy" decoding="async" src="${escapeHTML(shop.logo || 'assets/alee-logo.png')}" alt=""><span>${escapeHTML(shop.name)}</span>${shop.isVerified?'<img class="verified-badge" src="assets/verified-badge.svg" alt="Verified">':''}</a>
             <h3>${escapeHTML(p.name)}</h3>
@@ -5438,7 +5463,10 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
             ${productRatingMarkup(p)}
           </div>`);
       });
+      const productCards=cards.slice();cards.length=0;
+      productCards.forEach((markup,index)=>{cards.push(markup);if((index+1)%10===0){cards.push("<div class='product-google-ad-card' aria-label='Advertisement'><span class='product-google-ad-label'>Advertisement</span><ins class='adsbygoogle' style='display:block' data-ad-client='ca-pub-6541969733940366' data-ad-slot='9678538563' data-ad-format='auto' data-full-width-responsive='true'></ins></div>");}});
       productList.innerHTML = cards.join('');
+      scheduleProductGoogleAds();
     }
 
     function renderTopSearches() {
@@ -5839,7 +5867,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
         renderForYouFromCounts(personal);
       }
       renderTopSearches();
-      displayProducts(activeProductArray,preserveProductOrder);
+      displayProducts(activeProductArray,preserveProductOrder,true);
       if(!supabaseClient)return;
       try {
         const {error}=await supabaseClient.from('product_search_events').insert(ids.map(product_id=>({product_id})));
@@ -6012,7 +6040,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
           return;
         }
         message.textContent = 'Products with the closest-looking photos (results may not be exact):';
-        displayProducts(matches.map(match => match.product), true);
+        displayProducts(matches.map(match => match.product), true, true);
         if (returnToDiscovery) renderPhotoSearchResultsInDiscovery(matches.map(match => match.product), message.textContent);
         else document.querySelector('.container')?.scrollIntoView({ behavior:'smooth', block:'start' });
       } catch (_) {
@@ -6257,7 +6285,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       const searchTerm = document.getElementById("searchInput").value.trim().toLowerCase();if(!searchTerm)activeSearchBrandId='';
       syncSearchClearButton();
       const startedAt=performance.now(),searchResult=getProductSearchMatches(searchTerm),matches=applySearchFilters(searchResult.items),elapsedMs=performance.now()-startedAt;
-      displayProducts(matches);
+      displayProducts(matches,false,true);
       if(submitted&&!searchDiscoveryOverlay.classList.contains('show'))openSearchDiscovery(false);
       if(searchDiscoveryOverlay.classList.contains('show'))renderDiscoverySearchResults(searchTerm,searchResult,elapsedMs);
       clearTimeout(searchLogTimer);
@@ -6330,7 +6358,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       document.querySelectorAll('#categoryBar .cat-btn').forEach(button => button.classList.toggle('active', button.dataset.category === 'all'));
       document.querySelectorAll('#mobileCategoryList .mobile-category-option').forEach(button => button.classList.remove('active'));
       document.getElementById('categoryBrowsePanel').hidden = true;
-      displayProducts(products.filter(product => product.freeShipping));
+      displayProducts(products.filter(product => product.freeShipping),false,true);
       scrollToFilteredProducts();
     }
     function filterCategory(category, btn) {
@@ -6354,7 +6382,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       displayProducts(category === 'all' ? products : products.filter(product => {
         const productCategory = getProductCategoryId(product);
         return group && !selectedCategory && category === group.id ? leafIds.includes(productCategory) : legacyTabs[category] ? legacyLeafIds.includes(productCategory) : productCategory === category;
-      }));
+      }),false,true);
       if (group && !selectedCategory && category === group.id) {
         requestAnimationFrame(() => document.getElementById('categoryBrowsePanel')?.scrollIntoView({behavior:'smooth',block:'start'}));
       } else {
