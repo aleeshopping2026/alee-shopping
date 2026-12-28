@@ -52,4 +52,4 @@ redirect_from:
     async function remove(row){if(!row||!confirm(`Delete “${row.title}”? This removes the offer from the site.`))return;const result=await client.from('platform_posts').delete().eq('id',row.id);if(result.error){status.textContent=`Could not delete: ${window.aleeDatabaseErrorText(result.error,'Could not delete this offer. Please try again.')}`;return;}await removeOldFile(row.media_url);status.textContent='Offer deleted.';await load();}
   })();
   </script>
-<script src="manager-navigation.js?v=20260620"></script><script src="site-theme.js?v=20261217-site-logo"></script></body></html>
+<script src="manager-navigation.js?v=20260620"></script><script src="site-theme.js?v=20261228-fixed-logo-v3"></script></body></html>

@@ -117,68 +117,21 @@
 })();
 
 
-// Site branding is independent of individual shop and account pictures.
+// Keep the public site header on the approved full ALEE logo. If the image file
+// itself fails, show the user-provided monochrome brand fallback.
 (() => {
-  const cacheKey = 'alee-site-brand-logo-v2';
-  const selectors = '.logo-img, .site-loader-ring img, .site-loader .loader-ring img, [data-alee-site-logo]';
-  let current = '';
-  function apply(url) {
-    current = url || '';
+  const logo = '/assets/alee-site-logo.png?v=20261228-fixed-logo-v3';
+  const fallback = '/assets/alee-product-image-fallback.png?v=20261228-fixed-logo-v3';
+  const selectors = '.logo-img, [data-alee-site-logo]';
+  function apply() {
     document.querySelectorAll(selectors).forEach(img => {
-      if (!img.dataset.aleeOriginalSrc) img.dataset.aleeOriginalSrc = img.getAttribute('src') || '';
-      const source = current || img.dataset.aleeOriginalSrc;
-      if (!source || img.getAttribute('src') === source) return;
-      img.onerror = current ? () => {
+      img.onerror = () => {
         img.onerror = null;
-        img.src = img.dataset.aleeOriginalSrc;
-      } : null;
-      img.src = source;
-    });
-    if (current && !document.querySelector('link[rel~="icon"]')) {
-      const icon = document.createElement('link'); icon.rel = 'icon'; icon.href = '/assets/alee-app-icon-192.png?v=20261228-alee-logo-v2'; document.head.appendChild(icon);
-    }
-    if (current) document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(icon => {
-      if (!icon.dataset.aleeOriginalHref) icon.dataset.aleeOriginalHref = icon.getAttribute('href') || '';
-      icon.href = current;
-      icon.removeAttribute('sizes');
-      icon.removeAttribute('type');
-    });
-    else document.querySelectorAll('link[data-alee-original-href]').forEach(icon => {
-      icon.href = icon.dataset.aleeOriginalHref;
+        img.src = fallback;
+      };
+      if (img.getAttribute('src') !== logo) img.src = logo;
     });
   }
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = src; script.onload = resolve; script.onerror = reject;
-      document.head.appendChild(script);
-    });
-  }
-  async function refresh() {
-    try {
-      if (!window.aleeSupabase) {
-        if (!window.supabase) await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
-        await loadScript('/backend-config.js');
-      }
-      const client = window.aleeSupabase;
-      if (!client) return;
-      const { data, error } = await client.from('site_promotions')
-        .select('media_url').eq('placement', 'site_logo')
-        .order('created_at', { ascending: false }).limit(1);
-      if (error) return;
-      const url = data?.[0]?.media_url || '';
-      if (url && !/^https?:\/\//i.test(url)) return;
-      try {
-        if (url) localStorage.setItem(cacheKey, url);
-        else localStorage.removeItem(cacheKey);
-      } catch (_) {}
-      apply(url);
-    } catch (_) {}
-  }
-  function start() {
-    try { apply(localStorage.getItem(cacheKey) || ''); } catch (_) {}
-    refresh();
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
-  else start();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply, { once: true });
+  else apply();
 })();
