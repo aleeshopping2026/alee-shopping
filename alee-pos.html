@@ -1,23 +1,2042 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="si">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101114">
-<title>ALEE POS | aleeshopping</title><link rel="icon" href="/assets/alee-app-icon-192.png"><link rel="stylesheet" href="/alee-pos.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/backend-config.js"></script><script defer src="/categories.js"></script>
-<script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script defer src="/alee-pos.js"></script>
-</head><body>
-<header class="topbar"><a class="brand" href="/" aria-label="ALEE Shopping"><span class="brand-mark">A</span><span>ALEE <b>POS</b><small>STORE REGISTER</small></span></a><div class="shop-ident"><span class="live-dot"></span><span id="shopName">Connecting to your shop…</span></div><div class="top-actions"><span id="cashierName"></span><a class="site-link" href="/">Back to aleeshopping</a><button id="reloadBtn" class="icon-button" type="button" title="Refresh products" aria-label="Refresh products">↻</button></div></header>
-<div class="layout"><aside class="sidebar" aria-label="POS pages"><button class="nav-item active" data-page="register"><span>▦</span>Register</button><button class="nav-item" data-page="inventory"><span>▤</span>Items &amp; stock</button><button class="nav-item" data-page="sales"><span>▣</span>Sales &amp; receipts</button><div class="sidebar-foot"><span class="live-dot"></span> Synced with your shop</div></aside>
-<main class="main"><div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
-<section class="page active" id="page-register"><div class="page-heading"><div><div class="eyebrow">POINT OF SALE</div><h1>New sale</h1><p>Search your shop items or scan a QR or barcode.</p></div><button class="button button-outline" type="button" id="scanOpen">▣ &nbsp; Scan code</button></div>
-<div class="register-grid"><div class="catalog-pane"><div class="catalog-tools"><label class="searchbox"><span>⌕</span><input id="productSearch" type="search" placeholder="Search name, SKU or barcode" autocomplete="off"><kbd>/</kbd></label><div id="categoryFilters" class="filter-row"></div></div><div id="productGrid" class="product-grid"><div class="empty-state">Loading your items…</div></div></div>
-<aside class="cart-pane"><div class="cart-heading"><div><div class="eyebrow">CURRENT BILL</div><h2>Cart <span id="cartCount" class="count-pill">0</span></h2></div><button class="text-button" type="button" id="clearCart">Clear</button></div><div id="cartItems" class="cart-items"><div class="cart-empty">Tap an item to add it to this bill.</div></div>
-<div class="cart-summary"><div class="total-row"><span>Total</span><strong id="cartTotal">LKR 0.00</strong></div><label class="field-label" for="paymentMethod">Payment</label><select id="paymentMethod"><option>Cash</option><option>Card</option><option>Bank transfer</option></select><label class="field-label" for="amountReceived">Amount received <small>For cash, enter the amount paid</small></label><input id="amountReceived" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"><div id="changeRow" class="change-row" hidden><span>Change</span><strong id="changeDue">LKR 0.00</strong></div><button id="completeSale" class="button button-primary checkout-button" type="button" disabled>Complete sale &nbsp;→</button><p class="secure-note">Shop stock updates when the sale is saved.</p></div></aside></div></section>
-<section class="page" id="page-inventory"><div class="page-heading"><div><div class="eyebrow">YOUR ONLINE CATALOG</div><h1>Items &amp; stock</h1><p>Add once here to show the item in your aleeshopping shop.</p></div><button class="button button-primary" id="addProductOpen" type="button">＋ &nbsp; Add item</button></div><div class="inventory-tools"><label class="searchbox"><span>⌕</span><input id="inventorySearch" type="search" placeholder="Find an item"></label><span class="muted" id="inventoryCount">0 items</span></div><div class="table-wrap"><table><thead><tr><th>Item</th><th>SKU / barcode</th><th>Price</th><th>Stock</th><th>Category</th><th></th></tr></thead><tbody id="inventoryRows"></tbody></table></div><div id="inventoryEmpty" class="empty-state" hidden>No items yet. Add one to publish it in your shop.</div></section>
-<section class="page" id="page-sales"><div class="page-heading"><div><div class="eyebrow">THIS SHOP</div><h1>Sales &amp; receipts</h1><p>Sales are shared across devices using your shop account.</p></div><button class="button button-outline" type="button" id="refreshSales">↻ &nbsp; Refresh</button></div><div class="summary-strip"><article><span>Sales today</span><strong id="salesToday">0</strong></article><article><span>Paid today</span><strong id="salesRevenue">LKR 0.00</strong></article><article><span>Receipts</span><strong id="salesAll">0</strong></article></div><div class="table-wrap"><table><thead><tr><th>Receipt</th><th>Time</th><th>Items</th><th>Payment</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="salesRows"></tbody></table></div><div id="salesEmpty" class="empty-state" hidden>No POS sales have been recorded yet.</div></section>
-</main></div>
-<div class="mobile-bar"><button class="active" data-page="register">▦<span>Sell</span></button><button data-page="inventory">▤<span>Items</span></button><button data-page="sales">▣<span>Sales</span></button></div>
-<dialog id="productDialog" class="modal"><form id="productForm"><div class="modal-head"><div><div class="eyebrow">SHOP CATALOG</div><h2 id="productDialogTitle">Add item</h2></div><button class="icon-button" type="button" data-close="productDialog" aria-label="Close">×</button></div><input type="hidden" name="productId"><label class="field-label" for="productName">Item name</label><input id="productName" name="name" required minlength="2" maxlength="120" placeholder="For example, cotton T-shirt"><div class="form-grid"><div><label class="field-label" for="productPrice">Selling price (LKR)</label><input id="productPrice" name="price" type="number" min="0.01" step="0.01" required inputmode="decimal"></div><div><label class="field-label" for="productStock">Starting stock</label><input id="productStock" name="stock" type="number" min="0" step="1" value="1" required inputmode="numeric"></div></div><label class="field-label" for="productCategory">Category</label><select id="productCategory" name="category"></select><div class="form-grid"><div><label class="field-label" for="productSku">SKU</label><input id="productSku" name="sku" maxlength="80" placeholder="Auto generated if blank"></div><div><label class="field-label" for="productBarcode">Barcode / QR value</label><input id="productBarcode" name="barcode" maxlength="120" placeholder="Optional"></div></div><label class="field-label" for="productImage">Item photo URL <small>Optional. Leave blank to use the ALEE image.</small></label><input id="productImage" name="image" type="url" placeholder="https://…"><label class="field-label" for="productDescription">Description</label><textarea id="productDescription" name="description" required minlength="1" maxlength="2000" placeholder="Short description shown on the product page"></textarea><div class="modal-actions"><button class="button button-outline" type="button" data-close="productDialog">Cancel</button><button class="button button-primary" id="saveProduct" type="submit">Save item to shop</button></div><p class="form-help">Saving adds the item to your online aleeshopping shop and this POS inventory.</p></form></dialog>
-<dialog id="scannerDialog" class="modal scanner-modal"><div class="modal-head"><div><div class="eyebrow">ITEM LOOKUP</div><h2>Scan QR or barcode</h2></div><button class="icon-button" type="button" data-close="scannerDialog" aria-label="Close">×</button></div><p class="muted">Allow camera access, or enter a code below.</p><div id="qr-reader"></div><div class="manual-scan"><input id="manualCode" autocomplete="off" placeholder="Barcode, SKU or QR value"><button class="button button-outline" type="button" id="manualScanSubmit">Find item</button></div><p id="scanStatus" class="form-help"></p></dialog>
-<dialog id="receiptDialog" class="modal receipt-modal"><div class="modal-head"><div><div class="eyebrow">COMPLETED SALE</div><h2>Receipt ready</h2></div><button class="icon-button" type="button" data-close="receiptDialog" aria-label="Close">×</button></div><div id="receiptContent" class="receipt-paper"></div><div class="modal-actions"><button class="button button-outline" type="button" data-close="receiptDialog">Done</button><button class="button button-primary" id="printReceipt" type="button">Print receipt</button></div></dialog>
-</body></html>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALEE SYSTEMS — Enterprise POS | www.aleeshopping.com</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- HTML5 QR/Barcode Camera Scanner -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- Chart.js for Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- JsBarcode for Barcode Label Generation -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <!-- QRCode.js for Receipt & Label QR Codes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #a1a1aa; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #3f3f46; }
+    .orange-ring:focus { border-color: #f97316 !important; box-shadow: 0 0 0 2px rgba(249,115,22,0.18); }
+
+    /* Clean Print Styles for Thermal Receipts, Barcode Labels & Z-Report */
+    @media print {
+      body * { visibility: hidden; }
+      .print-area-active, .print-area-active * { visibility: visible; }
+      .print-area-active {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 12px !important;
+        margin: 0 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50 min-h-screen transition-colors duration-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="no-print fixed bottom-4 right-4 z-[120] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Confirmation Modal (No browser confirm()) -->
+  <div id="confirm-modal" class="no-print hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-base font-extrabold text-zinc-950 dark:text-white mb-2">තහවුරු කරන්න (Confirm)</h3>
+      <p id="confirm-message" class="text-sm text-zinc-600 dark:text-zinc-300 mb-5"></p>
+      <div class="flex gap-2 justify-end">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-xs font-bold border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-black text-white dark:bg-white dark:text-black hover:opacity-85">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff PIN Lock Screen -->
+  <div id="lock-screen" class="no-print hidden fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 text-white rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-white text-black font-black text-xl flex items-center justify-center mx-auto mb-3">AS</div>
+      <h2 class="text-lg font-black">ALEE SYSTEMS LOCKED</h2>
+      <p class="text-xs text-zinc-400 mt-1">Switch cashier or enter 4-digit PIN (Demo: 1234 Admin, 0000 Cashier)</p>
+      <select id="lock-staff-select" class="w-full mt-4 bg-black border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white outline-none"></select>
+      <input id="lock-pin-input" type="password" maxlength="6" placeholder="Enter PIN"
+        class="w-full mt-3 bg-black border border-zinc-700 rounded-xl px-3 py-2.5 text-center text-lg font-black tracking-widest text-white outline-none" />
+      <button onclick="unlockSystem()" class="w-full mt-4 py-2.5 rounded-xl bg-white text-black font-black text-sm hover:opacity-90">
+        🔓 Unlock Register
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 dark:bg-black/95 backdrop-blur border-b border-zinc-200 dark:border-zinc-800 px-3 sm:px-5 py-2.5">
+    <div class="max-w-[1600px] mx-auto space-y-2">
+      <!-- Top Row: Brand + Status Indicators + Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-black text-white dark:bg-white dark:text-black border-b-2 border-orange-500 flex items-center justify-center font-black text-base tracking-tighter shadow-sm">
+            AS
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 id="header-store-name" class="text-sm sm:text-base font-black tracking-tight text-black dark:text-white">ALEE SYSTEMS</h1>
+              <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+              <span id="sync-status-badge" class="inline-flex items-center gap-1.5 text-[10px] px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/30 font-bold">
+                <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                <span id="sync-status-text">Local Mode</span>
+              </span>
+              <span id="shift-badge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700">
+                Shift: Closed
+              </span>
+            </div>
+            <p class="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">www.aleeshopping.com • Enterprise Retail POS</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span id="live-clock" class="hidden md:inline-block text-[11px] font-mono font-bold px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+            --:--:--
+          </span>
+          <button onclick="openLockScreen()" id="active-cashier-btn" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white transition" title="Lock / Switch Staff">
+            👤 Admin
+          </button>
+          <button onclick="toggleBeepSound()" id="beep-btn" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white transition" title="Toggle Scan Beep">
+            🔊 Beep
+          </button>
+          <button onclick="toggleFullscreen()" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white transition" title="Fullscreen">
+            ⛶
+          </button>
+          <button onclick="toggleTheme()" id="theme-btn" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-black text-white dark:bg-white dark:text-black hover:opacity-85 transition">
+            🌙 Dark
+          </button>
+        </div>
+      </div>
+
+      <!-- Second Row: Primary Navigation Tabs -->
+      <nav class="flex items-center gap-1 overflow-x-auto pb-0.5 bg-zinc-100 dark:bg-zinc-900 p-1 rounded-xl border border-zinc-200 dark:border-zinc-800">
+        <button onclick="switchTab('store')" id="tab-store" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition">🌐 Online Store</button>
+        <button onclick="switchTab('pos')" id="tab-pos" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition">🛒 Shop POS</button>
+        <button onclick="switchTab('designer')" id="tab-designer" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition">🎨 Bill Designer</button>
+        <button onclick="switchTab('orders')" id="tab-orders" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition">🧾 Orders & Returns</button>
+        <button onclick="switchTab('crm')" id="tab-crm" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition">👥 CRM & Loyalty</button>
+        <button onclick="switchTab('inventory')" id="tab-inventory" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition">📦 Inventory & API</button>
+        <button onclick="switchTab('cash')" id="tab-cash" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition">💰 Cash & Z-Report</button>
+        <button onclick="switchTab('analytics')" id="tab-analytics" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition">📊 Analytics</button>
+        <button onclick="switchTab('settings')" id="tab-settings" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition">⚙️ Settings & Staff</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-[1600px] mx-auto p-3 sm:p-5">
+
+    <!-- ==================== TAB 1: ONLINE STOREFRONT ==================== -->
+    <section id="view-store" class="hidden space-y-5">
+      <div class="bg-black text-white dark:bg-zinc-900 border border-zinc-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-zinc-400 font-bold">Official Minimalist Storefront</p>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight mt-1">www.aleeshopping.com</h2>
+          <p class="text-xs sm:text-sm text-zinc-300 mt-1">Shop POS හි Stock වෙනස් වන විට මෙහි Stock ප්‍රමාණයද ස්වයංක්‍රීයව යාවත්කාලීන වේ.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button onclick="simulateWebsiteSync()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 font-bold text-xs transition">🧪 Simulate Web Order</button>
+          <button onclick="syncProductsFromWebsite()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 font-bold text-xs transition">🔄 Sync Store</button>
+          <button onclick="switchTab('pos')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-black font-bold text-xs transition">Open POS →</button>
+        </div>
+      </div>
+      <div id="store-categories" class="flex flex-wrap gap-2"></div>
+      <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 2: SHOP POS (MAIN REGISTER) ==================== -->
+    <section id="view-pos" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left: Scanner & Product Grid -->
+      <div class="lg:col-span-7 space-y-4">
+        <!-- Scanner Bar -->
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <label class="text-xs sm:text-sm font-bold text-black dark:text-white">📷 Barcode / QR Scanner</label>
+            <div class="flex items-center gap-2">
+              <span class="hidden sm:inline text-[10px] text-zinc-500 font-mono">F2: Search • F8: Hold • F9: Checkout</span>
+              <button onclick="toggleCameraScanner()" class="px-3 py-1 rounded-lg text-xs font-bold border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
+                🎥 Camera
+              </button>
+            </div>
+          </div>
+          <form onsubmit="handleScanSubmit(event)" class="flex gap-2">
+            <input id="scan-input" type="text" autofocus placeholder="Scan Barcode / QR or type SKU (e.g. AL-1001)..."
+              class="flex-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 focus:border-black dark:focus:border-white rounded-xl px-4 py-2.5 text-sm outline-none" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black hover:opacity-85 font-bold text-sm">Add</button>
+          </form>
+          <div id="camera-box" class="hidden mt-3 rounded-xl overflow-hidden border border-zinc-300 dark:border-zinc-700 bg-black">
+            <div id="qr-reader" class="w-full"></div>
+          </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 class="font-bold text-sm">⚡ Products (Synced with aleeshopping.com)</h2>
+            <input id="pos-search" oninput="renderPosProducts()" type="text" placeholder="Search name, code, brand... (F2)"
+              class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 focus:border-black dark:focus:border-white rounded-xl px-3 py-1.5 text-xs outline-none w-full sm:w-56" />
+          </div>
+          <div id="pos-categories" class="flex flex-wrap gap-1.5"></div>
+          <div id="pos-products" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 max-h-[470px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Right: Cart & Checkout -->
+      <div class="lg:col-span-5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2.5 mb-2.5">
+            <h2 class="font-extrabold text-sm sm:text-base">🧾 Current Bill</h2>
+            <div class="flex items-center gap-1.5">
+              <button onclick="holdCurrentBill()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">⏸️ Hold</button>
+              <button onclick="openHeldBillsModal()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">📂 Held (<span id="held-count">0</span>)</button>
+              <button onclick="clearCart()" class="text-[11px] font-bold text-zinc-500 hover:text-black dark:hover:text-white px-1">Clear</button>
+            </div>
+          </div>
+
+          <!-- CRM Customer Selector -->
+          <div class="mb-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2 flex items-center gap-2">
+            <span class="text-xs">👤</span>
+            <select id="pos-customer-select" onchange="onPosCustomerChange()" class="flex-1 bg-transparent text-xs font-semibold outline-none">
+              <option value="">Walk-in Customer</option>
+            </select>
+            <span id="pos-customer-points" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black text-white dark:bg-white dark:text-black hidden">0 pts</span>
+          </div>
+
+          <!-- Cart Items -->
+          <div id="cart-items" class="space-y-2 max-h-[210px] overflow-y-auto pr-1 mb-3">
+            <p class="text-zinc-400 text-xs text-center py-8">Scan barcode or click a product to add.</p>
+          </div>
+        </div>
+
+        <div class="border-t border-zinc-200 dark:border-zinc-800 pt-3 space-y-2.5">
+          <!-- Channel & Payment -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-zinc-500 font-bold uppercase">Channel</label>
+              <select id="order-channel" class="w-full mt-0.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2 py-1.5 text-xs outline-none">
+                <option value="Shop POS">🏪 Shop POS</option>
+                <option value="Online (aleeshopping.com)">🌐 Online Store</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] text-zinc-500 font-bold uppercase">Payment Mode</label>
+              <select id="payment-method" onchange="handlePaymentMethodChange()" class="w-full mt-0.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2 py-1.5 text-xs outline-none">
+                <option value="Cash">💵 Cash</option>
+                <option value="Card / PayHere">💳 Card / PayHere</option>
+                <option value="QR / Bank Transfer">📱 QR / Bank Transfer</option>
+                <option value="COD">🚚 Cash on Delivery</option>
+                <option value="Split">🔀 Split Payment</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Discount, Points Redeem & Tax Toggle -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label class="text-[10px] text-zinc-500 font-bold uppercase">Order Discount</label>
+              <div class="flex mt-0.5">
+                <input id="discount-input" oninput="updateTotals()" type="number" min="0" value="0"
+                  class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-l-lg px-2 py-1 text-xs outline-none" />
+                <select id="discount-type" onchange="updateTotals()"
+                  class="bg-zinc-200 dark:bg-zinc-800 border border-l-0 border-zinc-300 dark:border-zinc-700 rounded-r-lg px-1.5 py-1 text-xs font-bold outline-none">
+                  <option value="LKR">LKR</option>
+                  <option value="%">%</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex flex-col justify-end">
+              <label class="inline-flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2 py-1.5 cursor-pointer text-[11px] font-bold">
+                <input id="pos-tax-toggle" onchange="updateTotals()" type="checkbox" class="accent-black dark:accent-white" />
+                <span>Tax (<span id="pos-tax-rate-label">0</span>%)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Loyalty Redeem Option -->
+          <div id="loyalty-redeem-box" class="hidden flex items-center justify-between bg-zinc-100 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs">
+            <label class="inline-flex items-center gap-2 font-bold cursor-pointer">
+              <input id="redeem-points-toggle" onchange="updateTotals()" type="checkbox" class="accent-black dark:accent-white" />
+              <span>Redeem Points (<span id="redeem-value-label">LKR 0</span> off)</span>
+            </label>
+          </div>
+
+          <!-- Cash Tendered & Quick Denominations -->
+          <div id="cash-calc-box" class="bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2.5 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] text-zinc-500 font-bold uppercase">Cash Tendered</label>
+                <input id="cash-tendered" oninput="updateTotals()" type="number" min="0" placeholder="0.00"
+                  class="w-full mt-0.5 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2.5 py-1 text-sm font-bold outline-none" />
+              </div>
+              <div class="flex flex-col justify-center">
+                <span class="text-[10px] text-zinc-500 font-bold uppercase">Change / Balance</span>
+                <span id="cash-balance-val" class="text-base font-black text-black dark:text-white">LKR 0.00</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" onclick="setQuickCash(500)" class="flex-1 py-1 rounded bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold hover:border-black dark:hover:border-white">500</button>
+              <button type="button" onclick="setQuickCash(1000)" class="flex-1 py-1 rounded bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold hover:border-black dark:hover:border-white">1000</button>
+              <button type="button" onclick="setQuickCash(2000)" class="flex-1 py-1 rounded bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold hover:border-black dark:hover:border-white">2000</button>
+              <button type="button" onclick="setQuickCash(5000)" class="flex-1 py-1 rounded bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-[10px] font-bold hover:border-black dark:hover:border-white">5000</button>
+              <button type="button" onclick="setExactCash()" class="flex-1 py-1 rounded bg-black text-white dark:bg-white dark:text-black text-[10px] font-bold">Exact</button>
+            </div>
+          </div>
+
+          <!-- Split Payment Box -->
+          <div id="split-pay-box" class="hidden bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2.5 grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-zinc-500 font-bold uppercase">Cash Part (LKR)</label>
+              <input id="split-cash" oninput="updateTotals()" type="number" min="0" value="0"
+                class="w-full mt-0.5 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2 py-1 text-xs font-bold outline-none" />
+            </div>
+            <div>
+              <label class="text-[10px] text-zinc-500 font-bold uppercase">Card/QR Part (LKR)</label>
+              <input id="split-card" readonly type="number" value="0"
+                class="w-full mt-0.5 bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2 py-1 text-xs font-bold outline-none" />
+            </div>
+          </div>
+
+          <!-- Summary Totals -->
+          <div class="bg-zinc-50 dark:bg-zinc-950 rounded-xl p-3 space-y-1 text-xs border border-zinc-200 dark:border-zinc-800">
+            <div class="flex justify-between text-zinc-500"><span>Subtotal</span><span id="subtotal-val" class="font-semibold">LKR 0.00</span></div>
+            <div class="flex justify-between text-zinc-500"><span>Discount & Points</span><span id="discount-val" class="font-semibold text-orange-600 dark:text-orange-400">- LKR 0.00</span></div>
+            <div class="flex justify-between text-zinc-500"><span>Tax / VAT</span><span id="tax-val" class="font-semibold">LKR 0.00</span></div>
+            <div class="flex justify-between text-lg font-black text-black dark:text-white pt-1.5 border-t border-zinc-300 dark:border-zinc-700">
+              <span>TOTAL</span><span id="total-val" class="text-orange-600 dark:text-orange-400">LKR 0.00</span>
+            </div>
+          </div>
+
+          <button onclick="checkoutSale()" class="w-full py-3 rounded-xl bg-black dark:bg-white text-white dark:text-black hover:bg-orange-500 dark:hover:bg-orange-500 dark:hover:text-white font-black text-sm shadow-sm border-b-2 border-orange-500 transition">
+            ✅ Complete Bill & Print Receipt (F9)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: BILL / RECEIPT DESIGNER ==================== -->
+    <section id="view-designer" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Visual Customization Controls -->
+        <div class="lg:col-span-7 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
+            <div>
+              <h2 class="font-extrabold text-base sm:text-lg">🎨 Bill / Receipt Designer <span class="text-orange-500">(Custom Seller)</span></h2>
+              <p class="text-xs text-zinc-500">Customize your printed receipt layout. Changes save automatically and apply to every checkout bill.</p>
+            </div>
+            <button onclick="saveBillDesign()" class="px-4 py-2 rounded-xl bg-black dark:bg-white text-white dark:text-black border-b-2 border-orange-500 font-bold text-xs hover:opacity-90">
+              💾 Save Design
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="font-bold text-zinc-500 uppercase text-[10px]">Store Name</label>
+              <input id="bd-store-name" oninput="updateDesignerPreview()" type="text" class="orange-ring w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 outline-none" />
+            </div>
+            <div>
+              <label class="font-bold text-zinc-500 uppercase text-[10px]">Tagline / Website</label>
+              <input id="bd-website" oninput="updateDesignerPreview()" type="text" class="orange-ring w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 outline-none" />
+            </div>
+            <div>
+              <label class="font-bold text-zinc-500 uppercase text-[10px]">Phone</label>
+              <input id="bd-phone" oninput="updateDesignerPreview()" type="text" class="orange-ring w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 outline-none" />
+            </div>
+            <div>
+              <label class="font-bold text-zinc-500 uppercase text-[10px]">Email</label>
+              <input id="bd-email" oninput="updateDesignerPreview()" type="text" class="orange-ring w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="font-bold text-zinc-500 uppercase text-[10px]">Address</label>
+              <input id="bd-address" oninput="updateDesignerPreview()" type="text" class="orange-ring w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 outline-none" />
+            </div>
+            <div>
+              <label class="font-bold text-zinc-500 uppercase text-[10px]">Logo Initials / URL</label>
+              <input id="bd-logo" oninput="updateDesignerPreview()" type="text" placeholder="AS or https://..." class="orange-ring w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 outline-none" />
+            </div>
+            <div>
+              <label class="font-bold text-zinc-500 uppercase text-[10px]">Paper Size</label>
+              <select id="bd-paper-size" onchange="updateDesignerPreview()" class="orange-ring w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 outline-none">
+                <option value="80mm">80mm Thermal Receipt</option>
+                <option value="58mm">58mm Mini Thermal</option>
+                <option value="A4">A4 Full Invoice</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-bold text-zinc-500 uppercase text-[10px]">Accent Color</label>
+              <input id="bd-accent-color" oninput="updateDesignerPreview()" type="color" value="#f97316" class="w-full h-9 mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl p-1 cursor-pointer" />
+            </div>
+            <div>
+              <label class="font-bold text-zinc-500 uppercase text-[10px]">Font Size</label>
+              <select id="bd-font-size" onchange="updateDesignerPreview()" class="orange-ring w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 outline-none">
+                <option value="text-[11px]">Small (Compact)</option>
+                <option value="text-xs">Medium (Standard)</option>
+                <option value="text-sm">Large (Easy Read)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="font-bold text-zinc-500 uppercase text-[10px]">Footer Message</label>
+              <input id="bd-footer" oninput="updateDesignerPreview()" type="text" class="orange-ring w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="font-bold text-zinc-500 uppercase text-[10px]">Return / Exchange Policy Note</label>
+              <input id="bd-policy" oninput="updateDesignerPreview()" type="text" class="orange-ring w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 outline-none" />
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-zinc-200 dark:border-zinc-800">
+            <p class="text-[11px] font-bold text-zinc-500 uppercase mb-2">Receipt Display Toggles</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-semibold">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input id="bd-show-logo" onchange="updateDesignerPreview()" type="checkbox" class="accent-orange-500" /> Logo</label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input id="bd-show-qr" onchange="updateDesignerPreview()" type="checkbox" class="accent-orange-500" /> QR Code</label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input id="bd-show-barcode" onchange="updateDesignerPreview()" type="checkbox" class="accent-orange-500" /> Barcode</label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input id="bd-show-tax" onchange="updateDesignerPreview()" type="checkbox" class="accent-orange-500" /> Tax/VAT Line</label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input id="bd-show-cashier" onchange="updateDesignerPreview()" type="checkbox" class="accent-orange-500" /> Cashier Name</label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input id="bd-show-customer" onchange="updateDesignerPreview()" type="checkbox" class="accent-orange-500" /> Customer Info</label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input id="bd-show-accent" onchange="updateDesignerPreview()" type="checkbox" class="accent-orange-500" /> Orange Accent</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Side-by-Side Preview -->
+        <div class="lg:col-span-5 flex flex-col items-center gap-3">
+          <div class="w-full flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-zinc-500">Live Receipt Preview</span>
+            <button onclick="printElement('designer-preview-card')" class="px-3 py-1.5 rounded-lg bg-orange-500 text-white font-bold text-xs hover:bg-orange-600">🖨️ Test Print</button>
+          </div>
+          <div id="designer-preview-card" class="bg-white text-black rounded-2xl w-full max-w-sm p-5 shadow-xl border border-zinc-300 font-mono">
+            <!-- Rendered by updateDesignerPreview() -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ORDERS & RETURNS ==================== -->
+    <section id="view-orders" class="hidden space-y-4">
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-extrabold text-base sm:text-lg">🧾 Orders, Receipts & Returns</h2>
+            <p class="text-xs text-zinc-500">Search invoices, reprint 80mm receipts, or process refunds (auto-restocks inventory).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="orders-search" oninput="renderOrdersTab()" type="text" placeholder="Search Bill ID / Customer..."
+              class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs outline-none" />
+            <select id="orders-channel-filter" onchange="renderOrdersTab()" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs outline-none">
+              <option value="All">All Channels</option>
+              <option value="Shop POS">Shop POS</option>
+              <option value="Online (aleeshopping.com)">Online Store</option>
+            </select>
+            <select id="orders-status-filter" onchange="renderOrdersTab()" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-1.5 text-xs outline-none">
+              <option value="All">All Status</option>
+              <option value="Completed">Completed</option>
+              <option value="Refunded">Refunded</option>
+            </select>
+            <button onclick="exportSalesCSV()" class="px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800">⬇️ CSV</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm min-w-[780px]">
+            <thead>
+              <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 text-xs uppercase">
+                <th class="py-2.5 px-3">Bill ID</th>
+                <th class="py-2.5 px-3">Date</th>
+                <th class="py-2.5 px-3">Channel</th>
+                <th class="py-2.5 px-3">Customer</th>
+                <th class="py-2.5 px-3">Payment</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3">Total</th>
+                <th class="py-2.5 px-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody" class="divide-y divide-zinc-200 dark:divide-zinc-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CRM & LOYALTY ==================== -->
+    <section id="view-crm" class="hidden space-y-5">
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <h2 class="font-bold text-base mb-3">➕ Add / Update Customer</h2>
+        <form onsubmit="addOrUpdateCustomer(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input id="c-name" required type="text" placeholder="Customer Name" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+          <input id="c-phone" required type="text" placeholder="Phone (0771234567)" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+          <input id="c-email" type="email" placeholder="Email (Optional)" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+          <input id="c-address" type="text" placeholder="Address / City" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-sm hover:opacity-85">Save Customer</button>
+        </form>
+      </div>
+
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm overflow-x-auto">
+        <h2 class="font-bold text-base mb-3">👥 Registered Customers & Loyalty Points</h2>
+        <table class="w-full text-left border-collapse text-sm min-w-[700px]">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 text-xs uppercase">
+              <th class="py-2.5 px-3">Customer</th>
+              <th class="py-2.5 px-3">Phone</th>
+              <th class="py-2.5 px-3">Address</th>
+              <th class="py-2.5 px-3">Orders</th>
+              <th class="py-2.5 px-3">Total Spent</th>
+              <th class="py-2.5 px-3">Loyalty Points</th>
+              <th class="py-2.5 px-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="crm-tbody" class="divide-y divide-zinc-200 dark:divide-zinc-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: INVENTORY & WEBSITE API ==================== -->
+    <section id="view-inventory" class="hidden space-y-5">
+      <!-- Auto-Sync Panel -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-extrabold text-base">🔗 www.aleeshopping.com Auto-Sync Integration</h2>
+            <p class="text-xs text-zinc-500">Connect your website API URL & Token for real-time two-way product and stock sync.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="simulateWebsiteSync()" class="px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 font-bold text-xs">🧪 Simulate Website Sync</button>
+            <button onclick="syncProductsFromWebsite()" class="px-4 py-2 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-xs">🔄 Sync Now</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <input id="api-url-input" type="text" placeholder="https://www.aleeshopping.com/api" class="md:col-span-5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+          <input id="api-key-input" type="password" placeholder="API Key / Bearer Token" class="md:col-span-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+          <input id="api-interval-input" type="number" min="1" value="5" placeholder="Mins" class="md:col-span-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+          <button onclick="saveApiConfig()" class="md:col-span-2 px-4 py-2 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-sm">Save API</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-800 text-xs">
+          <label class="inline-flex items-center gap-2 cursor-pointer font-semibold">
+            <input id="auto-sync-toggle" onchange="toggleAutoSync()" type="checkbox" class="w-4 h-4 accent-black dark:accent-white" />
+            <span>Enable Background Auto-Sync</span>
+          </label>
+          <span id="last-sync-label" class="text-zinc-500">Last synced: Not yet</span>
+        </div>
+      </div>
+
+      <!-- Add / Edit Product -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <h2 class="font-bold text-base mb-3">➕ Add / Update Product</h2>
+        <form onsubmit="addOrUpdateProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-2.5">
+          <input id="p-code" required type="text" placeholder="SKU (AL-1007)" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs outline-none" />
+          <input id="p-name" required type="text" placeholder="Product Name" class="lg:col-span-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs outline-none" />
+          <select id="p-category" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-2 py-2 text-xs outline-none">
+            <option value="Clothing">Clothing</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Footwear">Footwear</option>
+            <option value="Lifestyle">Lifestyle</option>
+          </select>
+          <input id="p-supplier" type="text" placeholder="Supplier / Brand" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs outline-none" />
+          <input id="p-cost" required type="number" step="0.01" min="0" placeholder="Cost (LKR)" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs outline-none" />
+          <input id="p-price" required type="number" step="0.01" min="0" placeholder="Price (LKR)" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs outline-none" />
+          <div class="flex gap-1.5">
+            <input id="p-stock" required type="number" min="0" placeholder="Qty" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-2 py-2 text-xs outline-none" />
+            <button type="submit" class="px-3 py-2 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-xs shrink-0">Save</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Inventory Table -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="font-bold text-base">📦 Stock & Price List</h2>
+          <div class="flex gap-2">
+            <button onclick="exportProductsCSV()" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">⬇️ Export Products CSV</button>
+          </div>
+        </div>
+        <table class="w-full text-left border-collapse text-sm min-w-[820px]">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 text-xs uppercase">
+              <th class="py-2.5 px-3">Code</th>
+              <th class="py-2.5 px-3">Item</th>
+              <th class="py-2.5 px-3">Category</th>
+              <th class="py-2.5 px-3">Supplier</th>
+              <th class="py-2.5 px-3">Cost</th>
+              <th class="py-2.5 px-3">Price</th>
+              <th class="py-2.5 px-3">Stock Adjust</th>
+              <th class="py-2.5 px-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-tbody" class="divide-y divide-zinc-200 dark:divide-zinc-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: CASH DRAWER, SHIFTS & EXPENSES ==================== -->
+    <section id="view-cash" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Shift Control Card -->
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-extrabold text-base">🔐 Register Shift</h2>
+            <span id="cash-shift-status" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800">Closed</span>
+          </div>
+          <p class="text-xs text-zinc-500">Manage Opening Float, End-of-Day Closing, and printable Z-Reports.</p>
+          <div>
+            <label class="text-[11px] font-bold text-zinc-500 uppercase">Opening Float (LKR)</label>
+            <input id="shift-float-input" type="number" min="0" value="5000" class="w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm font-bold outline-none" />
+          </div>
+          <div class="flex gap-2">
+            <button onclick="openShift()" class="flex-1 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-xs hover:opacity-85">Open Shift</button>
+            <button onclick="closeShiftAndZReport()" class="flex-1 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 font-bold text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800">Close & Z-Report</button>
+          </div>
+          <button onclick="openZReportModal()" class="w-full py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 font-bold text-xs hover:bg-zinc-200 dark:hover:bg-zinc-700">🖨️ Preview Current Z-Report</button>
+        </div>
+
+        <!-- Daily Summary Card -->
+        <div class="lg:col-span-2 bg-black text-white dark:bg-zinc-900 border border-zinc-800 rounded-2xl p-5 grid grid-cols-2 sm:grid-cols-4 gap-4 items-center">
+          <div>
+            <p class="text-[10px] text-zinc-400 uppercase font-bold">Opening Float</p>
+            <p id="cd-float" class="text-lg font-black mt-1">LKR 0.00</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-zinc-400 uppercase font-bold">Cash Sales</p>
+            <p id="cd-cash-sales" class="text-lg font-black mt-1">LKR 0.00</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-zinc-400 uppercase font-bold">Expenses / Out</p>
+            <p id="cd-expenses" class="text-lg font-black mt-1">LKR 0.00</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-zinc-400 uppercase font-bold">Expected in Drawer</p>
+            <p id="cd-expected" class="text-xl font-black mt-1 underline">LKR 0.00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Expense / Cash In-Out -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <h2 class="font-bold text-base mb-3">💸 Record Expense / Cash Movement</h2>
+        <form onsubmit="addExpenseRecord(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <select id="exp-type" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none">
+            <option value="Expense">📉 Daily Expense (Out)</option>
+            <option value="Cash Out">📤 Cash Drop / Pay Out</option>
+            <option value="Cash In">📥 Cash Pay In (Float Top-up)</option>
+          </select>
+          <input id="exp-desc" required type="text" placeholder="Description (Rent, Delivery, Tea...)" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+          <input id="exp-amount" required type="number" step="0.01" min="0" placeholder="Amount (LKR)" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-sm">Record Entry</button>
+        </form>
+      </div>
+
+      <!-- Expenses Log Table -->
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm overflow-x-auto">
+        <h2 class="font-bold text-base mb-3">📋 Cash Drawer & Expenses Log</h2>
+        <table class="w-full text-left border-collapse text-sm min-w-[600px]">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 text-xs uppercase">
+              <th class="py-2 px-3">Date / Time</th>
+              <th class="py-2 px-3">Type</th>
+              <th class="py-2 px-3">Description</th>
+              <th class="py-2 px-3">Amount</th>
+              <th class="py-2 px-3">Action</th>
+            </tr>
+          </thead>
+          <tbody id="expenses-tbody" class="divide-y divide-zinc-200 dark:divide-zinc-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: ANALYTICS ==================== -->
+    <section id="view-analytics" class="hidden space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 border-t-4 border-t-blue-500 rounded-2xl p-4 shadow-sm">
+          <p class="text-[10px] text-blue-600 dark:text-blue-400 font-bold uppercase">Gross Revenue</p>
+          <p id="kpi-revenue" class="text-lg font-black text-blue-600 dark:text-blue-400 mt-1">LKR 0.00</p>
+        </div>
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 border-t-4 border-t-rose-500 rounded-2xl p-4 shadow-sm">
+          <p class="text-[10px] text-rose-600 dark:text-rose-400 font-bold uppercase">Total Expenses</p>
+          <p id="kpi-expenses" class="text-lg font-black text-rose-600 dark:text-rose-400 mt-1">LKR 0.00</p>
+        </div>
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 border-t-4 border-t-emerald-500 rounded-2xl p-4 shadow-sm">
+          <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold uppercase">Net Profit</p>
+          <p id="kpi-profit" class="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-1">LKR 0.00</p>
+        </div>
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 border-t-4 border-t-violet-500 rounded-2xl p-4 shadow-sm">
+          <p class="text-[10px] text-violet-600 dark:text-violet-400 font-bold uppercase">Completed Orders</p>
+          <p id="kpi-orders" class="text-lg font-black text-violet-600 dark:text-violet-400 mt-1">0</p>
+        </div>
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 border-t-4 border-t-amber-500 rounded-2xl p-4 shadow-sm">
+          <p class="text-[10px] text-amber-600 dark:text-amber-400 font-bold uppercase">Avg Order Value</p>
+          <p id="kpi-aov" class="text-lg font-black text-amber-600 dark:text-amber-400 mt-1">LKR 0.00</p>
+        </div>
+        <div class="bg-orange-500 text-white rounded-2xl p-4 shadow-sm">
+          <p class="text-[10px] opacity-90 font-bold uppercase">Low Stock (&le; 5)</p>
+          <p id="kpi-lowstock" class="text-lg font-black mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
+          <h3 class="font-bold text-sm mb-3">📈 Revenue vs Profit Trend</h3>
+          <canvas id="salesChart" height="190"></canvas>
+        </div>
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
+          <h3 class="font-bold text-sm mb-3">🏆 Top Selling Items</h3>
+          <canvas id="topItemsChart" height="190"></canvas>
+        </div>
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
+          <h3 class="font-bold text-sm mb-3">💳 Payment Methods Breakdown</h3>
+          <canvas id="paymentChart" height="190"></canvas>
+        </div>
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
+          <h3 class="font-bold text-sm mb-3">🌐 Channel Split (Shop vs Online)</h3>
+          <canvas id="channelChart" height="190"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 8: SETTINGS & STAFF ==================== -->
+    <section id="view-settings" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Store Settings -->
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <h2 class="font-extrabold text-base">⚙️ Store, Tax & Loyalty Settings</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] font-bold text-zinc-500">Store Name</label>
+              <input id="set-name" type="text" class="w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-zinc-500">Store Phone</label>
+              <input id="set-phone" type="text" class="w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="text-[11px] font-bold text-zinc-500">Store Address</label>
+              <input id="set-address" type="text" class="w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-zinc-500">Default Tax / VAT (%)</label>
+              <input id="set-tax" type="number" step="0.1" min="0" class="w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-zinc-500">Loyalty Earn Rate (LKR per 1 pt)</label>
+              <input id="set-loyalty-rate" type="number" min="1" class="w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="text-[11px] font-bold text-zinc-500">Receipt Footer Message</label>
+              <input id="set-footer" type="text" class="w-full mt-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
+            </div>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button onclick="saveStoreSettings()" class="flex-1 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-sm hover:opacity-85">Save Settings</button>
+            <button onclick="resetAllDemoData()" class="px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 font-bold text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800">Reset Demo Data</button>
+          </div>
+        </div>
+
+        <!-- Staff & PIN Management -->
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
+          <h2 class="font-extrabold text-base">🛡️ Staff Accounts & PIN Switcher</h2>
+          <form onsubmit="addStaffMember(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="st-name" required type="text" placeholder="Staff Name" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs outline-none" />
+            <select id="st-role" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-2 py-2 text-xs outline-none">
+              <option value="Admin">Admin</option>
+              <option value="Cashier">Cashier</option>
+            </select>
+            <div class="flex gap-1.5">
+              <input id="st-pin" required type="password" placeholder="PIN" maxlength="6" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-2 py-2 text-xs outline-none" />
+              <button type="submit" class="px-3 py-2 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-xs">Add</button>
+            </div>
+          </form>
+          <div id="staff-list" class="space-y-2 pt-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 80mm THERMAL RECEIPT MODAL ==================== -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="receipt-card" class="bg-white text-black rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-zinc-300 font-mono">
+      <div class="text-center border-b-2 border-dashed border-zinc-400 pb-3 mb-3">
+        <h2 id="r-store-name" class="text-xl font-black tracking-tight">ALEE SYSTEMS</h2>
+        <p class="text-xs font-bold">www.aleeshopping.com</p>
+        <p id="r-store-sub" class="text-[10px] text-zinc-600"></p>
+        <p id="r-meta" class="text-[10px] text-zinc-700 mt-1.5"></p>
+      </div>
+      <div id="r-items" class="space-y-1.5 text-xs border-b-2 border-dashed border-zinc-400 pb-3 mb-3"></div>
+      <div id="r-totals" class="space-y-1 text-xs"></div>
+      <div class="flex flex-col items-center justify-center mt-4 pt-3 border-t border-dashed border-zinc-300">
+        <div id="receipt-qrcode" class="p-1.5 bg-white border border-zinc-200 rounded"></div>
+        <p class="text-[10px] text-zinc-600 mt-1.5">Scan to verify order on aleeshopping.com</p>
+      </div>
+      <p id="r-footer" class="text-center text-[11px] font-semibold text-zinc-700 mt-3"></p>
+      <div class="no-print flex gap-2 mt-5 font-sans">
+        <button onclick="printElement('receipt-card')" class="flex-1 py-2.5 rounded-xl bg-black text-white font-bold text-sm hover:opacity-85">🖨️ Print</button>
+        <button onclick="closeReceipt()" class="flex-1 py-2.5 rounded-xl bg-zinc-200 text-black font-bold text-sm hover:bg-zinc-300">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Z-REPORT MODAL ==================== -->
+  <div id="zreport-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="zreport-card" class="bg-white text-black rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-zinc-300 font-mono">
+      <div class="text-center border-b-2 border-dashed border-zinc-400 pb-3 mb-3">
+        <h2 class="text-lg font-black">END-OF-DAY Z-REPORT</h2>
+        <p class="text-xs font-bold">ALEE SYSTEMS • www.aleeshopping.com</p>
+        <p id="zr-date" class="text-[10px] text-zinc-600 mt-1"></p>
+      </div>
+      <div id="zr-content" class="space-y-1.5 text-xs"></div>
+      <div class="no-print flex gap-2 mt-5 font-sans">
+        <button onclick="printElement('zreport-card')" class="flex-1 py-2.5 rounded-xl bg-black text-white font-bold text-sm">🖨️ Print Z-Report</button>
+        <button onclick="document.getElementById('zreport-modal').classList.add('hidden')" class="flex-1 py-2.5 rounded-xl bg-zinc-200 text-black font-bold text-sm">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BARCODE & QR LABEL MODAL ==================== -->
+  <div id="label-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="label-card" class="bg-white text-black rounded-2xl max-w-xs w-full p-6 shadow-2xl border border-zinc-300 text-center">
+      <div class="border-2 border-black p-4 rounded-lg bg-white">
+        <p class="text-[10px] uppercase tracking-widest font-bold text-zinc-600">ALEE SYSTEMS • aleeshopping.com</p>
+        <h3 id="label-item-name" class="text-sm font-black mt-1 truncate">Item Name</h3>
+        <p id="label-item-price" class="text-lg font-black mt-0.5">LKR 0.00</p>
+        <div class="flex justify-center my-2 overflow-hidden"><svg id="label-barcode"></svg></div>
+        <div class="flex justify-center mt-2"><div id="label-qrcode" class="p-1 bg-white border border-zinc-200"></div></div>
+        <p id="label-item-code" class="text-[11px] font-mono font-bold mt-1">AL-1001</p>
+      </div>
+      <div class="no-print flex gap-2 mt-5">
+        <button onclick="printElement('label-card')" class="flex-1 py-2.5 rounded-xl bg-black text-white font-bold text-xs">🖨️ Print Label</button>
+        <button onclick="closeLabelModal()" class="flex-1 py-2.5 rounded-xl bg-zinc-200 text-black font-bold text-xs">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HELD BILLS MODAL ==================== -->
+  <div id="held-modal" class="hidden no-print fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3 mb-3">
+        <h3 class="font-extrabold text-base">📂 Held / Suspended Bills</h3>
+        <button onclick="document.getElementById('held-modal').classList.add('hidden')" class="text-xs font-bold text-zinc-500">✕ Close</button>
+      </div>
+      <div id="held-bills-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DEFAULT SEED DATA ====================
+    const DEFAULT_PRODUCTS = [
+      { code: "AL-1001", name: "Oversized Cotton Tee (Black)", category: "Clothing", supplier: "Alee Originals", cost: 1100, price: 1850, stock: 24 },
+      { code: "AL-1002", name: "ANC Wireless Earbuds Pro", category: "Electronics", supplier: "TechCore", cost: 3400, price: 4950, stock: 12 },
+      { code: "AL-1003", name: "Minimalist Smart Watch", category: "Electronics", supplier: "TechCore", cost: 2600, price: 3900, stock: 4 },
+      { code: "AL-1004", name: "Monochrome Sling Bag", category: "Accessories", supplier: "UrbanCraft", cost: 950, price: 1650, stock: 15 },
+      { code: "AL-1005", name: "Classic Canvas Sneakers", category: "Footwear", supplier: "StrideLK", cost: 2900, price: 4500, stock: 8 },
+      { code: "AL-1006", name: "Matte Insulated Bottle", category: "Lifestyle", supplier: "Alee Home", cost: 850, price: 1450, stock: 3 }
+    ];
+
+    const DEFAULT_CUSTOMERS = [
+      { id: "CUST-1", name: "Kasun Perera", phone: "0771234567", email: "kasun@example.com", address: "Colombo 07", totalSpent: 3700, ordersCount: 1, points: 37 },
+      { id: "CUST-2", name: "Nethmi Silva", phone: "0719876543", email: "nethmi@example.com", address: "Gampaha", totalSpent: 0, ordersCount: 0, points: 0 }
+    ];
+
+    const DEFAULT_SALES = [
+      {
+        id: "ALEE-101",
+        date: new Date(Date.now() - 86400000).toISOString(),
+        channel: "Online (aleeshopping.com)",
+        customerId: "CUST-1",
+        customer: "Kasun Perera - 0771234567",
+        method: "Card / PayHere",
+        subtotal: 3700,
+        discount: 0,
+        tax: 0,
+        total: 3700,
+        profit: 1500,
+        status: "Completed",
+        cashier: "Admin",
+        cashTendered: 0,
+        change: 0,
+        items: [{ code: "AL-1001", name: "Oversized Cotton Tee (Black)", qty: 2, price: 1850, cost: 1100 }]
+      }
+    ];
+
+    const DEFAULT_STAFF = [
+      { id: "ST-1", name: "Admin", role: "Admin", pin: "1234" },
+      { id: "ST-2", name: "Cashier 01", role: "Cashier", pin: "0000" }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      storeName: "ALEE SYSTEMS",
+      phone: "077 000 0000",
+      address: "Main Street, Sri Lanka",
+      taxRate: 18,
+      loyaltyRate: 100, // LKR per 1 point
+      footer: "ස්තූතියි! Thank you for shopping at www.aleeshopping.com"
+    };
+
+    // ==================== STATE ====================
+    let products = JSON.parse(localStorage.getItem("alee_ent_products")) || DEFAULT_PRODUCTS;
+    let customers = JSON.parse(localStorage.getItem("alee_ent_customers")) || DEFAULT_CUSTOMERS;
+    let sales = JSON.parse(localStorage.getItem("alee_ent_sales")) || DEFAULT_SALES;
+    let expenses = JSON.parse(localStorage.getItem("alee_ent_expenses")) || [];
+    let heldBills = JSON.parse(localStorage.getItem("alee_ent_held")) || [];
+    let staff = JSON.parse(localStorage.getItem("alee_ent_staff")) || DEFAULT_STAFF;
+    let settings = JSON.parse(localStorage.getItem("alee_ent_settings")) || DEFAULT_SETTINGS;
+    let shift = JSON.parse(localStorage.getItem("alee_ent_shift")) || { open: false, openingFloat: 0, openedAt: null };
+    let apiConfig = JSON.parse(localStorage.getItem("alee_ent_api")) || { url: "", key: "", intervalMins: 5, autoSync: false, lastSync: "" };
+
+    let activeCashier = staff[0];
+    let isDark = localStorage.getItem("alee_ent_theme") === "dark";
+    let beepEnabled = true;
+    let activeTab = "pos";
+    let posCategory = "All";
+    let storeCategory = "All";
+    let cart = [];
+    let html5QrCode = null;
+    let cameraActive = false;
+    let autoSyncTimer = null;
+    let charts = {};
+
+    // ==================== AUDIO BEEP (Web Audio API) ====================
+    function playBeep() {
+      if (!beepEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 70);
+      } catch (_) {}
+    }
+
+    function toggleBeepSound() {
+      beepEnabled = !beepEnabled;
+      document.getElementById("beep-btn").textContent = beepEnabled ? "🔊 Beep" : "🔇 Muted";
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    // ==================== UI HELPERS ====================
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const cls = type === "error"
+        ? "bg-zinc-900 text-white border-zinc-500 dark:bg-white dark:text-black"
+        : "bg-black text-white border-zinc-800 dark:bg-white dark:text-black dark:border-zinc-300";
+      el.className = `${cls} pointer-events-auto border rounded-xl px-4 py-2.5 text-xs font-bold shadow-xl flex items-center justify-between gap-2 transition-opacity duration-300`;
+      el.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100">✕</button>`;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 3000);
+    }
+
+    function showConfirm(msg, onConfirm) {
+      const m = document.getElementById("confirm-modal");
+      document.getElementById("confirm-message").textContent = msg;
+      m.classList.remove("hidden");
+      const ok = document.getElementById("confirm-ok-btn");
+      const cancel = document.getElementById("confirm-cancel-btn");
+      const clean = () => { m.classList.add("hidden"); ok.onclick = null; cancel.onclick = null; };
+      ok.onclick = () => { clean(); onConfirm(); };
+      cancel.onclick = clean;
+    }
+
+    function printElement(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("print-area-active");
+      window.print();
+      setTimeout(() => el.classList.remove("print-area-active"), 500);
+    }
+
+    function formatLKR(n) {
+      return "LKR " + Number(n || 0).toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function saveAll() {
+      localStorage.setItem("alee_ent_products", JSON.stringify(products));
+      localStorage.setItem("alee_ent_customers", JSON.stringify(customers));
+      localStorage.setItem("alee_ent_sales", JSON.stringify(sales));
+      localStorage.setItem("alee_ent_expenses", JSON.stringify(expenses));
+      localStorage.setItem("alee_ent_held", JSON.stringify(heldBills));
+      localStorage.setItem("alee_ent_staff", JSON.stringify(staff));
+      localStorage.setItem("alee_ent_settings", JSON.stringify(settings));
+      localStorage.setItem("alee_ent_shift", JSON.stringify(shift));
+      localStorage.setItem("alee_ent_api", JSON.stringify(apiConfig));
+      document.getElementById("held-count").textContent = heldBills.length;
+    }
+
+    // ==================== THEME & CLOCK ====================
+    function applyTheme() {
+      document.documentElement.classList.toggle("dark", isDark);
+      document.getElementById("theme-btn").textContent = isDark ? "☀️ Light" : "🌙 Dark";
+      renderTabStyles();
+      if (activeTab === "analytics") renderAnalytics();
+    }
+
+    function toggleTheme() {
+      isDark = !isDark;
+      localStorage.setItem("alee_ent_theme", isDark ? "dark" : "light");
+      applyTheme();
+    }
+
+    function updateClock() {
+      document.getElementById("live-clock").textContent = new Date().toLocaleTimeString();
+    }
+
+    // ==================== STAFF LOCK SCREEN ====================
+    function openLockScreen() {
+      const sel = document.getElementById("lock-staff-select");
+      sel.innerHTML = staff.map(s => `<option value="${s.id}">${s.name} (${s.role})</option>`).join("");
+      document.getElementById("lock-pin-input").value = "";
+      document.getElementById("lock-screen").classList.remove("hidden");
+    }
+
+    function unlockSystem() {
+      const sid = document.getElementById("lock-staff-select").value;
+      const pin = document.getElementById("lock-pin-input").value;
+      const member = staff.find(s => s.id === sid);
+      if (!member || member.pin !== pin) return showToast("Incorrect PIN!", "error");
+      activeCashier = member;
+      document.getElementById("active-cashier-btn").textContent = `👤 ${member.name}`;
+      document.getElementById("lock-screen").classList.add("hidden");
+      showToast(`Signed in as ${member.name}`);
+    }
+
+    // ==================== NAVIGATION ====================
+    function renderTabStyles() {
+      ["store", "pos", "designer", "orders", "crm", "inventory", "cash", "analytics", "settings"].forEach(t => {
+        const viewEl = document.getElementById("view-" + t);
+        if (viewEl) viewEl.classList.toggle("hidden", t !== activeTab);
+        const btn = document.getElementById("tab-" + t);
+        if (!btn) return;
+        btn.className = t === activeTab
+          ? "tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-black text-white dark:bg-white dark:text-black border-b-2 border-orange-500 shadow-sm transition"
+          : "tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 hover:text-orange-500 transition";
+      });
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      renderTabStyles();
+      refreshAll();
+    }
+
+    function refreshAll() {
+      document.getElementById("header-store-name").textContent = settings.storeName;
+      document.getElementById("pos-tax-rate-label").textContent = settings.taxRate;
+      document.getElementById("shift-badge").textContent = shift.open ? "Shift: Open" : "Shift: Closed";
+      document.getElementById("cash-shift-status").textContent = shift.open ? "OPEN" : "CLOSED";
+
+      renderCustomerDropdown();
+      renderStorefront();
+      renderPosProducts();
+      renderCart();
+      renderOrdersTab();
+      renderCRM();
+      renderInventory();
+      renderCashDrawer();
+      renderSettingsAndStaff();
+      if (activeTab === "designer") loadBillDesignerForm();
+      if (activeTab === "analytics") renderAnalytics();
+    }
+
+    // ==================== API SYNC ====================
+    function setSyncStatus(mode) {
+      const dot = document.getElementById("sync-dot");
+      const text = document.getElementById("sync-status-text");
+      if (mode === "live") { dot.className = "w-1.5 h-1.5 rounded-full bg-black dark:bg-white"; text.textContent = "Live Synced"; }
+      else if (mode === "syncing") { dot.className = "w-1.5 h-1.5 rounded-full bg-zinc-400 animate-pulse"; text.textContent = "Syncing..."; }
+      else { dot.className = "w-1.5 h-1.5 rounded-full bg-zinc-400"; text.textContent = "Local Mode"; }
+    }
+
+    function saveApiConfig() {
+      apiConfig.url = document.getElementById("api-url-input").value.trim();
+      apiConfig.key = document.getElementById("api-key-input").value.trim();
+      apiConfig.intervalMins = Math.max(1, parseInt(document.getElementById("api-interval-input").value, 10) || 5);
+      apiConfig.autoSync = document.getElementById("auto-sync-toggle").checked;
+      saveAll();
+      setupAutoSyncTimer();
+      setSyncStatus(apiConfig.url ? "live" : "local");
+      showToast("API Config Saved!");
+    }
+
+    function toggleAutoSync() {
+      apiConfig.autoSync = document.getElementById("auto-sync-toggle").checked;
+      saveAll();
+      setupAutoSyncTimer();
+    }
+
+    function setupAutoSyncTimer() {
+      if (autoSyncTimer) clearInterval(autoSyncTimer);
+      if (apiConfig.autoSync && apiConfig.url) autoSyncTimer = setInterval(syncProductsFromWebsite, apiConfig.intervalMins * 60000);
+    }
+
+    async function syncProductsFromWebsite() {
+      if (!apiConfig.url) return showToast("Enter API URL first or use Simulate Website Sync.");
+      setSyncStatus("syncing");
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (apiConfig.key) headers["Authorization"] = "Bearer " + apiConfig.key;
+        const res = await fetch(apiConfig.url.replace(/\/$/, "") + "/products", { headers });
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          products = data;
+          apiConfig.lastSync = new Date().toISOString();
+          saveAll();
+          setSyncStatus("live");
+          refreshAll();
+          showToast("Synced products from www.aleeshopping.com!");
+        }
+      } catch (_) {
+        setSyncStatus("local");
+        showToast("API unreachable — using local data.", "error");
+      }
+    }
+
+    function simulateWebsiteSync() {
+      setSyncStatus("syncing");
+      setTimeout(() => {
+        const sku = "AL-" + (1000 + products.length + Math.floor(Math.random() * 90));
+        const pick = [
+          { name: "Essential Hoodie (Noir)", category: "Clothing", supplier: "Alee Web", cost: 2800, price: 4200, stock: 12 },
+          { name: "Leather Card Holder", category: "Accessories", supplier: "UrbanCraft", cost: 1200, price: 2100, stock: 18 },
+          { name: "Studio Bluetooth Speaker", category: "Electronics", supplier: "TechCore", cost: 4500, price: 6900, stock: 6 }
+        ][Math.floor(Math.random() * 3)];
+        products.unshift({ code: sku, ...pick });
+        apiConfig.lastSync = new Date().toISOString();
+        document.getElementById("last-sync-label").textContent = "Last synced: " + new Date(apiConfig.lastSync).toLocaleString();
+        saveAll();
+        setSyncStatus("live");
+        refreshAll();
+        showToast(`Synced from aleeshopping.com: ${pick.name} (${sku})`);
+      }, 500);
+    }
+
+    // ==================== CATEGORIES & STOREFRONT ====================
+    function renderCategoryPills(containerId, current, fnName) {
+      const cats = Array.from(new Set(["All", "Low Stock", ...products.map(p => p.category || "General")]));
+      document.getElementById(containerId).innerHTML = cats.map(c => `
+        <button onclick="${fnName}('${c}')" class="px-3 py-1 rounded-full text-[11px] font-bold border transition ${
+          c === current
+            ? "bg-black text-white border-black dark:bg-white dark:text-black dark:border-white"
+            : "bg-zinc-100 text-zinc-700 border-zinc-200 hover:border-black dark:bg-zinc-950 dark:text-zinc-300 dark:border-zinc-800"
+        }">${c}</button>
+      `).join("");
+    }
+
+    function setPosCategory(c) { posCategory = c; renderPosProducts(); }
+    function setStoreCategory(c) { storeCategory = c; renderStorefront(); }
+
+    function filterByCategoryAndSearch(list, cat, q) {
+      return list.filter(p => {
+        const matchCat = cat === "All" || (cat === "Low Stock" ? p.stock <= 5 : p.category === cat);
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || (p.supplier || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+    }
+
+    function renderStorefront() {
+      renderCategoryPills("store-categories", storeCategory, "setStoreCategory");
+      const list = filterByCategoryAndSearch(products, storeCategory, "");
+      document.getElementById("store-grid").innerHTML = list.map(p => `
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 flex flex-col justify-between hover:border-black dark:hover:border-white transition">
+          <div>
+            <div class="flex justify-between text-[10px] mb-1.5">
+              <span class="font-mono text-zinc-500">${p.code}</span>
+              <span class="px-2 py-0.5 rounded-full font-bold ${p.stock > 0 ? "bg-zinc-100 dark:bg-zinc-800" : "bg-black text-white dark:bg-white dark:text-black"}">
+                ${p.stock > 0 ? `In Stock (${p.stock})` : "Out"}
+              </span>
+            </div>
+            <p class="text-[10px] text-zinc-500 font-semibold">${p.category} • ${p.supplier || "ALEE"}</p>
+            <h3 class="font-bold text-sm mt-0.5">${p.name}</h3>
+            <p class="font-black text-lg mt-2">${formatLKR(p.price)}</p>
+          </div>
+          <button onclick="addToCartByCode('${p.code}'); switchTab('pos');" ${p.stock <= 0 ? "disabled" : ""}
+            class="mt-3 w-full py-2 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold text-xs disabled:opacity-30">+ Add to POS</button>
+        </div>
+      `).join("");
+    }
+
+    // ==================== POS REGISTER ====================
+    function renderCustomerDropdown() {
+      const sel = document.getElementById("pos-customer-select");
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">Walk-in Customer</option>` + customers.map(c =>
+        `<option value="${c.id}">${c.name} (${c.phone})</option>`
+      ).join("");
+      sel.value = prev;
+      onPosCustomerChange();
+    }
+
+    function onPosCustomerChange() {
+      const cid = document.getElementById("pos-customer-select").value;
+      const cust = customers.find(c => c.id === cid);
+      const ptsBadge = document.getElementById("pos-customer-points");
+      const redeemBox = document.getElementById("loyalty-redeem-box");
+      if (cust) {
+        ptsBadge.textContent = `${cust.points} pts`;
+        ptsBadge.classList.remove("hidden");
+        if (cust.points > 0) {
+          document.getElementById("redeem-value-label").textContent = formatLKR(cust.points * 1);
+          redeemBox.classList.remove("hidden");
+        } else {
+          redeemBox.classList.add("hidden");
+          document.getElementById("redeem-points-toggle").checked = false;
+        }
+      } else {
+        ptsBadge.classList.add("hidden");
+        redeemBox.classList.add("hidden");
+        document.getElementById("redeem-points-toggle").checked = false;
+      }
+      updateTotals();
+    }
+
+    function renderPosProducts() {
+      renderCategoryPills("pos-categories", posCategory, "setPosCategory");
+      const q = (document.getElementById("pos-search").value || "").toLowerCase().trim();
+      const filtered = filterByCategoryAndSearch(products, posCategory, q);
+      document.getElementById("pos-products").innerHTML = filtered.map(p => `
+        <button onclick="addToCartByCode('${p.code}')" ${p.stock <= 0 ? "disabled" : ""}
+          class="text-left p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 hover:border-black dark:hover:border-white transition ${p.stock <= 0 ? "opacity-40 cursor-not-allowed" : ""}">
+          <div class="flex justify-between text-[10px] mb-1">
+            <span class="font-mono text-zinc-500">${p.code}</span>
+            <span class="${p.stock <= 5 ? "font-black underline" : "text-zinc-500"}">Q:${p.stock}</span>
+          </div>
+          <p class="font-bold text-xs truncate">${p.name}</p>
+          <p class="font-extrabold text-xs mt-1">${formatLKR(p.price)}</p>
+        </button>
+      `).join("") || `<p class="col-span-full text-center text-zinc-400 text-xs py-8">No matching products.</p>`;
+    }
+
+    function handleScanSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById("scan-input");
+      if (inp.value.trim()) addToCartByCode(inp.value.trim());
+      inp.value = "";
+      inp.focus();
+    }
+
+    function addToCartByCode(code) {
+      const prod = products.find(p => p.code.toLowerCase() === String(code).toLowerCase());
+      if (!prod) return showToast(`Code '${code}' not found!`, "error");
+      if (prod.stock <= 0) return showToast(`${prod.name} is out of stock!`, "error");
+      const existing = cart.find(i => i.code === prod.code);
+      if (existing) {
+        if (existing.qty + 1 > prod.stock) return showToast(`Max stock is ${prod.stock}`, "error");
+        existing.qty += 1;
+      } else {
+        cart.push({ code: prod.code, name: prod.name, qty: 1, price: prod.price, cost: prod.cost, itemDiscount: 0 });
+      }
+      playBeep();
+      renderCart();
+    }
+
+    function changeQty(code, delta) {
+      const item = cart.find(i => i.code === code);
+      const prod = products.find(p => p.code === code);
+      if (!item || !prod) return;
+      const next = item.qty + delta;
+      if (next <= 0) cart = cart.filter(i => i.code !== code);
+      else if (next > prod.stock) return showToast(`Only ${prod.stock} left`, "error");
+      else item.qty = next;
+      renderCart();
+    }
+
+    function setItemDiscount(code, val) {
+      const item = cart.find(i => i.code === code);
+      if (item) { item.itemDiscount = Math.max(0, Number(val) || 0); updateTotals(); }
+    }
+
+    function removeFromCart(code) { cart = cart.filter(i => i.code !== code); renderCart(); }
+    function clearCart() { cart = []; document.getElementById("cash-tendered").value = ""; document.getElementById("discount-input").value = "0"; renderCart(); }
+
+    function renderCart() {
+      const box = document.getElementById("cart-items");
+      if (!cart.length) {
+        box.innerHTML = `<p class="text-zinc-400 text-xs text-center py-8">Scan barcode or click a product to add.</p>`;
+        return updateTotals();
+      }
+      box.innerHTML = cart.map(item => `
+        <div class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-bold text-xs truncate">${item.name}</p>
+              <p class="text-[10px] text-zinc-500">${formatLKR(item.price)} × ${item.qty}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="changeQty('${item.code}', -1)" class="w-6 h-6 rounded bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 font-bold text-xs">-</button>
+              <span class="w-5 text-center text-xs font-bold">${item.qty}</span>
+              <button onclick="changeQty('${item.code}', 1)" class="w-6 h-6 rounded bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 font-bold text-xs">+</button>
+              <button onclick="removeFromCart('${item.code}')" class="w-6 h-6 text-zinc-400 hover:text-black dark:hover:text-white font-bold text-xs">✕</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-zinc-500 pt-1 border-t border-zinc-200 dark:border-zinc-800">
+            <span>Item Disc (LKR):</span>
+            <input type="number" min="0" value="${item.itemDiscount || 0}" onchange="setItemDiscount('${item.code}', this.value)"
+              class="w-20 text-right bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded px-1.5 py-0.5 text-[10px] font-bold outline-none" />
+          </div>
+        </div>
+      `).join("");
+      updateTotals();
+    }
+
+    function handlePaymentMethodChange() {
+      const m = document.getElementById("payment-method").value;
+      document.getElementById("cash-calc-box").classList.toggle("hidden", m !== "Cash");
+      document.getElementById("split-pay-box").classList.toggle("hidden", m !== "Split");
+      updateTotals();
+    }
+
+    function updateTotals() {
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const itemDiscounts = cart.reduce((s, i) => s + (Number(i.itemDiscount) || 0), 0);
+      const orderDiscVal = Math.max(0, Number(document.getElementById("discount-input").value || 0));
+      const discType = document.getElementById("discount-type").value;
+      const orderDiscount = discType === "%" ? (subtotal - itemDiscounts) * (orderDiscVal / 100) : orderDiscVal;
+
+      let pointsDiscount = 0;
+      const cid = document.getElementById("pos-customer-select").value;
+      const cust = customers.find(c => c.id === cid);
+      if (cust && document.getElementById("redeem-points-toggle").checked) {
+        pointsDiscount = cust.points || 0;
+      }
+
+      const totalDiscount = Math.min(subtotal, itemDiscounts + orderDiscount + pointsDiscount);
+      const afterDiscount = Math.max(0, subtotal - totalDiscount);
+      const taxEnabled = document.getElementById("pos-tax-toggle").checked;
+      const tax = taxEnabled ? afterDiscount * ((Number(settings.taxRate) || 0) / 100) : 0;
+      const total = afterDiscount + tax;
+
+      document.getElementById("subtotal-val").textContent = formatLKR(subtotal);
+      document.getElementById("discount-val").textContent = "- " + formatLKR(totalDiscount);
+      document.getElementById("tax-val").textContent = formatLKR(tax);
+      document.getElementById("total-val").textContent = formatLKR(total);
+
+      const method = document.getElementById("payment-method").value;
+      if (method === "Cash") {
+        const tendered = Number(document.getElementById("cash-tendered").value || 0);
+        const balance = Math.max(0, tendered - total);
+        document.getElementById("cash-balance-val").textContent = formatLKR(balance);
+      } else if (method === "Split") {
+        const splitCash = Math.max(0, Number(document.getElementById("split-cash").value || 0));
+        const splitCard = Math.max(0, total - splitCash);
+        document.getElementById("split-card").value = splitCard.toFixed(2);
+      }
+    }
+
+    function setQuickCash(amount) {
+      document.getElementById("cash-tendered").value = amount;
+      updateTotals();
+    }
+
+    function setExactCash() {
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const itemDiscounts = cart.reduce((s, i) => s + (Number(i.itemDiscount) || 0), 0);
+      const orderDiscVal = Math.max(0, Number(document.getElementById("discount-input").value || 0));
+      const discType = document.getElementById("discount-type").value;
+      const orderDiscount = discType === "%" ? (subtotal - itemDiscounts) * (orderDiscVal / 100) : orderDiscVal;
+      const cid = document.getElementById("pos-customer-select").value;
+      const cust = customers.find(c => c.id === cid);
+      const pointsDiscount = (cust && document.getElementById("redeem-points-toggle").checked) ? (cust.points || 0) : 0;
+      const afterDiscount = Math.max(0, subtotal - Math.min(subtotal, itemDiscounts + orderDiscount + pointsDiscount));
+      const tax = document.getElementById("pos-tax-toggle").checked ? afterDiscount * ((Number(settings.taxRate) || 0) / 100) : 0;
+      document.getElementById("cash-tendered").value = (afterDiscount + tax).toFixed(2);
+      updateTotals();
+    }
+
+    function checkoutSale() {
+      if (!cart.length) return showToast("Cart is empty!", "error");
+
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const costTotal = cart.reduce((s, i) => s + i.cost * i.qty, 0);
+      const itemDiscounts = cart.reduce((s, i) => s + (Number(i.itemDiscount) || 0), 0);
+      const orderDiscVal = Math.max(0, Number(document.getElementById("discount-input").value || 0));
+      const discType = document.getElementById("discount-type").value;
+      const orderDiscount = discType === "%" ? (subtotal - itemDiscounts) * (orderDiscVal / 100) : orderDiscVal;
+
+      const cid = document.getElementById("pos-customer-select").value;
+      const cust = customers.find(c => c.id === cid);
+      let pointsUsed = 0;
+      if (cust && document.getElementById("redeem-points-toggle").checked) {
+        pointsUsed = cust.points || 0;
+      }
+
+      const discount = Math.min(subtotal, itemDiscounts + orderDiscount + pointsUsed);
+      const afterDiscount = Math.max(0, subtotal - discount);
+      const tax = document.getElementById("pos-tax-toggle").checked ? afterDiscount * ((Number(settings.taxRate) || 0) / 100) : 0;
+      const total = afterDiscount + tax;
+      const profit = afterDiscount - costTotal;
+      const method = document.getElementById("payment-method").value;
+      const channel = document.getElementById("order-channel").value;
+      const cashTendered = method === "Cash" ? Number(document.getElementById("cash-tendered").value || 0) : 0;
+      const change = method === "Cash" ? Math.max(0, cashTendered - total) : 0;
+
+      cart.forEach(item => {
+        const prod = products.find(p => p.code === item.code);
+        if (prod) prod.stock = Math.max(0, prod.stock - item.qty);
+      });
+
+      if (cust) {
+        cust.totalSpent = (cust.totalSpent || 0) + total;
+        cust.ordersCount = (cust.ordersCount || 0) + 1;
+        const earned = Math.floor(total / (Number(settings.loyaltyRate) || 100));
+        cust.points = Math.max(0, (cust.points || 0) - pointsUsed + earned);
+      }
+
+      const saleRecord = {
+        id: "ALEE-" + (101 + sales.length),
+        date: new Date().toISOString(),
+        channel,
+        customerId: cid || null,
+        customer: cust ? `${cust.name} - ${cust.phone}` : "Walk-in Customer",
+        method,
+        subtotal,
+        discount,
+        tax,
+        total,
+        profit,
+        status: "Completed",
+        cashier: activeCashier ? activeCashier.name : "Admin",
+        cashTendered,
+        change,
+        items: cart.map(i => ({ ...i }))
+      };
+
+      sales.unshift(saleRecord);
+      cart = [];
+      document.getElementById("discount-input").value = "0";
+      document.getElementById("cash-tendered").value = "";
+      document.getElementById("redeem-points-toggle").checked = false;
+      saveAll();
+      refreshAll();
+      openReceipt(saleRecord);
+      showToast(`Bill ${saleRecord.id} completed!`);
+    }
+
+    function holdCurrentBill() {
+      if (!cart.length) return showToast("Cart is empty!", "error");
+      heldBills.push({
+        id: "HOLD-" + Date.now().toString().slice(-4),
+        date: new Date().toLocaleTimeString(),
+        customerId: document.getElementById("pos-customer-select").value,
+        items: cart.map(i => ({ ...i }))
+      });
+      cart = [];
+      saveAll();
+      refreshAll();
+      showToast("Bill placed on hold.");
+    }
+
+    function openHeldBillsModal() {
+      const box = document.getElementById("held-bills-list");
+      box.innerHTML = heldBills.map((h, idx) => `
+        <div class="flex items-center justify-between bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3">
+          <div>
+            <p class="font-bold text-xs">${h.id} • ${h.date}</p>
+            <p class="text-[10px] text-zinc-500">${h.items.length} item(s)</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="recallHeldBill(${idx})" class="px-2.5 py-1 rounded-lg bg-black dark:bg-white text-white dark:text-black text-[11px] font-bold">Recall</button>
+            <button onclick="heldBills.splice(${idx},1); saveAll(); openHeldBillsModal();" class="px-2 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold">Delete</button>
+          </div>
+        </div>
+      `).join("") || `<p class="text-xs text-zinc-400 text-center py-6">No held bills.</p>`;
+      document.getElementById("held-modal").classList.remove("hidden");
+    }
+
+    function recallHeldBill(idx) {
+      const h = heldBills[idx];
+      if (!h) return;
+      cart = h.items.map(i => ({ ...i }));
+      document.getElementById("pos-customer-select").value = h.customerId || "";
+      heldBills.splice(idx, 1);
+      document.getElementById("held-modal").classList.add("hidden");
+      saveAll();
+      refreshAll();
+      showToast("Held bill recalled!");
+    }
+    // ==================== BILL / RECEIPT DESIGNER ====================
+    const DEFAULT_BILL_DESIGN = {
+      storeName: "ALEE SYSTEMS",
+      website: "www.aleeshopping.com",
+      phone: "077 000 0000",
+      email: "info@aleeshopping.com",
+      address: "Main Street, Sri Lanka",
+      logo: "AS",
+      paperSize: "80mm",
+      accentColor: "#f97316",
+      fontSize: "text-xs",
+      footer: "ස්තූතියි! Thank you for shopping at www.aleeshopping.com",
+      policy: "Exchanges accepted within 7 days with receipt.",
+      showLogo: true,
+      showQR: true,
+      showBarcode: true,
+      showTax: true,
+      showCashier: true,
+      showCustomer: true,
+      showAccent: true
+    };
+    let billDesign = JSON.parse(localStorage.getItem("alee_ent_bill_design")) || DEFAULT_BILL_DESIGN;
+
+    function loadBillDesignerForm() {
+      document.getElementById("bd-store-name").value = billDesign.storeName;
+      document.getElementById("bd-website").value = billDesign.website;
+      document.getElementById("bd-phone").value = billDesign.phone;
+      document.getElementById("bd-email").value = billDesign.email;
+      document.getElementById("bd-address").value = billDesign.address;
+      document.getElementById("bd-logo").value = billDesign.logo;
+      document.getElementById("bd-paper-size").value = billDesign.paperSize;
+      document.getElementById("bd-accent-color").value = billDesign.accentColor;
+      document.getElementById("bd-font-size").value = billDesign.fontSize;
+      document.getElementById("bd-footer").value = billDesign.footer;
+      document.getElementById("bd-policy").value = billDesign.policy;
+      document.getElementById("bd-show-logo").checked = billDesign.showLogo;
+      document.getElementById("bd-show-qr").checked = billDesign.showQR;
+      document.getElementById("bd-show-barcode").checked = billDesign.showBarcode;
+      document.getElementById("bd-show-tax").checked = billDesign.showTax;
+      document.getElementById("bd-show-cashier").checked = billDesign.showCashier;
+      document.getElementById("bd-show-customer").checked = billDesign.showCustomer;
+      document.getElementById("bd-show-accent").checked = billDesign.showAccent;
+      updateDesignerPreview();
+    }
+
+    function readBillDesignForm() {
+      return {
+        storeName: document.getElementById("bd-store-name").value.trim() || "ALEE SYSTEMS",
+        website: document.getElementById("bd-website").value.trim() || "www.aleeshopping.com",
+        phone: document.getElementById("bd-phone").value.trim(),
+        email: document.getElementById("bd-email").value.trim(),
+        address: document.getElementById("bd-address").value.trim(),
+        logo: document.getElementById("bd-logo").value.trim() || "AS",
+        paperSize: document.getElementById("bd-paper-size").value,
+        accentColor: document.getElementById("bd-accent-color").value || "#f97316",
+        fontSize: document.getElementById("bd-font-size").value,
+        footer: document.getElementById("bd-footer").value.trim(),
+        policy: document.getElementById("bd-policy").value.trim(),
+        showLogo: document.getElementById("bd-show-logo").checked,
+        showQR: document.getElementById("bd-show-qr").checked,
+        showBarcode: document.getElementById("bd-show-barcode").checked,
+        showTax: document.getElementById("bd-show-tax").checked,
+        showCashier: document.getElementById("bd-show-cashier").checked,
+        showCustomer: document.getElementById("bd-show-customer").checked,
+        showAccent: document.getElementById("bd-show-accent").checked
+      };
+    }
+
+    function saveBillDesign() {
+      billDesign = readBillDesignForm();
+      localStorage.setItem("alee_ent_bill_design", JSON.stringify(billDesign));
+      showToast("Bill / Receipt Design Saved!");
+    }
+
+    function updateDesignerPreview() {
+      const d = readBillDesignForm();
+      const card = document.getElementById("designer-preview-card");
+      card.style.maxWidth = d.paperSize === "58mm" ? "270px" : d.paperSize === "A4" ? "520px" : "360px";
+      const accentBorder = d.showAccent ? `border-top: 4px solid ${d.accentColor};` : "";
+      const logoHtml = d.showLogo
+        ? (d.logo.startsWith("http")
+            ? `<img src="${d.logo}" class="h-10 mx-auto mb-1 object-contain" onerror="this.style.display='none'" />`
+            : `<div class="w-10 h-10 rounded-xl mx-auto mb-1 flex items-center justify-center font-black text-white" style="background:${d.showAccent ? d.accentColor : '#000'}">${d.logo}</div>`)
+        : "";
+      card.innerHTML = `
+        <div style="${accentBorder}" class="pt-3 ${d.fontSize}">
+          <div class="text-center border-b-2 border-dashed border-zinc-400 pb-2.5 mb-2.5">
+            ${logoHtml}
+            <h3 class="font-black text-base tracking-tight">${d.storeName}</h3>
+            <p class="font-bold text-[11px]">${d.website}</p>
+            <p class="text-[10px] text-zinc-600">${d.address}</p>
+            <p class="text-[10px] text-zinc-600">${d.phone} ${d.email ? '• ' + d.email : ''}</p>
+            <p class="text-[10px] text-zinc-700 mt-1">ALEE-DEMO | ${new Date().toLocaleDateString()} ${d.showCashier ? '| Cashier: Admin' : ''}</p>
+          </div>
+          ${d.showCustomer ? `<p class="text-[10px] mb-2"><b>Customer:</b> Kasun Perera (0771234567)</p>` : ""}
+          <div class="space-y-1 border-b-2 border-dashed border-zinc-400 pb-2.5 mb-2.5">
+            <div class="flex justify-between"><span>Oversized Tee ×2</span><span class="font-bold">LKR 3,700.00</span></div>
+            <div class="flex justify-between"><span>Wireless Buds ×1</span><span class="font-bold">LKR 4,950.00</span></div>
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex justify-between"><span>Subtotal</span><span>LKR 8,650.00</span></div>
+            ${d.showTax ? `<div class="flex justify-between"><span>Tax/VAT</span><span>LKR 0.00</span></div>` : ""}
+            <div class="flex justify-between font-black text-sm pt-1 border-t border-black">
+              <span>TOTAL</span><span style="color:${d.showAccent ? d.accentColor : '#000'}">LKR 8,650.00</span>
+            </div>
+          </div>
+          ${d.showBarcode ? `<div class="flex justify-center mt-3"><svg id="preview-bc"></svg></div>` : ""}
+          ${d.showQR ? `<div class="flex justify-center mt-2"><div id="preview-qr"></div></div>` : ""}
+          <p class="text-center text-[10px] font-bold mt-3">${d.footer}</p>
+          <p class="text-center text-[9px] text-zinc-500 mt-1">${d.policy}</p>
+        </div>
+      `;
+      if (d.showBarcode && window.JsBarcode) {
+        try { JsBarcode("#preview-bc", "ALEE-DEMO", { format: "CODE128", width: 1.5, height: 32, displayValue: false, margin: 0 }); } catch (_) {}
+      }
+      if (d.showQR && window.QRCode) {
+        new QRCode(document.getElementById("preview-qr"), { text: `https://${d.website}/verify/ALEE-DEMO`, width: 64, height: 64 });
+      }
+    }
+
+    // ==================== RECEIPT ====================
+    function openReceipt(sale) {
+      const d = billDesign || DEFAULT_BILL_DESIGN;
+      const card = document.getElementById("receipt-card");
+      card.style.borderTop = d.showAccent ? `4px solid ${d.accentColor}` : "1px solid #d4d4d8";
+      document.getElementById("r-store-name").textContent = d.storeName || settings.storeName;
+      document.getElementById("r-store-sub").textContent = `${d.address || settings.address} • Tel: ${d.phone || settings.phone}`;
+      document.getElementById("r-meta").textContent = `${sale.id} | ${new Date(sale.date).toLocaleString()}${d.showCashier ? ' | Cashier: ' + (sale.cashier || 'Admin') : ''}`;
+      document.getElementById("r-items").innerHTML = sale.items.map(i => `
+        <div class="flex justify-between gap-2">
+          <span class="truncate">${i.name} ×${i.qty}</span>
+          <span class="font-bold shrink-0">${formatLKR(i.price * i.qty - (i.itemDiscount || 0))}</span>
+        </div>
+      `).join("");
+      document.getElementById("r-totals").innerHTML = `
+        ${d.showCustomer ? `<div class="flex justify-between"><span>Customer</span><span>${sale.customer}</span></div>` : ""}
+        <div class="flex justify-between"><span>Subtotal</span><span>${formatLKR(sale.subtotal)}</span></div>
+        <div class="flex justify-between"><span>Discount</span><span>-${formatLKR(sale.discount)}</span></div>
+        ${d.showTax ? `<div class="flex justify-between"><span>Tax/VAT</span><span>${formatLKR(sale.tax || 0)}</span></div>` : ""}
+        <div class="flex justify-between"><span>Payment</span><span>${sale.method}</span></div>
+        <div class="flex justify-between font-black text-base pt-1.5 border-t border-black"><span>TOTAL</span><span style="color:${d.showAccent ? d.accentColor : '#000'}">${formatLKR(sale.total)}</span></div>
+        ${sale.cashTendered > 0 ? `<div class="flex justify-between"><span>Cash</span><span>${formatLKR(sale.cashTendered)}</span></div><div class="flex justify-between"><span>Change</span><span>${formatLKR(sale.change)}</span></div>` : ""}
+      `;
+      const qr = document.getElementById("receipt-qrcode");
+      qr.innerHTML = "";
+      if (d.showQR) {
+        new QRCode(qr, { text: `https://${d.website || 'www.aleeshopping.com'}/verify/${sale.id}`, width: 84, height: 84, colorDark: "#000000", colorLight: "#ffffff" });
+      }
+      document.getElementById("r-footer").innerHTML = `${d.footer || settings.footer}<br/><span class="text-[9px] text-zinc-500 font-normal">${d.policy || ''}</span>`;
+      document.getElementById("receipt-modal").classList.remove("hidden");
+    }
+
+    function closeReceipt() { document.getElementById("receipt-modal").classList.add("hidden"); }
+
+    // ==================== ORDERS & REFUNDS ====================
+    function renderOrdersTab() {
+      const q = (document.getElementById("orders-search").value || "").toLowerCase();
+      const ch = document.getElementById("orders-channel-filter").value;
+      const st = document.getElementById("orders-status-filter").value;
+      const list = sales.filter(s =>
+        (ch === "All" || s.channel === ch) &&
+        (st === "All" || (s.status || "Completed") === st) &&
+        (!q || s.id.toLowerCase().includes(q) || s.customer.toLowerCase().includes(q))
+      );
+
+      document.getElementById("orders-tbody").innerHTML = list.map(s => `
+        <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-950/60">
+          <td class="py-2.5 px-3 font-mono text-xs font-bold">${s.id}</td>
+          <td class="py-2.5 px-3 text-xs text-zinc-500">${new Date(s.date).toLocaleString()}</td>
+          <td class="py-2.5 px-3 text-xs">${s.channel}</td>
+          <td class="py-2.5 px-3 text-xs">${s.customer}</td>
+          <td class="py-2.5 px-3 text-xs">${s.method}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.status === "Refunded" ? "bg-black text-white dark:bg-white dark:text-black" : "bg-zinc-100 dark:bg-zinc-800"}">${s.status || "Completed"}</span></td>
+          <td class="py-2.5 px-3 font-black text-xs">${formatLKR(s.total)}</td>
+          <td class="py-2.5 px-3 flex gap-1.5">
+            <button onclick="openReceipt(sales.find(x=>x.id==='${s.id}'))" class="px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 text-[11px] font-bold">🧾 Print</button>
+            ${s.status !== "Refunded" ? `<button onclick="refundOrder('${s.id}')" class="px-2 py-1 rounded bg-black text-white dark:bg-white dark:text-black text-[11px] font-bold">↩️ Refund</button>` : ""}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function refundOrder(id) {
+      showConfirm(`Refund order ${id} and restore items to stock?`, () => {
+        const sale = sales.find(s => s.id === id);
+        if (!sale || sale.status === "Refunded") return;
+        sale.status = "Refunded";
+        sale.items.forEach(item => {
+          const prod = products.find(p => p.code === item.code);
+          if (prod) prod.stock += item.qty;
+        });
+        saveAll();
+        refreshAll();
+        showToast(`Order ${id} refunded & stock restored!`);
+      });
+    }
+
+    // ==================== CRM ====================
+    function addOrUpdateCustomer(e) {
+      e.preventDefault();
+      const phone = document.getElementById("c-phone").value.trim();
+      const existing = customers.find(c => c.phone === phone);
+      const data = {
+        id: existing ? existing.id : "CUST-" + (customers.length + 1),
+        name: document.getElementById("c-name").value.trim(),
+        phone,
+        email: document.getElementById("c-email").value.trim(),
+        address: document.getElementById("c-address").value.trim(),
+        totalSpent: existing ? existing.totalSpent : 0,
+        ordersCount: existing ? existing.ordersCount : 0,
+        points: existing ? existing.points : 0
+      };
+      if (existing) Object.assign(existing, data);
+      else customers.push(data);
+      e.target.reset();
+      saveAll();
+      refreshAll();
+      showToast("Customer saved!");
+    }
+
+    function deleteCustomer(id) {
+      showConfirm("Delete this customer?", () => {
+        customers = customers.filter(c => c.id !== id);
+        saveAll();
+        refreshAll();
+      });
+    }
+
+    function renderCRM() {
+      document.getElementById("crm-tbody").innerHTML = customers.map(c => `
+        <tr>
+          <td class="py-2.5 px-3 font-bold">${c.name}</td>
+          <td class="py-2.5 px-3 font-mono text-xs">${c.phone}</td>
+          <td class="py-2.5 px-3 text-xs text-zinc-500">${c.address || "-"}</td>
+          <td class="py-2.5 px-3 font-bold">${c.ordersCount}</td>
+          <td class="py-2.5 px-3 font-bold">${formatLKR(c.totalSpent)}</td>
+          <td class="py-2.5 px-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-black text-white dark:bg-white dark:text-black">${c.points} pts</span></td>
+          <td class="py-2.5 px-3"><button onclick="deleteCustomer('${c.id}')" class="text-xs font-bold text-zinc-500 hover:text-black dark:hover:text-white">Delete</button></td>
+        </tr>
+      `).join("");
+    }
+
+    // ==================== INVENTORY ====================
+    function addOrUpdateProduct(e) {
+      e.preventDefault();
+      const prod = {
+        code: document.getElementById("p-code").value.trim(),
+        name: document.getElementById("p-name").value.trim(),
+        category: document.getElementById("p-category").value,
+        supplier: document.getElementById("p-supplier").value.trim() || "ALEE",
+        cost: Number(document.getElementById("p-cost").value),
+        price: Number(document.getElementById("p-price").value),
+        stock: parseInt(document.getElementById("p-stock").value, 10)
+      };
+      const idx = products.findIndex(p => p.code.toLowerCase() === prod.code.toLowerCase());
+      if (idx > -1) products[idx] = prod;
+      else products.push(prod);
+      e.target.reset();
+      saveAll();
+      refreshAll();
+      showToast("Product saved!");
+    }
+
+    function adjustStock(code, delta) {
+      const p = products.find(x => x.code === code);
+      if (p) { p.stock = Math.max(0, p.stock + delta); saveAll(); refreshAll(); }
+    }
+
+    function deleteProduct(code) {
+      showConfirm(`Delete product ${code}?`, () => {
+        products = products.filter(p => p.code !== code);
+        saveAll();
+        refreshAll();
+      });
+    }
+
+    function renderInventory() {
+      document.getElementById("api-url-input").value = apiConfig.url || "";
+      document.getElementById("api-key-input").value = apiConfig.key || "";
+      document.getElementById("api-interval-input").value = apiConfig.intervalMins || 5;
+      document.getElementById("auto-sync-toggle").checked = !!apiConfig.autoSync;
+
+      document.getElementById("inventory-tbody").innerHTML = products.map(p => `
+        <tr class="hover:bg-zinc-50 dark:hover:bg-zinc-950/60">
+          <td class="py-2.5 px-3 font-mono text-xs font-bold">${p.code}</td>
+          <td class="py-2.5 px-3 font-semibold">${p.name}</td>
+          <td class="py-2.5 px-3 text-xs text-zinc-500">${p.category}</td>
+          <td class="py-2.5 px-3 text-xs text-zinc-500">${p.supplier || "-"}</td>
+          <td class="py-2.5 px-3 text-xs">${formatLKR(p.cost)}</td>
+          <td class="py-2.5 px-3 font-bold text-xs">${formatLKR(p.price)}</td>
+          <td class="py-2.5 px-3">
+            <div class="inline-flex items-center gap-1">
+              <button onclick="adjustStock('${p.code}',-1)" class="w-6 h-6 rounded border border-zinc-300 dark:border-zinc-700 text-xs font-bold">-</button>
+              <span class="min-w-[2rem] text-center px-1.5 py-0.5 rounded-full text-xs font-bold ${p.stock <= 5 ? "bg-black text-white dark:bg-white dark:text-black" : "bg-zinc-100 dark:bg-zinc-800"}">${p.stock}</span>
+              <button onclick="adjustStock('${p.code}',1)" class="w-6 h-6 rounded border border-zinc-300 dark:border-zinc-700 text-xs font-bold">+</button>
+            </div>
+          </td>
+          <td class="py-2.5 px-3 flex items-center gap-2">
+            <button onclick="openLabelModal('${p.code}')" class="px-2 py-1 rounded bg-black text-white dark:bg-white dark:text-black text-[11px] font-bold">🏷️ Label</button>
+            <button onclick="deleteProduct('${p.code}')" class="text-xs font-bold text-zinc-500 hover:text-black dark:hover:text-white">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // ==================== LABEL MODAL ====================
+    function openLabelModal(code) {
+      const p = products.find(x => x.code === code);
+      if (!p) return;
+      document.getElementById("label-item-name").textContent = p.name;
+      document.getElementById("label-item-price").textContent = formatLKR(p.price);
+      document.getElementById("label-item-code").textContent = p.code;
+      JsBarcode("#label-barcode", p.code, { format: "CODE128", lineColor: "#000", width: 1.8, height: 42, displayValue: false, margin: 0 });
+      const qr = document.getElementById("label-qrcode");
+      qr.innerHTML = "";
+      new QRCode(qr, { text: p.code, width: 78, height: 78, colorDark: "#000", colorLight: "#fff" });
+      document.getElementById("label-modal").classList.remove("hidden");
+    }
+    function closeLabelModal() { document.getElementById("label-modal").classList.add("hidden"); }
+
+    // ==================== CASH DRAWER & EXPENSES ====================
+    function openShift() {
+      shift = { open: true, openingFloat: Number(document.getElementById("shift-float-input").value || 0), openedAt: new Date().toISOString() };
+      saveAll();
+      refreshAll();
+      showToast("Register shift opened!");
+    }
+
+    function closeShiftAndZReport() {
+      openZReportModal();
+      shift.open = false;
+      saveAll();
+      refreshAll();
+    }
+
+    function addExpenseRecord(e) {
+      e.preventDefault();
+      expenses.unshift({
+        id: "EXP-" + Date.now().toString().slice(-4),
+        date: new Date().toISOString(),
+        type: document.getElementById("exp-type").value,
+        desc: document.getElementById("exp-desc").value.trim(),
+        amount: Number(document.getElementById("exp-amount").value)
+      });
+      e.target.reset();
+      saveAll();
+      refreshAll();
+      showToast("Cash drawer entry recorded!");
+    }
+
+    function calculateCashSummary() {
+      const cashSales = sales.filter(s => s.status !== "Refunded" && s.method.startsWith("Cash")).reduce((sum, s) => sum + s.total, 0);
+      const cardSales = sales.filter(s => s.status !== "Refunded" && !s.method.startsWith("Cash")).reduce((sum, s) => sum + s.total, 0);
+      const refunds = sales.filter(s => s.status === "Refunded").reduce((sum, s) => sum + s.total, 0);
+      const cashIn = expenses.filter(x => x.type === "Cash In").reduce((sum, x) => sum + x.amount, 0);
+      const cashOut = expenses.filter(x => x.type !== "Cash In").reduce((sum, x) => sum + x.amount, 0);
+      const expected = shift.openingFloat + cashSales + cashIn - cashOut;
+      return { cashSales, cardSales, refunds, cashIn, cashOut, expected };
+    }
+
+    function renderCashDrawer() {
+      const c = calculateCashSummary();
+      document.getElementById("cd-float").textContent = formatLKR(shift.openingFloat);
+      document.getElementById("cd-cash-sales").textContent = formatLKR(c.cashSales);
+      document.getElementById("cd-expenses").textContent = formatLKR(c.cashOut);
+      document.getElementById("cd-expected").textContent = formatLKR(c.expected);
+      document.getElementById("expenses-tbody").innerHTML = expenses.map((x, idx) => `
+        <tr>
+          <td class="py-2 px-3 text-xs text-zinc-500">${new Date(x.date).toLocaleString()}</td>
+          <td class="py-2 px-3 text-xs font-bold">${x.type}</td>
+          <td class="py-2 px-3 text-xs">${x.desc}</td>
+          <td class="py-2 px-3 font-black text-xs">${formatLKR(x.amount)}</td>
+          <td class="py-2 px-3"><button onclick="expenses.splice(${idx},1); saveAll(); refreshAll();" class="text-xs font-bold text-zinc-500 hover:text-black">Delete</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="py-6 text-center text-xs text-zinc-400">No expenses recorded.</td></tr>`;
+    }
+
+    function openZReportModal() {
+      const c = calculateCashSummary();
+      const grossProfit = sales.filter(s => s.status !== "Refunded").reduce((s, x) => s + x.profit, 0);
+      const netProfit = grossProfit - c.cashOut;
+      document.getElementById("zr-date").textContent = "Generated: " + new Date().toLocaleString();
+      document.getElementById("zr-content").innerHTML = `
+        <div class="flex justify-between"><span>Opening Float</span><span>${formatLKR(shift.openingFloat)}</span></div>
+        <div class="flex justify-between"><span>Cash Sales</span><span>${formatLKR(c.cashSales)}</span></div>
+        <div class="flex justify-between"><span>Card / QR / Online</span><span>${formatLKR(c.cardSales)}</span></div>
+        <div class="flex justify-between"><span>Refunds</span><span>-${formatLKR(c.refunds)}</span></div>
+        <div class="flex justify-between"><span>Cash Pay In</span><span>+${formatLKR(c.cashIn)}</span></div>
+        <div class="flex justify-between"><span>Expenses / Pay Out</span><span>-${formatLKR(c.cashOut)}</span></div>
+        <div class="flex justify-between font-black text-sm pt-2 border-t border-black"><span>EXPECTED DRAWER</span><span>${formatLKR(c.expected)}</span></div>
+        <div class="flex justify-between font-bold text-xs pt-1"><span>Est. Net Profit</span><span>${formatLKR(netProfit)}</span></div>
+      `;
+      document.getElementById("zreport-modal").classList.remove("hidden");
+    }
+
+    // ==================== ANALYTICS ====================
+    function renderAnalytics() {
+      const valid = sales.filter(s => s.status !== "Refunded");
+      const rev = valid.reduce((s, x) => s + x.total, 0);
+      const grossProf = valid.reduce((s, x) => s + x.profit, 0);
+      const totalExp = expenses.filter(x => x.type !== "Cash In").reduce((s, x) => s + x.amount, 0);
+      const netProf = grossProf - totalExp;
+      const aov = valid.length ? rev / valid.length : 0;
+
+      document.getElementById("kpi-revenue").textContent = formatLKR(rev);
+      document.getElementById("kpi-expenses").textContent = formatLKR(totalExp);
+      document.getElementById("kpi-profit").textContent = formatLKR(netProf);
+      document.getElementById("kpi-orders").textContent = valid.length;
+      document.getElementById("kpi-aov").textContent = formatLKR(aov);
+      document.getElementById("kpi-lowstock").textContent = products.filter(p => p.stock <= 5).length;
+
+      const tick = isDark ? "#a1a1aa" : "#52525b";
+      const grid = isDark ? "#27272a" : "#e4e4e7";
+      const palette = ["#f97316", "#3b82f6", "#10b981", "#8b5cf6", "#f59e0b", "#ec4899"];
+
+      const mkChart = (id, cfg) => { if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); };
+
+      // 1. Trend Chart (Blue Revenue vs Emerald Profit)
+      const byDate = {};
+      [...valid].reverse().forEach(s => {
+        const d = new Date(s.date).toLocaleDateString("en-CA");
+        if (!byDate[d]) byDate[d] = { rev: 0, prof: 0 };
+        byDate[d].rev += s.total; byDate[d].prof += s.profit;
+      });
+      const dates = Object.keys(byDate);
+      mkChart("salesChart", {
+        type: "bar",
+        data: { labels: dates, datasets: [{ label: "Revenue", data: dates.map(d => byDate[d].rev), backgroundColor: "#3b82f6", borderRadius: 6 }, { label: "Profit", data: dates.map(d => byDate[d].prof), backgroundColor: "#10b981", borderRadius: 6 }] },
+        options: { plugins: { legend: { labels: { color: tick } } }, scales: { x: { ticks: { color: tick }, grid: { color: grid } }, y: { ticks: { color: tick }, grid: { color: grid } } } }
+      });
+
+      // 2. Top Items (Multi-color Doughnut)
+      const itemQty = {};
+      valid.forEach(s => s.items.forEach(i => itemQty[i.name] = (itemQty[i.name] || 0) + i.qty));
+      const topLabels = Object.keys(itemQty).slice(0, 5);
+      mkChart("topItemsChart", {
+        type: "doughnut",
+        data: { labels: topLabels, datasets: [{ data: topLabels.map(k => itemQty[k]), backgroundColor: palette, borderColor: isDark ? "#09090b" : "#fff", borderWidth: 2 }] },
+        options: { plugins: { legend: { labels: { color: tick } } } }
+      });
+
+      // 3. Payment Methods (Distinct color per method)
+      const payMap = {};
+      valid.forEach(s => { const k = s.method.split(" ")[0]; payMap[k] = (payMap[k] || 0) + s.total; });
+      const payKeys = Object.keys(payMap);
+      mkChart("paymentChart", {
+        type: "bar",
+        data: { labels: payKeys, datasets: [{ label: "Amount (LKR)", data: Object.values(payMap), backgroundColor: payKeys.map((_, idx) => palette[idx % palette.length]), borderRadius: 6 }] },
+        options: { plugins: { legend: { labels: { color: tick } } }, scales: { x: { ticks: { color: tick }, grid: { color: grid } }, y: { ticks: { color: tick }, grid: { color: grid } } } }
+      });
+
+      // 4. Channel Split (Orange vs Violet)
+      const chMap = {};
+      valid.forEach(s => chMap[s.channel] = (chMap[s.channel] || 0) + s.total);
+      mkChart("channelChart", {
+        type: "pie",
+        data: { labels: Object.keys(chMap), datasets: [{ data: Object.values(chMap), backgroundColor: ["#f97316", "#8b5cf6"], borderColor: isDark ? "#09090b" : "#fff", borderWidth: 2 }] },
+        options: { plugins: { legend: { labels: { color: tick } } } }
+      });
+    }
+
+    // ==================== SETTINGS & STAFF ====================
+    function renderSettingsAndStaff() {
+      document.getElementById("set-name").value = settings.storeName;
+      document.getElementById("set-phone").value = settings.phone;
+      document.getElementById("set-address").value = settings.address;
+      document.getElementById("set-tax").value = settings.taxRate;
+      document.getElementById("set-loyalty-rate").value = settings.loyaltyRate;
+      document.getElementById("set-footer").value = settings.footer;
+
+      document.getElementById("staff-list").innerHTML = staff.map((s, idx) => `
+        <div class="flex items-center justify-between bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2">
+          <div><p class="font-bold text-xs">${s.name}</p><p class="text-[10px] text-zinc-500">${s.role} • PIN: ****</p></div>
+          ${staff.length > 1 ? `<button onclick="staff.splice(${idx},1); saveAll(); renderSettingsAndStaff();" class="text-xs font-bold text-zinc-500 hover:text-black dark:hover:text-white">Remove</button>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function saveStoreSettings() {
+      settings = {
+        storeName: document.getElementById("set-name").value.trim() || "ALEE SYSTEMS",
+        phone: document.getElementById("set-phone").value.trim(),
+        address: document.getElementById("set-address").value.trim(),
+        taxRate: Number(document.getElementById("set-tax").value) || 0,
+        loyaltyRate: Math.max(1, Number(document.getElementById("set-loyalty-rate").value) || 100),
+        footer: document.getElementById("set-footer").value.trim()
+      };
+      saveAll();
+      refreshAll();
+      showToast("Store settings saved!");
+    }
+
+    function addStaffMember(e) {
+      e.preventDefault();
+      staff.push({
+        id: "ST-" + Date.now().toString().slice(-4),
+        name: document.getElementById("st-name").value.trim(),
+        role: document.getElementById("st-role").value,
+        pin: document.getElementById("st-pin").value.trim()
+      });
+      e.target.reset();
+      saveAll();
+      renderSettingsAndStaff();
+      showToast("Staff member added!");
+    }
+
+    // ==================== CAMERA & CSV ====================
+    function toggleCameraScanner() {
+      const box = document.getElementById("camera-box");
+      if (!cameraActive) {
+        box.classList.remove("hidden");
+        html5QrCode = new Html5Qrcode("qr-reader");
+        html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 220, height: 220 } }, t => addToCartByCode(t), () => {})
+          .then(() => cameraActive = true)
+          .catch(() => { showToast("Camera permission required.", "error"); box.classList.add("hidden"); });
+      } else if (html5QrCode) {
+        html5QrCode.stop().then(() => { html5QrCode.clear(); cameraActive = false; box.classList.add("hidden"); });
+      }
+    }
+
+    function downloadCSV(name, rows) {
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = name;
+      a.click();
+    }
+    function exportProductsCSV() { downloadCSV("aleeshopping_products.csv", [["Code","Name","Category","Supplier","Cost","Price","Stock"], ...products.map(p => [p.code,p.name,p.category,p.supplier||"",p.cost,p.price,p.stock])]); }
+    function exportSalesCSV() { downloadCSV("aleeshopping_sales.csv", [["Bill ID","Date","Channel","Customer","Method","Status","Total","Profit"], ...sales.map(s => [s.id,s.date,s.channel,s.customer,s.method,s.status||"Completed",s.total,s.profit])]); }
+
+    function resetAllDemoData() {
+      showConfirm("Reset all demo data (products, sales, customers, expenses)?", () => {
+        ["products","customers","sales","expenses","held","staff","settings","shift"].forEach(k => localStorage.removeItem("alee_ent_" + k));
+        location.reload();
+      });
+    }
+
+    // ==================== KEYBOARD SHORTCUTS ====================
+    window.addEventListener("keydown", e => {
+      if (e.key === "F2") { e.preventDefault(); switchTab("pos"); document.getElementById("pos-search").focus(); }
+      if (e.key === "F8") { e.preventDefault(); holdCurrentBill(); }
+      if (e.key === "F9") { e.preventDefault(); checkoutSale(); }
+    });
+
+    // ==================== INIT ====================
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("held-count").textContent = heldBills.length;
+      updateClock();
+      setInterval(updateClock, 1000);
+      setupAutoSyncTimer();
+      applyTheme();
+      refreshAll();
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/backend-config.js"></script>
+  <script src="/alee-pos-integration.js"></script>
+</body>
+</html>
