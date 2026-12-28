@@ -481,6 +481,12 @@
     .feed-page{width:min(100%,760px);margin:0 auto;padding:10px 8px 28px;background:#fff;color:#111;font-family:Inter,Poppins,Arial,sans-serif}
     .feed-page *{box-sizing:border-box}
     .feed-post,.feed-create-card{margin:0 0 16px;overflow:hidden;border:1px solid #e8e8e8;border-radius:12px;background:#fff;box-shadow:none}
+    .feed-google-ad-card{margin:0 0 16px;padding:0 0 10px;overflow:hidden;border:1px solid #e8e8e8;border-radius:12px;background:#fff;box-shadow:none}
+    .feed-google-ad-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px 8px;color:#202124;font-size:12px}
+    .feed-google-ad-head strong{font-size:13px;font-weight:800}
+    .feed-google-ad-head span{color:#7b7f85;font-size:11px}
+    .feed-google-ad-head .feed-google-ad-badge{padding:3px 8px;border:1px solid #e8e8e8;border-radius:99px;color:#7b7f85;font-weight:700}
+    .feed-google-ad-card ins.adsbygoogle{display:block;width:100%;min-height:120px}
     .feed-create-card{padding:14px}
     .feed-create-heading{margin:0 0 10px;font-size:16px;font-weight:800}
     .feed-photo-button,.feed-view-product{display:inline-flex;min-height:40px;align-items:center;justify-content:center;gap:8px;padding:9px 14px;border:0;border-radius:9px;background:#ff6b00;color:#fff;font:700 13px Inter,Poppins,Arial,sans-serif;text-decoration:none;cursor:pointer}
@@ -4170,16 +4176,38 @@
     }
     function setFeedSort(sort,button){activeFeedSort=sort;document.querySelectorAll('.feed-sort-tab').forEach(tab=>tab.classList.toggle('active',tab===button));applyFeedFilters();}
     function setFeedCategory(category,button){activeFeedCategory=category;document.querySelectorAll('.feed-category-tab').forEach(tab=>tab.classList.toggle('active',tab===button));applyFeedFilters();}
+    function createFeedGoogleAdCard(position){
+      const card=document.createElement('aside');card.className='feed-google-ad-card';card.dataset.feedAdIndex=String(position);card.setAttribute('aria-label','Advertisement');
+      card.innerHTML=`<div class="feed-google-ad-head"><div><strong>Sponsored</strong><span> · Google Ad</span></div><span class="feed-google-ad-badge">Ad</span></div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6541969733940366" data-ad-slot="9678538563" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+      return card;
+    }
+    function requestFeedGoogleAds(page){
+      if(!page)return;
+      const slots=[...page.querySelectorAll('.feed-google-ad-card ins.adsbygoogle')].filter(slot=>!slot.dataset.aleeRequested);
+      slots.forEach(slot=>{slot.dataset.aleeRequested='true';try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(error){delete slot.dataset.aleeRequested;console.warn('A Feed ad could not be requested.',error);}});
+    }
     function applyFeedFilters(){
       const page=document.querySelector('#hubContentBody [data-feed-page]');if(!page)return;
       const cards=[...page.querySelectorAll('.feed-post')];
       cards.forEach(card=>{card.hidden=(activeFeedCategory!=='all'&&card.dataset.feedCategory!==activeFeedCategory)||(activeFeedSort==='following'&&card.dataset.feedFollowing!=='true');});
-      cards.sort((a,b)=>{
+      const sorted=cards.sort((a,b)=>{
         const time=Number(b.dataset.feedTime)-Number(a.dataset.feedTime),follow=Number(b.dataset.feedFollowing==='true')-Number(a.dataset.feedFollowing==='true');
         if(activeFeedSort==='popular')return(Number(b.dataset.feedLikes)+Number(b.dataset.feedViews))-(Number(a.dataset.feedLikes)+Number(a.dataset.feedViews))||follow||time;
         if(activeFeedSort==='newest')return time;
         return follow||time;
-      }).forEach(card=>page.appendChild(card));
+      });
+      const visible=sorted.filter(card=>!card.hidden),hidden=sorted.filter(card=>card.hidden),adCards=new Map([...page.querySelectorAll('.feed-google-ad-card')].map(card=>[Number(card.dataset.feedAdIndex),card])),ordered=document.createDocumentFragment();
+      let visibleCount=0;
+      visible.forEach(card=>{
+        ordered.appendChild(card);visibleCount++;
+        if(visibleCount%5!==0)return;
+        const position=visibleCount/5;let adCard=adCards.get(position);
+        if(!adCard){adCard=createFeedGoogleAdCard(position);adCards.set(position,adCard);}
+        adCard.hidden=false;ordered.appendChild(adCard);
+      });
+      hidden.forEach(card=>ordered.appendChild(card));
+      [...adCards.entries()].sort((a,b)=>a[0]-b[0]).forEach(([position,adCard])=>{if(position>Math.floor(visibleCount/5)){adCard.hidden=true;ordered.appendChild(adCard);}});
+      page.appendChild(ordered);requestFeedGoogleAds(page);
     }
     let feedPostViewObserver=null;
     function observeFeedPostViews(isSignedIn){
