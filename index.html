@@ -1742,7 +1742,22 @@
       #shopsSection .desktop-sidebar-action i{width:38px!important;height:38px!important;font-size:16px!important}
       #shopsSection .desktop-sidebar-divider{margin:3px 5px!important}
     }
-  </style>
+      /* Keep Google product ads inside a single product-sized cell. */
+    .product-grid-google-ad{display:flex;flex-direction:column;box-sizing:border-box;min-width:0;min-height:250px}
+    .product-grid-google-ad ins.adsbygoogle,.recommendation-google-ad-card ins.adsbygoogle{display:block;width:100%;max-width:100%}
+    .recommendation-ad-wrap{display:flex;min-width:0;align-self:stretch}
+    .recommendation-google-ad-card{display:flex;flex:1 1 auto;flex-direction:column;box-sizing:border-box;width:100%;height:100%;min-width:0;min-height:250px;cursor:default}
+    .recommendation-google-ad-card:hover{transform:none;box-shadow:0 1px 3px rgba(16,24,40,.045)}
+    @media(max-width:767px){#productList.products>.product-grid-google-ad{display:flex!important;flex-direction:column!important;grid-column:auto!important;width:100%!important;min-width:0!important;min-height:250px!important;break-inside:avoid!important;box-sizing:border-box!important}}
+    @media(min-width:701px){
+      #productList.products>.product-grid-google-ad{display:flex!important;flex-direction:column!important;grid-column:span 1!important;width:100%!important;min-width:0!important;min-height:250px!important;height:100%!important;align-self:stretch!important;box-sizing:border-box!important}
+      .recommendation-section .recommendation-shelf>.recommendation-ad-wrap{display:flex!important;width:auto!important;height:100%!important;min-width:0!important;margin:0!important}
+      .recommendation-section .recommendation-shelf>.recommendation-ad-wrap>.recommendation-google-ad-card{display:flex!important;flex-direction:column!important;width:100%!important;height:100%!important;min-height:250px!important;box-sizing:border-box!important}
+    }
+    /* Keep the recommendation pills compact without moving their bar. */
+    .recommendation-tabs-bar>.recommendation-tab-btn{height:32px!important;min-height:32px!important;padding:0 14px!important;line-height:1.1!important}
+    @media(max-width:767px){.recommendation-tabs-bar>.recommendation-tab-btn{height:30px!important;min-height:30px!important;padding:0 13px!important}}
+</style>
   <link rel="stylesheet" href="site-theme.css?v=20261123-offer-feed-cards">
   <link rel="stylesheet" href="site-notifications.css?v=20261202-notification-events">
 <link rel="stylesheet" href="shelf-fill-ads.css?v=1">
@@ -4821,12 +4836,27 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       recommendationImpressionObservers.set(shelf,observer);
       shelf.querySelectorAll('[data-recommendation-product]').forEach(node=>observer.observe(node));
     }
+    function productGoogleAdMarkup(className='product-grid-google-ad') {
+      return '<aside class="product-google-ad-card '+className+'" aria-label="Advertisement"><span class="product-google-ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block;height:200px" data-ad-client="ca-pub-6541969733940366" data-ad-slot="9678538563" data-ad-format="auto" data-full-width-responsive="true"></ins></aside>';
+    }
+    function recommendationGoogleAdMarkup() {
+      return '<div class="recommendation-card-wrap recommendation-ad-wrap">'+productGoogleAdMarkup('recommendation-google-ad-card')+'</div>';
+    }
     function renderRecommendationShelf(elementId, items, emptyText, sponsoredIds=new Set(), showRating=false) {
-      const shelf = document.getElementById(elementId);
-      if (!shelf) return;
-      shelf.innerHTML = items.length ? items.map((item,index)=>recommendationCardMarkup(item,index,sponsoredIds.has(String(item.id)),showRating)).join('') : `<p class="recommendation-empty">${escapeHTML(emptyText)}</p>`;
+      const shelf=document.getElementById(elementId);
+      if(!shelf)return;
+      const addGoogleAds=elementId==='forYouProducts'||elementId==='trendingProducts';
+      if(items.length){
+        const markup=[];
+        items.forEach((item,index)=>{
+          markup.push(recommendationCardMarkup(item,index,sponsoredIds.has(String(item.id)),showRating));
+          if(addGoogleAds&&(index+1)%10===0)markup.push(recommendationGoogleAdMarkup());
+        });
+        shelf.innerHTML=markup.join('');
+      }else shelf.innerHTML='<p class="recommendation-empty">'+escapeHTML(emptyText)+'</p>';
       observeRecommendationImpressions(shelf);
       window.aleeShelfAds?.refresh();
+      if(addGoogleAds)scheduleProductGoogleAds();
     }
     let followingShelfRequest=0;
     async function loadFollowingRecommendationShelf() {
@@ -5488,15 +5518,14 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
     function scheduleProductGoogleAds(){
       window.clearTimeout(productGoogleAdTimer);
       productGoogleAdTimer=window.setTimeout(()=>{
-        const slots=[...productList.querySelectorAll(".product-google-ad-card ins.adsbygoogle")].filter(slot=>!slot.dataset.aleeRequested);
+        const slots=[...document.querySelectorAll('#productList .product-grid-google-ad ins.adsbygoogle,#forYouProducts .recommendation-ad-wrap ins.adsbygoogle,#trendingProducts .recommendation-ad-wrap ins.adsbygoogle')].filter(slot=>!slot.dataset.aleeRequested);
         if(!slots.length)return;
         try{
-          slots.forEach(slot=>{slot.dataset.aleeRequested="true";(window.adsbygoogle=window.adsbygoogle||[]).push({});});
-          productList.dataset.aleeGoogleAdsActive="true";
-        }catch(error){slots.forEach(slot=>delete slot.dataset.aleeRequested);console.warn("Google product ads could not be requested.",error);}
+          slots.forEach(slot=>{slot.dataset.aleeRequested='true';(window.adsbygoogle=window.adsbygoogle||[]).push({});});
+          if(slots.some(slot=>slot.closest('#productList')))productList.dataset.aleeGoogleAdsActive='true';
+        }catch(error){slots.forEach(slot=>delete slot.dataset.aleeRequested);console.warn('Google product ads could not be requested.',error);}
       },5000);
     }
-
     function displayProducts(productArray, preserveOrder=false, userRequested=false) {
       activeProductArray = productArray.slice();
       preserveProductOrder = preserveOrder;
@@ -5532,7 +5561,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
           </div>`);
       });
       const productCards=cards.slice();cards.length=0;
-      productCards.forEach((markup,index)=>{cards.push(markup);if((index+1)%10===0){cards.push("<div class='product-google-ad-card product-grid-google-ad' aria-label='Advertisement'><span class='product-google-ad-label'>Advertisement</span><ins class='adsbygoogle' style='display:block' data-ad-client='ca-pub-6541969733940366' data-ad-slot='9678538563' data-ad-format='rectangle' data-full-width-responsive='false'></ins></div>");}});
+      productCards.forEach((markup,index)=>{cards.push(markup);if((index+1)%10===0)cards.push(productGoogleAdMarkup());});
       productList.innerHTML = cards.join('');
       scheduleProductGoogleAds();
     }
