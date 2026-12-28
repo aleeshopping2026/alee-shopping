@@ -644,6 +644,8 @@
     
     .products { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:8px; } .products .card { min-width:0; justify-content:flex-start; gap:2px; padding:7px; } .products .card h3 { height:auto; min-height:2.4em; font-size:13px; line-height:1.25; margin:5px 0; } .products .card .price { font-size:15px; } .products .card .price-block { min-height:30px; }
     @media (min-width: 768px) { .products { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; } .products .card h3 { font-size:14px; min-height:40px; } .products .card .price { font-size:18px; } }
+     .hero-google-ad-zone { width:100%; box-sizing:border-box; padding:8px 3%; background:transparent; }
+     .hero-google-ad-zone ins.adsbygoogle { display:block; width:100%; }
      .product-google-ad-card { min-width:0; align-self:start; padding:8px; border:1px solid #e3e5e8; border-radius:12px; background:var(--card-bg,#fff); box-shadow:0 1px 3px rgba(16,24,40,.045); }
      .product-google-ad-label { display:block; margin:0 0 5px; color:#667085; font:500 11px/1.25 system-ui,sans-serif; }
      .product-google-ad-card ins.adsbygoogle { display:block; width:100%; }
@@ -1964,6 +1966,12 @@
       <div class="hero-track" id="heroTrack"></div>
       <div class="hero-dots" id="heroDots" aria-label="Choose banner"></div>
     </div>
+    <section class="hero-google-ad-zone" id="heroGoogleAd" aria-label="Advertisement">
+      <span class="product-google-ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6541969733940366" data-ad-slot="9678538563" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </section>
+    <script>(window.adsbygoogle=window.adsbygoogle||[]).push({});</script>
+
 
     <section class="shops-section" id="shopsSection" aria-label="ALEE shortcuts">
       
