@@ -667,6 +667,8 @@
      .product-google-ad-card { min-width:0; align-self:start; padding:8px; border:1px solid #e3e5e8; border-radius:12px; background:var(--card-bg,#fff); box-shadow:0 1px 3px rgba(16,24,40,.045); }
      .product-google-ad-label { display:block; margin:0 0 5px; color:#667085; font:500 11px/1.25 system-ui,sans-serif; }
      .product-google-ad-card ins.adsbygoogle { display:block; width:100%; }
+      .popup-detail-google-ad { box-sizing:border-box; margin:16px 0 4px; }
+      .popup-detail-google-ad ins.adsbygoogle { display:block; width:100%; }
 
     .card {
       background: var(--card-bg); border-radius: 12px; padding: 6px; border: 1px solid #e3e5e8;
@@ -2147,6 +2149,10 @@
         <div class="gallery-count" id="galleryCount">1 / 1</div>
         <div class="thumb-strip" id="popupThumbs"></div>
         <div class="popup-shop-meta" id="popupShopMeta"></div>
+        <aside class="product-google-ad-card popup-detail-google-ad" id="productDetailGoogleAd" aria-label="Advertisement">
+          <span class="product-google-ad-label">Advertisement</span>
+          <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6541969733940366" data-ad-slot="9678538563" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        </aside>
         </div>
         <div class="popup-details">
           <div class="popup-title-row">
@@ -6495,6 +6501,13 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       try{localStorage.setItem('alee-product-popup-ad-next',String((activeProductPopupAdIndex+1)%productPopupAds.length));}catch(_){}
       renderProductPopupAd(activeProductPopupAdIndex);
     }
+    function requestProductDetailGoogleAd() {
+      const slot=document.querySelector('#productDetailGoogleAd ins.adsbygoogle');
+      if(!slot||slot.dataset.aleeRequested)return;
+      slot.dataset.aleeRequested='true';
+      try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}
+      catch(error){delete slot.dataset.aleeRequested;console.warn('A product detail ad could not be requested.',error);}
+    }
     function startProductPopupAds() {
       stopProductPopupAds();
       if(!productPopupAds.length)return;
@@ -6585,6 +6598,7 @@ function openReviewPhotoChooser(){const chooser=document.getElementById('reviewP
       const stickyActions=document.querySelector('.popup-sticky-action');if(stickyActions){if(stickyActions.parentElement!==document.body)document.body.appendChild(stickyActions);stickyActions.style.display='grid';}
       popup.style.display = "block";
       popup.scrollTop = 0;
+       window.requestAnimationFrame(()=>{if(popup.style.display==='block')requestProductDetailGoogleAd();});
       document.body.style.overflow = 'hidden';
       window.setTimeout(() => {
         if (renderToken !== productPopupRenderToken) return;
