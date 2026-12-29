@@ -12,7 +12,7 @@
   let kind = "country";
 
   const labels = { country: "Country Ad", popup: "Popup Ad", banner: "Homepage Banner", offer: "Offer", verified: "Verified badge" };
-  const rates = { country: 6, popup: 4, banner: 12 };
+  const rates = { country: 6, popup: 4, banner: 12, offer: 0 };
   let verifiedMonthlyRate = 10;
   const sizes = {
     country: "1200 × 600 px (2:1)",
@@ -45,7 +45,7 @@
       if (row.ad_type === "verified") verifiedMonthlyRate = value;
       else if (Object.hasOwn(rates, row.ad_type)) rates[row.ad_type] = value;
     }
-    $("pricingTerms").textContent = `Pay securely with PayHere. Monthly bookings get 10% off; yearly bookings get 20% off. Verified badge starts at $${verifiedMonthlyRate}/month. All paid requests are reviewed before publication.`;
+    $("pricingTerms").textContent = `Pay securely with PayHere. Monthly bookings get 10% off; yearly bookings get 20% off. Verified badge starts at $${verifiedMonthlyRate}/month. Paid promotions are published after payment confirmation.`;
   }
 
   function fillCountries() {
@@ -61,10 +61,11 @@
     const quantity = Math.max(1, Number(form.elements.quantity.value) || 1);
     $("priceType").textContent = labels[kind];
     $("priceDuration").textContent = `${quantity} ${period}${quantity === 1 ? "" : "s"}`;
-    if (kind === "offer") {
-      $("priceAmount").textContent = "Confirm";
-      $("priceDescription").textContent = "Offer pricing is confirmed by the host.";
-      $("priceDiscount").textContent = "Host to confirm";
+    submitButton.disabled = kind === "offer" && rates.offer <= 0;
+    if (kind === "offer" && rates.offer <= 0) {
+      $("priceAmount").textContent = "Unavailable";
+      $("priceDescription").textContent = "Offer pricing has not been set yet.";
+      $("priceDiscount").textContent = "—";
       return;
     }
     const units = kind === "verified"
@@ -87,20 +88,16 @@
     }
     kind = nextKind;
     document.querySelectorAll(".type").forEach((button) => button.classList.toggle("active", button.dataset.kind === kind));
-    $("countryWrap").hidden = kind !== "country";
+    $("countryWrap").hidden = kind !== "country" && kind !== "offer";
     $("verifiedNote").hidden = kind !== "verified";
-    $("billingFields").hidden = kind === "offer";
-    $("billingFields").disabled = kind === "offer";
     $("mediaSizeHint").textContent = `Recommended image size: ${sizes[kind]}. The image is uploaded securely to ALEE before checkout.`;
     $("mediaLabelText").textContent = kind === "verified" ? "Shop logo" : "Promotion image";
     if (kind === "verified" && form.elements.period.value === "day") form.elements.period.value = "month";
     form.elements.period.querySelector('option[value="day"]').disabled = kind === "verified";
-    submitButton.innerHTML = kind === "offer"
-      ? '<i class="fa-brands fa-whatsapp"></i> Ask for offer pricing'
-      : '<i class="fa-solid fa-lock"></i> Continue to secure payment';
+    submitButton.innerHTML = '<i class="fa-solid fa-lock"></i> Continue to secure payment';
     $("priceDescription").textContent = kind === "verified"
       ? `Verified badge is $${verifiedMonthlyRate} per month.`
-      : kind === "offer" ? "Offer pricing is confirmed by the host." : `Starting price: $${rates[kind]} per day.`;
+      : `Starting price: $${rates[kind]} per day.`;
     updatePrice();
   }
 
@@ -119,11 +116,11 @@
 
   function customerDetails() {
     return {
-      full_name: form.elements.billingName.value.trim(),
-      phone: form.elements.billingPhone.value.trim(),
-      address: form.elements.billingAddress.value.trim(),
-      city: form.elements.billingCity.value.trim(),
-      country: form.elements.billingCountry.value.trim(),
+      full_name: String(profile?.full_name || "").trim(),
+      phone: String(profile?.mobile || "").trim(),
+      address: String(profile?.address || "").trim(),
+      city: String(profile?.city || "").trim(),
+      country: (window.aleeCountries || []).find((item) => item.code === profile?.country_code)?.name || "",
     };
   }
 
@@ -144,26 +141,23 @@
     paymentForm.submit();
   }
 
-  async function sendOfferRequest(mediaUrl) {
-    const phone = "94761389936";
-    const period = form.elements.period.value;
-    const quantity = Number(form.elements.quantity.value) || 1;
-    const shopUrl = shop?.id ? new URL(`/shop/?shop=${encodeURIComponent(shop.id)}`, location.href).href : "No shop profile";
-    const message = `aleeshopping Offer request\n\nAdvertiser: ${shop?.shop_name || profile?.full_name || user.email}\nShop link: ${shopUrl}\nContact: ${shop?.phone || profile?.mobile || "Please ask me"}\nName: ${form.elements.title.value.trim()}\nDescription: ${form.elements.description.value.trim()}\nCustomer link: ${form.elements.link.value.trim()}\nDuration: ${quantity} ${period}${quantity === 1 ? "" : "s"}\nImage: ${mediaUrl}\n\nPlease confirm the offer price and review this request.`;
-    location.href = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-  }
-
   async function sendRequest() {
     if (!form.reportValidity() || !user) return;
     if (kind === "verified" && !shop) throw new Error("A verified badge requires a shop on your account.");
+    if (Object.values(customerDetails()).some((value) => !value)) {
+      status.textContent = "Please complete your name, mobile, address, city and country in My Profile before checkout. ";
+      const link = document.createElement("a");
+      link.href = "/?aleeOpenAccount=1";
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "Open account";
+      status.append(link, " and choose My Profile, then return here.");
+      return;
+    }
     submitButton.disabled = true;
-    status.textContent = kind === "offer" ? "Uploading the offer image…" : "Uploading the image and preparing secure checkout…";
+    status.textContent = "Uploading the image and preparing secure checkout…";
     try {
       const mediaUrl = await uploadImage(form.elements.media.files[0]);
-      if (kind === "offer") {
-        await sendOfferRequest(mediaUrl);
-        return;
-      }
       const body = {
         action: "create_checkout",
         ad_type: kind,
@@ -172,7 +166,7 @@
         description: form.elements.description.value.trim(),
         link_url: form.elements.link.value.trim(),
         media_url: mediaUrl,
-        country_code: kind === "country" ? form.elements.country.value : (shop?.country_code || "LK"),
+        country_code: (kind === "country" || kind === "offer") ? form.elements.country.value : (shop?.country_code || "LK"),
         duration_unit: form.elements.period.value,
         duration_quantity: Number(form.elements.quantity.value),
         customer: customerDetails(),
@@ -249,13 +243,10 @@
 
     const [{ data: shopData }, { data: profileData }] = await Promise.all([
       client.from("seller_shops").select("id,shop_name,phone,address,country_code").eq("owner_id", user.id).maybeSingle(),
-      client.from("alee_profiles").select("full_name,mobile").eq("user_id", user.id).maybeSingle(),
+      client.from("alee_profiles").select("full_name,mobile,address,city,country_code").eq("user_id", user.id).maybeSingle(),
     ]);
     shop = shopData || null;
     profile = profileData || null;
-    form.elements.billingName.value = profile?.full_name || shop?.shop_name || "";
-    form.elements.billingPhone.value = profile?.mobile || shop?.phone || "";
-    form.elements.billingAddress.value = shop?.address || "";
     await loadPricing();
     fillCountries();
     layout.hidden = false;
@@ -264,6 +255,15 @@
     else selectKind("country");
     await showReturnedPayment(new URLSearchParams(location.search).get("order"));
   }
+
+  window.addEventListener("focus", async () => {
+    if (!client || !user) return;
+    const { data, error } = await client.from("alee_profiles")
+      .select("full_name,mobile,address,city,country_code").eq("user_id", user.id).maybeSingle();
+    if (error) return;
+    profile = data || null;
+    if (kind !== "offer" && Object.values(customerDetails()).every(Boolean)) status.textContent = "";
+  });
 
   form.addEventListener("change", (event) => {
     if (event.target.name === "period" || event.target.name === "quantity") updatePrice();

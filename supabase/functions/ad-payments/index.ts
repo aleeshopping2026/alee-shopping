@@ -4,7 +4,7 @@ import md5 from "npm:crypto-js@4.2.0/md5";
 const ADMIN_EMAILS = new Set(["aleeshopping2026@gmail.com", "aleeshopping@gmail.com"]);
 const PAYHERE_LIVE = "https://www.payhere.lk/pay/checkout";
 const PAYHERE_SANDBOX = "https://sandbox.payhere.lk/pay/checkout";
-const AD_TYPES = new Set(["country", "popup", "banner", "verified"]);
+const AD_TYPES = new Set(["country", "popup", "banner", "offer", "verified"]);
 const DURATION_UNITS = new Set(["day", "month", "year"]);
 
 type Json = Record<string, unknown>;
@@ -106,7 +106,7 @@ async function createCheckout(admin: ReturnType<typeof supabaseAdmin>, user: { i
     throw new Error("An email address is required for PayHere checkout. Sign in with an email account.");
   }
   const adType = String(body.ad_type || "");
-  if (!AD_TYPES.has(adType)) throw new Error("Choose a priced promotion type. Offer pricing still needs host confirmation.");
+  if (!AD_TYPES.has(adType)) throw new Error("Choose a priced promotion type.");
   const unit = String(body.duration_unit || "");
   if (!DURATION_UNITS.has(unit) || (adType === "verified" && unit === "day")) throw new Error("Choose a valid promotion duration.");
   const quantity = Number(body.duration_quantity);
@@ -117,7 +117,7 @@ async function createCheckout(admin: ReturnType<typeof supabaseAdmin>, user: { i
   const description = cleanText(body.description, 1000, "description", true);
   const link = safeLink(body.link_url);
   const mediaUrl = safeMediaUrl(body.media_url, user.id);
-  const country = adType === "country" ? String(body.country_code || "LK").toUpperCase() : "LK";
+  const country = (adType === "country" || adType === "offer") ? String(body.country_code || "LK").toUpperCase() : "LK";
   if (!/^[A-Z]{2}$/.test(country)) throw new Error("Choose a valid target country.");
 
   let shopName = "";

@@ -2318,6 +2318,7 @@
       <section class="seller-panel"><p class="seller-muted">Add your personal details once to continue. These details are private to your account and are not shown on your public shop.</p>
         <form id="accountProfileSetupForm" onsubmit="saveAccountProfile(event)">
           <div class="seller-form-grid"><label>Full name<input name="fullName" autocomplete="name" minlength="2" maxlength="80" required placeholder="Your name"></label><label>Mobile number<input name="mobile" type="tel" inputmode="tel" autocomplete="tel" minlength="5" maxlength="32" required placeholder="+94 77 123 4567"></label><label>Your country<input class="country-search-input" type="search" data-country-search="profileCountryCode" placeholder="Search country…" aria-label="Search countries"><select name="countryCode" id="profileCountryCode" required aria-label="Your country"></select></label></div>
+          <label>City for payments<input name="city" autocomplete="address-level2" maxlength="80" placeholder="Your city"></label>
           <label>Home / delivery address<textarea name="address" autocomplete="street-address" minlength="3" maxlength="500" required placeholder="Your address"></textarea></label>
           <div class="seller-notice" id="accountProfileSetupStatus" role="status" aria-live="polite"></div>
           <button class="seller-action-button" id="accountProfileRetry" type="button" onclick="retryPrivateAccountProfile()" hidden><i class="fa-solid fa-rotate"></i> Check again</button>
@@ -2360,7 +2361,7 @@
       </div></section>
       <section class="seller-panel" id="accountProfilePanel" hidden><h3>My Profile</h3><div class="seller-logo-wrap"><img class="seller-logo-preview" id="buyerProfileImage" src="assets/alee-logo.png" alt="Your profile picture"></div><h3 id="buyerProfileName">Your profile</h3><div class="buyer-profile-email" id="buyerProfileEmail"></div>
         <div class="seller-muted"><i class="fa-solid fa-lock"></i> Only you can see these personal details.</div><div class="account-private-details" id="buyerPrivateDetails"><div><span>Mobile</span><strong id="buyerPrivateMobile">—</strong></div><div><span>Address</span><strong id="buyerPrivateAddress">—</strong></div><div><span>Country</span><strong id="buyerPrivateCountry">—</strong></div></div>
-        <form id="buyerDetailsForm" onsubmit="saveBuyerDetails(event)" hidden><div class="seller-form-grid"><label>Full name<input id="buyerDisplayName" minlength="2" maxlength="80" autocomplete="name" required></label><label>Mobile number<input id="buyerMobile" type="tel" inputmode="tel" minlength="5" maxlength="32" autocomplete="tel" required></label><label>Country<input class="country-search-input" type="search" data-country-search="buyerCountryCode" placeholder="Search country…" aria-label="Search countries"><select id="buyerCountryCode" required aria-label="Your country"></select></label></div><label>Home / delivery address<textarea id="buyerAddress" minlength="3" maxlength="500" autocomplete="street-address" required></textarea></label><button class="seller-action-button primary" type="submit">Save private details</button><div class="seller-notice" id="buyerDetailsStatus" role="status"></div></form>
+        <form id="buyerDetailsForm" onsubmit="saveBuyerDetails(event)" hidden><div class="seller-form-grid"><label>Full name<input id="buyerDisplayName" minlength="2" maxlength="80" autocomplete="name" required></label><label>Mobile number<input id="buyerMobile" type="tel" inputmode="tel" minlength="5" maxlength="32" autocomplete="tel" required></label><label>Country<input class="country-search-input" type="search" data-country-search="buyerCountryCode" placeholder="Search country…" aria-label="Search countries"><select id="buyerCountryCode" required aria-label="Your country"></select></label></div><label>City for payments<input id="buyerCity" autocomplete="address-level2" maxlength="80" placeholder="Your city"></label><label>Home / delivery address<textarea id="buyerAddress" minlength="3" maxlength="500" autocomplete="street-address" required></textarea></label><button class="seller-action-button primary" type="submit">Save private details</button><div class="seller-notice" id="buyerDetailsStatus" role="status"></div></form>
         <div class="seller-action-row"><button class="seller-action-button" type="button" onclick="editBuyerDetails()"><i class="fa-solid fa-user-pen"></i> Edit Details</button><a class="seller-action-button" href="/orders/"><i class="fa-solid fa-box-open"></i> My Orders</a><button class="seller-action-button" type="button" onclick="openPlatformPostForm()"><i class="fa-solid fa-bullhorn"></i> Post Ad / Job</button><button class="seller-action-button primary" id="buyerOpenShopButton" type="button" onclick="openAccountMyShop()"><i class="fa-solid fa-store"></i> My Shop</button><button class="seller-action-button" id="buyerSwitchShopButton" type="button" onclick="switchAccountRole('seller')" hidden><i class="fa-solid fa-right-left"></i> Switch to Shop profile</button></div>
                  <section id="adminDatabaseErrorPanel" hidden aria-labelledby="adminDatabaseErrorTitle">
           <div class="admin-db-error-toolbar"><h4 id="adminDatabaseErrorTitle">Admin · Database errors</h4><button type="button" onclick="loadAdminDatabaseErrors()">Refresh</button></div>
@@ -2644,7 +2645,7 @@
         const user=activeUser;
         const status=document.getElementById('accountProfileSetupStatus'),submit=document.getElementById('accountProfileSetupSubmit'),form=document.getElementById('accountProfileSetupForm'),overlay=document.getElementById('accountProfileSetup');
         document.getElementById('accountProfileSetupEmail').textContent=user.email||'Your details are private to your account';
-        const {data,error}=await supabaseClient.from('alee_profiles').select('full_name,address,mobile,country_code').eq('user_id',user.id).maybeSingle();
+        const {data,error}=await supabaseClient.from('alee_profiles').select('full_name,address,mobile,country_code,city').eq('user_id',user.id).maybeSingle();
         if(activeUser?.id!==user.id)return false;
         if(error){showAccountProfileSetup();status.textContent=!navigator.onLine?'Could not connect to load your private profile. Reconnect, then check again.':databaseErrorNotice(error,'Private profile setup is not ready. Please try again later.','Check account-profile-schema.sql if this is a database setup issue.');submit.disabled=true;document.getElementById('accountProfileRetry').hidden=false;return false;}
         submit.disabled=false;document.getElementById('accountProfileRetry').hidden=true;
@@ -2664,10 +2665,10 @@
     async function saveAccountProfile(event) {
       event.preventDefault();if(!activeUser||!supabaseClient)return;
       const form=event.currentTarget,status=document.getElementById('accountProfileSetupStatus'),button=document.getElementById('accountProfileSetupSubmit');
-      const user=activeUser,profile={user_id:activeUser.id,full_name:form.elements.fullName.value.trim(),mobile:form.elements.mobile.value.trim(),address:form.elements.address.value.trim(),country_code:form.elements.countryCode.value||shopperCountryCode};
+      const user=activeUser,profile={user_id:activeUser.id,full_name:form.elements.fullName.value.trim(),mobile:form.elements.mobile.value.trim(),address:form.elements.address.value.trim(),city:form.elements.city.value.trim(),country_code:form.elements.countryCode.value||shopperCountryCode};
       if(!profile.full_name||!profile.mobile||profile.address.length<3){status.textContent='Enter your name, mobile number, and full address.';return;}
       button.disabled=true;status.textContent='Saving your private profile…';
-      const {data,error}=await supabaseClient.from('alee_profiles').upsert(profile,{onConflict:'user_id'}).select('full_name,address,mobile,country_code').single();
+      const {data,error}=await supabaseClient.from('alee_profiles').upsert(profile,{onConflict:'user_id'}).select('full_name,address,mobile,country_code,city').single();
       button.disabled=false;
       if(activeUser?.id!==user.id)return;
       if(error){status.textContent=databaseErrorNotice(error,'Could not save your profile. Please try again later.','Check account-profile-schema.sql if this is a database setup issue.');return;}
@@ -2725,14 +2726,14 @@
       const form=document.getElementById('buyerDetailsForm');form.hidden=false;
       document.getElementById('buyerDisplayName').value=privateAccountProfile.full_name||'';
       document.getElementById('buyerMobile').value=privateAccountProfile.mobile||'';
-      document.getElementById('buyerAddress').value=privateAccountProfile.address||'';document.getElementById('buyerCountryCode').value=privateAccountProfile.country_code||shopperCountryCode;
+      document.getElementById('buyerCity').value=privateAccountProfile.city||'';document.getElementById('buyerAddress').value=privateAccountProfile.address||'';document.getElementById('buyerCountryCode').value=privateAccountProfile.country_code||shopperCountryCode;
     }
 
     async function saveBuyerDetails(event) {
       event.preventDefault();if(!activeUser||!supabaseClient)return;
-      const user=activeUser,status=document.getElementById('buyerDetailsStatus'),profile={user_id:activeUser.id,full_name:document.getElementById('buyerDisplayName').value.trim(),mobile:document.getElementById('buyerMobile').value.trim(),address:document.getElementById('buyerAddress').value.trim(),country_code:document.getElementById('buyerCountryCode').value||shopperCountryCode};
+      const user=activeUser,status=document.getElementById('buyerDetailsStatus'),profile={user_id:activeUser.id,full_name:document.getElementById('buyerDisplayName').value.trim(),mobile:document.getElementById('buyerMobile').value.trim(),address:document.getElementById('buyerAddress').value.trim(),city:document.getElementById('buyerCity').value.trim(),country_code:document.getElementById('buyerCountryCode').value||shopperCountryCode};
       status.textContent='Saving private details…';
-      const {data,error}=await supabaseClient.from('alee_profiles').upsert(profile,{onConflict:'user_id'}).select('full_name,address,mobile,country_code').single();
+      const {data,error}=await supabaseClient.from('alee_profiles').upsert(profile,{onConflict:'user_id'}).select('full_name,address,mobile,country_code,city').single();
       if(activeUser?.id!==user.id)return;
       if(error){status.textContent=databaseErrorNotice(error,'Could not save your details. Please try again later.','Check account-profile-schema.sql if this is a database setup issue.');return;}
       privateAccountProfile=data;shopperCountryCode=data.country_code||shopperCountryCode;try{localStorage.setItem('alee-shopper-country',shopperCountryCode);}catch(_){}setShopperCurrency(shopperCountryCode);displayProducts(products);document.getElementById('buyerProfileName').textContent=data.full_name;document.getElementById('buyerPrivateMobile').textContent=data.mobile;document.getElementById('buyerPrivateAddress').textContent=data.address;document.getElementById('buyerPrivateCountry').textContent=countryCatalog.find(country=>country.code===data.country_code)?.name||data.country_code;document.getElementById('buyerDetailsForm').hidden=true;status.textContent='Private details saved.';

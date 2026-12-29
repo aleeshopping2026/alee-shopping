@@ -25,6 +25,7 @@ redirect_from:
         <label class="rate-row"><span><strong>Country Ad</strong><small>Starting price per day</small></span><span class="rate-input"><span>$</span><input name="country" type="number" min="0" max="100000" step="0.01" inputmode="decimal" required></span></label>
         <label class="rate-row"><span><strong>Popup Ad</strong><small>Starting price per day</small></span><span class="rate-input"><span>$</span><input name="popup" type="number" min="0" max="100000" step="0.01" inputmode="decimal" required></span></label>
         <label class="rate-row"><span><strong>Banner</strong><small>Starting price per day</small></span><span class="rate-input"><span>$</span><input name="banner" type="number" min="0" max="100000" step="0.01" inputmode="decimal" required></span></label>
+        <label class="rate-row"><span><strong>Offer</strong><small>Price per day, 0 disables checkout</small></span><span class="rate-input"><span>$</span><input name="offer" type="number" min="0" max="100000" step="0.01" inputmode="decimal" required></span></label>
         <label class="rate-row"><span><strong>Verified badge</strong><small>Starting price per month</small></span><span class="rate-input"><span>$</span><input name="verified" type="number" min="0" max="100000" step="0.01" inputmode="decimal" required></span></label>
         <button class="save" id="savePrices" type="submit" disabled>Save prices</button>
         <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -41,7 +42,7 @@ redirect_from:
       const form = document.getElementById('pricingForm');
       const status = document.getElementById('status');
       const gate = document.getElementById('gate');
-      const fieldNames = ['country', 'popup', 'banner', 'verified'];
+      const fieldNames = ['country', 'popup', 'banner', 'offer', 'verified'];
       let client;
 
       function showGate(title, message) {
@@ -70,7 +71,7 @@ redirect_from:
           document.getElementById('gateMessage').textContent += ` Details: ${window.aleeDatabaseErrorText(result.error,'Could not load banner pricing. Please try again.')}`;
           return;
         }
-        const values = { country: 6, popup: 4, banner: 12, verified: 10 };
+        const values = { country: 6, popup: 4, banner: 12, offer: 0, verified: 10 };
         (result.data || []).forEach(row => {
           if (Object.hasOwn(values, row.ad_type)) values[row.ad_type] = Number(row.base_price_usd);
         });
