@@ -1823,6 +1823,8 @@
         <button type="button" class="site-notification-button" aria-label="Notifications" title="Notifications"><i class="fa-regular fa-bell" aria-hidden="true"></i><span class="site-notification-count" aria-live="polite" aria-atomic="true" hidden>0</span></button>
         <button type="button" class="support-button" onclick="toggleSupportDropdown(event)" aria-expanded="false" aria-controls="supportDropdown">Help &amp; Support</button>
         <div class="support-dropdown" id="supportDropdown" role="menu">
+          <div class="dropdown-item" onclick="location.href='/about-us.html'"><i class="fa-solid fa-circle-info"></i> About Us</div>
+          <div class="dropdown-item" onclick="location.href='/contact-us.html'"><i class="fa-solid fa-envelope"></i> Contact Us</div>
           <div class="dropdown-item" role="menuitem" onclick="contactSupport('Help Center')"><i class="fa-solid fa-headset"></i> Help Center</div>
           <div class="dropdown-item" role="menuitem" onclick="contactSupport('Contact Customer Care')"><i class="fa-solid fa-comment-dots"></i> Contact Customer Care</div>
           <div class="dropdown-item" role="menuitem" onclick="contactSupport('Order')"><i class="fa-solid fa-box"></i> Order</div>
@@ -1838,6 +1840,8 @@
         <!-- Dropdown Menu for Logout / Switch Email -->
         <div class="profile-dropdown" id="profileDropdown">
           <div class="dropdown-item" onclick="openBuyerAccount()"><i class="fa-solid fa-user"></i> My Profile</div>
+          <div class="dropdown-item" onclick="location.href='/about-us.html'"><i class="fa-solid fa-circle-info"></i> About Us</div>
+          <div class="dropdown-item" onclick="location.href='/contact-us.html'"><i class="fa-solid fa-envelope"></i> Contact Us</div>
           <div class="dropdown-item" onclick="openMyAds()"><i class="fa-solid fa-rectangle-ad"></i> My Ads</div>
           <div class="dropdown-item" onclick="openAccountFavorites()"><i class="fa-solid fa-star"></i> Favorites</div>
           <div class="dropdown-item alee-pos-shop-only" role="button" tabindex="0" onclick="openAleePos()" onkeydown="if(event.key==='Enter'||event.key===' ')openAleePos()" hidden><i class="fa-solid fa-cash-register"></i> ALEE POS</div>
@@ -2100,6 +2104,8 @@
       <section class="mobile-sheet" role="dialog" aria-modal="true" aria-labelledby="mobileAccountTitle">
         <h2 id="mobileAccountTitle">My Account</h2>
         <div class="mobile-account-email" id="mobileAccountEmail"></div>
+        <button type="button" class="mobile-sheet-action" onclick="location.href='/about-us.html'">About Us</button>
+        <button type="button" class="mobile-sheet-action" onclick="location.href='/contact-us.html'">Contact Us</button>
         <button type="button" class="mobile-sheet-action" onclick="closeMobileSheet('mobileAccountSheet',false,true);openBuyerAccount()"><i class="fa-solid fa-user"></i> My Profile</button>
         <button type="button" class="mobile-sheet-action" id="mobileAccountPassword" onclick="closeMobileSheet('mobileAccountSheet',false,true);openAccountPasswordSetup()" hidden><i class="fa-solid fa-key"></i> Set Password</button>
         <button type="button" class="mobile-sheet-action" id="mobileBannerAdsButton" style="display:none" onclick="closeMobileSheet('mobileAccountSheet',false,true);openAccountManagerPage('/banner-ads/')"><i class="fa-solid fa-bullhorn"></i> Banner Ads</button>
@@ -2331,6 +2337,10 @@
   <div class="seller-overlay" id="buyerDashboard" onclick="if(event.target===this)closeBuyerAccount()" role="dialog" aria-modal="true" aria-labelledby="buyerDashboardTitle">
     <div class="seller-card account-hub-card">
       <div class="seller-header account-hub-header"><button class="account-back" type="button" onclick="goBackFromAccount()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><div><h2 id="buyerDashboardTitle">Account</h2><div class="seller-subtitle" id="accountHubEmail">Your aleeshopping account</div></div><button class="seller-close account-theme-trigger" id="accountThemeToggleBtn" type="button" data-open-theme-settings onclick="openThemeSettings(this)" aria-label="Appearance settings" title="Appearance settings" aria-haspopup="true" aria-expanded="false"><i class="fa-solid fa-gear" style="font-size:18px"></i></button></div>
+      <section class="seller-panel" aria-label="About and contact"><div class="account-menu-grid">
+        <button type="button" onclick="location.href='/about-us.html'"><i class="fa-solid fa-circle-info"></i><span>About Us</span></button>
+        <button type="button" onclick="location.href='/contact-us.html'"><i class="fa-solid fa-envelope"></i><span>Contact Us</span></button>
+      </div></section>
       <section class="seller-panel account-feature-panel"><div class="account-country-heading"><div><span class="account-kicker">SHOP AROUND THE WORLD</span><h3>Featured ads by country</h3></div><button class="seller-action-button" id="accountCountryAdManagerButton" type="button" onclick="openPlatformPostForm('ad')" hidden><i class="fa-solid fa-plus"></i> Add country ad</button></div><div class="account-country-filters" id="accountCountryFilters" aria-label="Filter companies by country"></div><div class="account-country-rail" id="accountCountryRail" aria-label="Explore company ads by country"></div></section>
       <section class="seller-panel"><div class="account-menu-grid">
         <button type="button" onclick="openAccountOrders()"><i class="fa-solid fa-box-open"></i><span>Orders</span><small>Cart, pending orders and order history</small></button>
