@@ -1,0 +1,9 @@
+ALEE Shopping — Payable / Payments.lk setup
+
+1. Payable dashboard එකේ sandbox API key එක ලබාගන්න. ALEE මිල USD වලින් ඇති නිසා Business settings > Currencies යටතේ USD සක්‍රිය කරගන්න.
+2. Supabase SQL Editor එකේ පෙර ad-payments-schema.sql සහ auto-paid-promotions.sql යොදා තිබේද බලන්න. ඉන්පසු payments-lk-orders.sql run කරන්න.
+3. Supabase Edge Function secrets යටතේ PAYMENTS_LK_SECRET_KEY ලෙස sandbox key එක සකසන්න. ALEE_SITE_URL ලෙස ALEE site HTTPS address එක තිබිය යුතුයි. Key එක website files හෝ chat එකට දමන්න එපා.
+4. Updated supabase/functions/ad-payments function එක deploy කරන්න. banner-ads.js, banner-ads.html සහ paid-ad-requests.html updates site එකට publish කරන්න.
+5. Sandbox checkout එකෙන් test කරන්න. Sandbox payment එකක් promotion publish කරන්නේ නැහැ. Live යාමට Payable approval සහ USD enablement අවශ්‍යයි. Live key එක යොදා deploy කිරීමෙන් පසු සැබෑ checkout එකක් පරීක්ෂා කරන්න.
+
+Payment confirmation එක customer return page එකෙන් හෝ host Paid Ad Requests page එක විවෘත කරන විට check වේ. මේ implementation එකට background webhook එකක් ඇතුළත් කර නැහැ. Auto-publishing සඳහා auto-paid-promotions.sql අවශ්‍යයි.

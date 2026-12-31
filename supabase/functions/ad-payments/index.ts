@@ -1,9 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import md5 from "npm:crypto-js@4.2.0/md5";
 
 const ADMIN_EMAILS = new Set(["aleeshopping2026@gmail.com", "aleeshopping@gmail.com"]);
-const PAYHERE_LIVE = "https://www.payhere.lk/pay/checkout";
-const PAYHERE_SANDBOX = "https://sandbox.payhere.lk/pay/checkout";
 const AD_TYPES = new Set(["country", "popup", "banner", "offer", "verified"]);
 const DURATION_UNITS = new Set(["day", "month", "year"]);
 
@@ -56,8 +53,23 @@ function supabaseUser(token: string) {
   });
 }
 
-function md5Upper(value: string) {
-  return md5(value).toString().toUpperCase();
+// Payments.lk checkout requests use the site's existing payment-order records.
+const PAYMENTS_API = "https://api.payments.lk/v1";
+function paymentsMode() {
+  const key = env("PAYMENTS_LK_SECRET_KEY");
+  if (key.startsWith("sk_test_")) return "test";
+  if (key.startsWith("sk_live_")) return "live";
+  throw new Error("Payments.lk is not configured. Add the gateway API key to the server settings.");
+}
+async function paymentsRequest(endpoint: string, options: RequestInit = {}) {
+  paymentsMode();
+  const response = await fetch(PAYMENTS_API + endpoint, {
+    ...options,
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + env("PAYMENTS_LK_SECRET_KEY"), ...options.headers },
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error("Payments.lk could not complete the request" + (data.reason ? " (" + String(data.reason) + ")" : "") + ".");
+  return data as Json;
 }
 
 function cleanText(value: unknown, max: number, label: string, required = false) {
@@ -87,7 +99,7 @@ function safeLink(value: unknown) {
 }
 
 async function customerForCheckout(value: unknown) {
-  if (!value || typeof value !== "object") throw new Error("Enter the billing details required by PayHere.");
+  if (!value || typeof value !== "object") throw new Error("Enter the billing details required for checkout.");
   const customer = value as Json;
   const fullName = cleanText(customer.full_name, 100, "full name", true);
   const parts = fullName.split(/\s+/);
@@ -103,7 +115,7 @@ async function customerForCheckout(value: unknown) {
 
 async function createCheckout(admin: ReturnType<typeof supabaseAdmin>, user: { id: string; email?: string }, body: Json, site: URL) {
   if (!user.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email)) {
-    throw new Error("An email address is required for PayHere checkout. Sign in with an email account.");
+    throw new Error("An email address is required for checkout. Sign in with an email account.");
   }
   const adType = String(body.ad_type || "");
   if (!AD_TYPES.has(adType)) throw new Error("Choose a priced promotion type.");
@@ -139,9 +151,7 @@ async function createCheckout(admin: ReturnType<typeof supabaseAdmin>, user: { i
   const discount = unit === "month" ? 0.1 : unit === "year" ? 0.2 : 0;
   const amount = Number((baseRate * baseUnits * (1 - discount)).toFixed(2));
   const customer = await customerForCheckout(body.customer);
-  const merchantId = env("PAYHERE_MERCHANT_ID");
-  const merchantSecret = env("PAYHERE_MERCHANT_SECRET");
-  if (!merchantId || !merchantSecret) throw new Error("PayHere is not configured yet. Add its merchant credentials to Supabase Edge Function Secrets.");
+  const mode = paymentsMode();
   const orderId = crypto.randomUUID();
   const itemName = `ALEE ${adType} ${title}`.slice(0, 100);
 
@@ -159,6 +169,8 @@ async function createCheckout(admin: ReturnType<typeof supabaseAdmin>, user: { i
     duration_unit: unit,
     duration_quantity: quantity,
     amount_usd: amount,
+    payment_gateway: "payments_lk",
+    gateway_mode: mode,
     status: "pending",
     advertiser_name: customer.fullName,
     advertiser_email: user.email || "",
@@ -166,38 +178,53 @@ async function createCheckout(admin: ReturnType<typeof supabaseAdmin>, user: { i
   });
   if (insertError) throw new Error("Could not save the payment request. Run ad-payments-schema.sql and retry.");
 
-  const currency = "USD";
-  const amountText = amount.toFixed(2);
-  const hash = md5Upper(`${merchantId}${orderId}${amountText}${currency}${md5Upper(merchantSecret)}`);
-  const returnUrl = new URL("banner-ads.html", site);
+  const returnUrl = new URL("/banner-ads/", site);
   returnUrl.searchParams.set("order", orderId);
   returnUrl.searchParams.set("payment", "returned");
   const cancelUrl = new URL(returnUrl);
   cancelUrl.searchParams.set("payment", "cancelled");
-  const notifyUrl = `${env("SUPABASE_URL").replace(/\/$/, "")}/functions/v1/payhere-notify`;
+  const checkout = await paymentsRequest("/checkouts", {
+    method: "POST",
+    headers: { "Idempotency-Key": "alee-" + orderId },
+    body: JSON.stringify({
+      amountCents: Math.round(amount * 100), currency: "USD", description: itemName,
+      reference: orderId, successUrl: returnUrl.href, cancelUrl: cancelUrl.href,
+      customer: { name: customer.fullName, email: user.email, phone: customer.phone },
+    }),
+  });
+  if (typeof checkout.id !== "string" || typeof checkout.url !== "string") throw new Error("The gateway did not return a checkout.");
+  const { error: saveError } = await admin.from("ad_payment_orders")
+    .update({ gateway_checkout_id: checkout.id, updated_at: new Date().toISOString() }).eq("id", orderId);
+  if (saveError) throw new Error("Could not save the checkout. Please contact ALEE support.");
+  return { order_id: orderId, checkout_url: checkout.url };
 
-  return {
-    order_id: orderId,
-    checkout_url: env("PAYHERE_MODE").toLowerCase() === "live" ? PAYHERE_LIVE : PAYHERE_SANDBOX,
-    fields: {
-      merchant_id: merchantId,
-      return_url: returnUrl.href,
-      cancel_url: cancelUrl.href,
-      notify_url: notifyUrl,
-      first_name: customer.firstName,
-      last_name: customer.lastName,
-      email: user.email || "",
-      phone: customer.phone,
-      address: customer.address,
-      city: customer.city,
-      country: customer.country,
-      order_id: orderId,
-      items: itemName,
-      currency,
-      amount: amountText,
-      hash,
-    },
-  };
+}
+
+// Reconcile the saved checkout with the provider's current payment result.
+async function reconcileCheckout(admin: ReturnType<typeof supabaseAdmin>, order: Json) {
+  if (order.payment_gateway !== "payments_lk" || !order.gateway_checkout_id || order.status !== "pending") return String(order.status);
+  if (order.gateway_status_code === "test_succeeded") return "test_succeeded";
+  if (order.gateway_mode !== paymentsMode()) return "pending";
+  const checkout = await paymentsRequest("/checkouts/" + encodeURIComponent(String(order.gateway_checkout_id)));
+  const payment = checkout.payment as Json | null;
+  if (payment?.status === "succeeded") {
+    if (payment.reference !== order.id || payment.currency !== "USD" || Number(payment.amountCents) !== Math.round(Number(order.amount_usd) * 100) || payment.mode !== order.gateway_mode) {
+      throw new Error("The payment details do not match this request.");
+    }
+    const test = order.gateway_mode === "test";
+    const update = test
+      ? { gateway_status_code: "test_succeeded", updated_at: new Date().toISOString() }
+      : { status: "paid_review", gateway_status_code: "succeeded", paid_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+    const { error } = await admin.from("ad_payment_orders").update(update).eq("id", String(order.id)).eq("status", "pending");
+    if (error) throw new Error("Could not record the payment result.");
+    return test ? "test_succeeded" : "paid_review";
+  }
+  if (checkout.status === "expired") {
+    const { error } = await admin.from("ad_payment_orders").update({ status: "payment_failed", gateway_status_code: "expired", updated_at: new Date().toISOString() }).eq("id", String(order.id)).eq("status", "pending");
+    if (error) throw new Error("Could not record the expired checkout.");
+    return "payment_failed";
+  }
+  return "pending";
 }
 
 Deno.serve(async (request) => {
@@ -227,8 +254,39 @@ Deno.serve(async (request) => {
       return json(200, checkout, site.origin);
     }
 
+    if (body.action === "confirm_checkout") {
+      const orderId = String(body.order_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(orderId)) return json(400, { error: "Invalid request ID." }, site.origin);
+      const { data: order, error } = await admin.from("ad_payment_orders")
+        .select("id,user_id,status,amount_usd,payment_gateway,gateway_checkout_id,gateway_mode,gateway_status_code")
+        .eq("id", orderId).eq("user_id", auth.user.id).maybeSingle();
+      if (error || !order) return json(404, { error: "Payment request not found." }, site.origin);
+      return json(200, { status: await reconcileCheckout(admin, order) }, site.origin);
+    }
+
     const email = String(auth.user.email || "").trim().toLowerCase();
     if (!ADMIN_EMAILS.has(email)) return json(403, { error: "Host access only." }, site.origin);
+    if (body.action === "refresh_pending") {
+      const { data: orders, error } = await admin.from("ad_payment_orders")
+        .select("id,status,amount_usd,payment_gateway,gateway_checkout_id,gateway_mode,gateway_status_code")
+        .eq("payment_gateway", "payments_lk").eq("gateway_mode", "live").eq("status", "pending")
+        .not("gateway_checkout_id", "is", null).order("updated_at", { ascending: true }).limit(20);
+      if (error) throw new Error("Could not load pending payment requests.");
+      let failed = 0;
+      const pending = orders || [];
+      for (let i = 0; i < pending.length; i += 5) {
+        await Promise.all(pending.slice(i, i + 5).map(async (order) => {
+          try {
+            const result = await reconcileCheckout(admin, order);
+            if (result === "pending") {
+              await admin.from("ad_payment_orders").update({ updated_at: new Date().toISOString() })
+                .eq("id", String(order.id)).eq("status", "pending");
+            }
+          } catch { failed++; }
+        }));
+      }
+      return json(200, { ok: true, failed }, site.origin);
+    }
     if (body.action === "reject") {
       const orderId = String(body.order_id || "");
       if (!/^[0-9a-f-]{36}$/i.test(orderId)) return json(400, { error: "Invalid request ID." }, site.origin);

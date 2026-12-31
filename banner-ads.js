@@ -45,7 +45,7 @@
       if (row.ad_type === "verified") verifiedMonthlyRate = value;
       else if (Object.hasOwn(rates, row.ad_type)) rates[row.ad_type] = value;
     }
-    $("pricingTerms").textContent = `Pay securely with PayHere. Monthly bookings get 10% off; yearly bookings get 20% off. Verified badge starts at $${verifiedMonthlyRate}/month. Paid promotions are published after payment confirmation.`;
+    $("pricingTerms").textContent = `Pay securely with Payable. Monthly bookings get 10% off; yearly bookings get 20% off. Verified badge starts at $${verifiedMonthlyRate}/month. Paid promotions are published after payment confirmation.`;
   }
 
   function fillCountries() {
@@ -124,21 +124,11 @@
     };
   }
 
-  function submitPayHere(checkout) {
-    if (!checkout?.checkout_url || !checkout?.fields) throw new Error("PayHere did not return a checkout form.");
-    const paymentForm = document.createElement("form");
-    paymentForm.method = "POST";
-    paymentForm.action = checkout.checkout_url;
-    paymentForm.style.display = "none";
-    for (const [name, value] of Object.entries(checkout.fields)) {
-      const input = document.createElement("input");
-      input.type = "hidden";
-      input.name = name;
-      input.value = String(value ?? "");
-      paymentForm.append(input);
-    }
-    document.body.append(paymentForm);
-    paymentForm.submit();
+  function openCheckout(checkout) {
+    if (!checkout?.checkout_url) throw new Error("Payable did not return a checkout URL.");
+    const url = new URL(checkout.checkout_url);
+    if (url.protocol !== "https:" || url.hostname !== "payments.lk") throw new Error("Unexpected checkout address.");
+    location.assign(url.href);
   }
 
   async function sendRequest() {
@@ -183,10 +173,10 @@
         if (!message && error.name === "FunctionsFetchError") {
           message = "Could not reach the payment service. Check your connection and try again.";
         }
-        throw new Error(message || error.message || "Could not start PayHere checkout.");
+        throw new Error(message || error.message || "Could not start Payable checkout.");
       }
-      status.textContent = "Opening PayHere secure checkout…";
-      submitPayHere(data);
+      status.textContent = "Opening Payable checkout…";
+      openCheckout(data);
     } catch (error) {
       console.error("Promotion checkout could not start", error);
       status.textContent = error?.message || "Could not prepare this payment request.";
@@ -198,6 +188,15 @@
     if (!orderId) return;
     status.textContent = "Checking payment status…";
     for (let attempt = 0; attempt < 6; attempt++) {
+      const { data: confirmation, error: confirmationError } = await client.functions.invoke("ad-payments", { body: { action: "confirm_checkout", order_id: orderId } });
+      if (confirmationError) {
+        status.textContent = "Payment status could not be checked. Refresh this page shortly.";
+        return;
+      }
+      if (confirmation?.status === "test_succeeded") {
+        status.textContent = "Sandbox payment confirmed. No promotion was published.";
+        return;
+      }
       const { data, error } = await client.from("ad_payment_orders")
         .select("status,ad_type,amount_usd").eq("id", orderId).eq("user_id", user.id).maybeSingle();
       if (error) {
@@ -213,7 +212,7 @@
         return;
       }
       if (data?.status === "payment_failed") {
-        status.textContent = "PayHere did not complete the payment. You can try again with a new request.";
+        status.textContent = "The payment was not completed. You can try again with a new request.";
         return;
       }
       if (data?.status === "rejected") {
@@ -226,7 +225,7 @@
       }
       await new Promise((resolve) => setTimeout(resolve, 1500));
     }
-    status.textContent = "PayHere is still processing the confirmation. Refresh this page shortly to check again.";
+    status.textContent = "Payable is still processing the confirmation. Refresh this page shortly to check again.";
   }
 
   async function init() {

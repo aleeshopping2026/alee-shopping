@@ -26,7 +26,7 @@ redirect_from:
     <header class="top"><a href="/manager-center/">← Content Managers</a><h1>Paid Ad Requests</h1><span id="signedIn">Checking access…</span></header>
     <section id="gate" class="notice" hidden></section>
     <section id="workspace" hidden>
-      <div class="notice">Only approve after checking the promotion image, destination and (for a verified badge) the shop. Approval publishes the paid promotion. If you reject a paid request, process any refund separately in PayHere. Card details are never shown here.</div>
+      <div class="notice">Only approve after checking the promotion image, destination and (for a verified badge) the shop. Approval publishes the paid promotion. If you reject a paid request, process any refund separately in the payment gateway dashboard. Card details are never shown here.</div>
       <p class="status" id="status" role="status" aria-live="polite"></p>
       <div id="requests"><div class="empty">Loading paid requests…</div></div>
     </section>
@@ -40,10 +40,12 @@ redirect_from:
     const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     async function load(){
       root.innerHTML='<div class="empty">Loading paid requests…</div>';
+      const { data: refreshResult, error: refreshError } = await client.functions.invoke('ad-payments',{body:{action:'refresh_pending'}});
+      if(refreshError || refreshResult?.failed) status.textContent='Some pending gateway payments could not be refreshed. Existing requests are still shown.';
       const {data,error}=await client.from('ad_payment_orders').select('id,user_id,shop_id,shop_name,ad_type,title,description,link_url,media_url,country_code,duration_unit,duration_quantity,amount_usd,currency,status,advertiser_name,advertiser_email,advertiser_phone,paid_at,created_at').eq('status','paid_review').order('paid_at',{ascending:false}).limit(100);
       if(error){root.innerHTML='<div class="empty">Could not load requests. Run ad-payments-schema.sql and check its host read policy.<br>'+esc(error.message)+'</div>';return;}
       if(!data?.length){root.innerHTML='<div class="empty">There are no paid requests waiting for review.</div>';return;}
-      root.innerHTML=data.map(row=>`<article class="request" data-id="${esc(row.id)}"><img src="${esc(row.media_url)}" alt="Promotion image" loading="lazy" onerror="this.src='assets/alee-app-icon-192.png'"><div class="details"><h2>${esc(row.title)} · ${esc(row.ad_type==='verified'?'Verified badge':row.ad_type)}</h2><p>${esc(row.description)}</p><p class="meta">Advertiser: ${esc(row.advertiser_name)} · ${esc(row.advertiser_email)} · ${esc(row.advertiser_phone)}</p><p class="meta">Shop: ${esc(row.shop_name||'No shop')} · ${esc(row.country_code)} · ${esc(row.duration_quantity)} ${esc(row.duration_unit)}${Number(row.duration_quantity)===1?'':'s'}</p><p class="meta">Paid ${row.paid_at?esc(new Date(row.paid_at).toLocaleString()):'via PayHere'}</p><p><a href="${esc(row.link_url)}" target="_blank" rel="noopener">Open destination</a></p></div><div class="actions"><div class="amount">${esc(row.currency)} $${Number(row.amount_usd).toFixed(2)}</div><button class="btn primary" type="button" data-approve>Approve &amp; publish</button><button class="btn" type="button" data-reject>Reject request</button></div></article>`).join('');
+      root.innerHTML=data.map(row=>`<article class="request" data-id="${esc(row.id)}"><img src="${esc(row.media_url)}" alt="Promotion image" loading="lazy" onerror="this.src='assets/alee-app-icon-192.png'"><div class="details"><h2>${esc(row.title)} · ${esc(row.ad_type==='verified'?'Verified badge':row.ad_type)}</h2><p>${esc(row.description)}</p><p class="meta">Advertiser: ${esc(row.advertiser_name)} · ${esc(row.advertiser_email)} · ${esc(row.advertiser_phone)}</p><p class="meta">Shop: ${esc(row.shop_name||'No shop')} · ${esc(row.country_code)} · ${esc(row.duration_quantity)} ${esc(row.duration_unit)}${Number(row.duration_quantity)===1?'':'s'}</p><p class="meta">Paid ${row.paid_at?esc(new Date(row.paid_at).toLocaleString()):'via payment gateway'}</p><p><a href="${esc(row.link_url)}" target="_blank" rel="noopener">Open destination</a></p></div><div class="actions"><div class="amount">${esc(row.currency)} $${Number(row.amount_usd).toFixed(2)}</div><button class="btn primary" type="button" data-approve>Approve &amp; publish</button><button class="btn" type="button" data-reject>Reject request</button></div></article>`).join('');
       root.querySelectorAll('[data-approve]').forEach(button=>button.addEventListener('click',()=>approve(button.closest('[data-id]'),button)));
       root.querySelectorAll('[data-reject]').forEach(button=>button.addEventListener('click',()=>reject(button.closest('[data-id]'),button)));
     }
@@ -55,12 +57,12 @@ redirect_from:
       status.textContent='Approved and published.';await load();
     }
     async function reject(card,button){
-      if(!confirm('Reject this paid request? You must process any refund separately in PayHere.'))return;
+      if(!confirm('Reject this paid request? You must process any refund separately in the payment gateway dashboard.'))return;
       const reason=prompt('Optional reason for the ALEE records:','');if(reason===null)return;
       button.disabled=true;status.textContent='Marking request as rejected…';
       const {error}=await client.functions.invoke('ad-payments',{body:{action:'reject',order_id:card.dataset.id,review_note:reason}});
       if(error){status.textContent='Could not reject: '+error.message;button.disabled=false;return;}
-      status.textContent='Request rejected. Process any refund separately in PayHere.';await load();
+      status.textContent='Request rejected. Process any refund separately in the payment gateway dashboard.';await load();
     }
     (async()=>{
       if(!client){gate.textContent='Supabase is not configured.';gate.hidden=false;return;}
