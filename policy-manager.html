@@ -1,0 +1,53 @@
+---
+permalink: /policy-manager/
+redirect_from:
+  - /policy-manager.html
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Policy Manager | alee shopping</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#172033;font:16px/1.5 system-ui,Arial,sans-serif}
+    header{background:white;border-bottom:1px solid #e1e5eb;padding:16px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    header a{color:#b54e00;font-weight:700;text-decoration:none}h1,h2{margin:0}main{max-width:1050px;margin:20px auto;padding:0 14px}
+    .card{background:white;border:1px solid #e1e5eb;border-radius:16px;padding:20px;margin-bottom:14px}
+    label{display:grid;gap:6px;font-weight:700;margin:12px 0}input,select,textarea,button{font:inherit}
+    input,select,textarea{width:100%;padding:11px;border:1px solid #cbd2db;border-radius:9px;background:white;color:inherit}
+    textarea{min-height:420px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+    button{border:1px solid #d0d5dd;background:white;border-radius:9px;padding:10px 15px;cursor:pointer;font-weight:700}
+    .primary{background:#ff6900;color:white;border-color:#ff6900}button:disabled{opacity:.55;cursor:wait}
+    .actions{display:flex;gap:9px;flex-wrap:wrap}.hint{color:#596579;font-size:14px}.status{white-space:pre-wrap;overflow-wrap:anywhere}
+    .preview h3{margin:22px 0 8px}.preview p{overflow-wrap:anywhere}.preview a{color:#b54e00}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <header><a href="/manager-center/">Back to Content Managers</a><h1>Policy Manager</h1></header>
+  <main>
+    <section class="card" id="gate"><h2>Admin access</h2><p id="gateText">Checking your account...</p><a href="/">Go to ALEE sign in</a></section>
+    <section class="card" id="workspace" hidden>
+      <h2>Edit policy pages</h2>
+      <p class="hint">Changes publish to the policy pages when you save. Use ## at the start of a paragraph for a heading. Separate paragraphs with a blank line. Links can be written as [label](https://example.com).</p>
+      <label>Policy page<select id="policySelect">
+        <option value="privacy">Privacy Policy</option>
+        <option value="terms">Business Terms &amp; Conditions</option>
+        <option value="returns">Return &amp; Refund Policy</option>
+      </select></label>
+      <label>Page heading<input id="policyTitle" maxlength="120"></label>
+      <label>Policy text<textarea id="policyBody" maxlength="100000"></textarea></label>
+      <div class="actions"><button class="primary" id="savePolicy" type="button">Save and publish</button>
+        <button id="previewPolicy" type="button">Preview</button><button id="resetPolicy" type="button">Reload saved version</button></div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="card preview" id="preview" hidden></section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/backend-config.js"></script>
+  <script src="/policy-documents.js?v=1"></script>
+  <script src="/policy-manager.js?v=1"></script>
+</body>
+</html>

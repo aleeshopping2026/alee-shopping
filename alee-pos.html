@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="si">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -31,6 +31,30 @@
   </script>
 
   <style>
+
+    /* Section accents keep the same card treatment across the register. */
+    .pos-accent-blue { --pos-edge:#3b82f6; --pos-ink:#1d4ed8; --pos-dark-ink:#93c5fd; }
+    .pos-accent-green { --pos-edge:#10b981; --pos-ink:#047857; --pos-dark-ink:#6ee7b7; }
+    .pos-accent-violet { --pos-edge:#8b5cf6; --pos-ink:#6d28d9; --pos-dark-ink:#c4b5fd; }
+    .pos-accent-amber { --pos-edge:#f59e0b; --pos-ink:#b45309; --pos-dark-ink:#fcd34d; }
+    .pos-accent-rose { --pos-edge:#f43f5e; --pos-ink:#be123c; --pos-dark-ink:#fda4af; }
+    .pos-accent-teal { --pos-edge:#14b8a6; --pos-ink:#0f766e; --pos-dark-ink:#5eead4; }
+    .pos-accent-orange { --pos-edge:#f97316; --pos-ink:#c2410c; --pos-dark-ink:#fdba74; }
+    .pos-surface { border-top:4px solid var(--pos-edge) !important; }
+    .pos-surface h2, .pos-surface h3 { color:var(--pos-ink); }
+    .dark .pos-surface h2, .dark .pos-surface h3 { color:var(--pos-dark-ink); }
+    .pos-hero {
+      background:linear-gradient(120deg,#102b52 0%,#164e63 62%,#115e59 100%) !important;
+      border-color:#2563eb !important; border-top:4px solid #3b82f6 !important;
+    }
+    .pos-hero p { color:#dbeafe !important; }
+    .pos-product-card { border-bottom:3px solid #3b82f6 !important; }
+    .pos-product-card:hover { border-color:#2563eb !important; }
+    .pos-product-card p:last-child { color:#1d4ed8; }
+    .dark .pos-product-card p:last-child { color:#93c5fd; }
+    .pos-product-card:disabled { border-bottom-color:#a1a1aa !important; }
+    .pos-chart-card { border-top:4px solid var(--pos-edge) !important; }
+
     body { font-family: 'Inter', sans-serif; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -67,7 +91,7 @@
   <!-- Confirmation Modal (No browser confirm()) -->
   <div id="confirm-modal" class="no-print hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
-      <h3 class="text-base font-extrabold text-zinc-950 dark:text-white mb-2">තහවුරු කරන්න (Confirm)</h3>
+      <h3 class="text-base font-extrabold text-zinc-950 dark:text-white mb-2">Confirm</h3>
       <p id="confirm-message" class="text-sm text-zinc-600 dark:text-zinc-300 mb-5"></p>
       <div class="flex gap-2 justify-end">
         <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-xs font-bold border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">Cancel</button>
@@ -154,11 +178,11 @@
 
     <!-- ==================== TAB 1: ONLINE STOREFRONT ==================== -->
     <section id="view-store" class="hidden space-y-5">
-      <div class="bg-black text-white dark:bg-zinc-900 border border-zinc-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="pos-hero bg-black text-white dark:bg-zinc-900 border border-zinc-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p class="text-[11px] uppercase tracking-[0.2em] text-zinc-400 font-bold">Official Minimalist Storefront</p>
           <h2 class="text-2xl sm:text-3xl font-black tracking-tight mt-1">www.aleeshopping.com</h2>
-          <p class="text-xs sm:text-sm text-zinc-300 mt-1">Shop POS හි Stock වෙනස් වන විට මෙහි Stock ප්‍රමාණයද ස්වයංක්‍රීයව යාවත්කාලීන වේ.</p>
+          <p class="text-xs sm:text-sm text-zinc-300 mt-1">Stock quantities here update automatically when stock changes in Shop POS.</p>
         </div>
         <div class="flex flex-wrap gap-2 shrink-0">
           <button onclick="simulateWebsiteSync()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 font-bold text-xs transition">🧪 Simulate Web Order</button>
@@ -175,7 +199,7 @@
       <!-- Left: Scanner & Product Grid -->
       <div class="lg:col-span-7 space-y-4">
         <!-- Scanner Bar -->
-        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
+        <div class="pos-surface pos-accent-blue bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <label class="text-xs sm:text-sm font-bold text-black dark:text-white">📷 Barcode / QR Scanner</label>
             <div class="flex items-center gap-2">
@@ -196,7 +220,7 @@
         </div>
 
         <!-- Product Grid -->
-        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="pos-surface pos-accent-green bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h2 class="font-bold text-sm">⚡ Products (Synced with aleeshopping.com)</h2>
             <input id="pos-search" oninput="renderPosProducts()" type="text" placeholder="Search name, code, brand... (F2)"
@@ -208,7 +232,7 @@
       </div>
 
       <!-- Right: Cart & Checkout -->
-      <div class="lg:col-span-5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+      <div class="pos-surface pos-accent-violet lg:col-span-5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2.5 mb-2.5">
             <h2 class="font-extrabold text-sm sm:text-base">🧾 Current Bill</h2>
@@ -343,7 +367,7 @@
     <section id="view-designer" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- Left: Visual Customization Controls -->
-        <div class="lg:col-span-7 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="pos-surface pos-accent-violet lg:col-span-7 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
             <div>
               <h2 class="font-extrabold text-base sm:text-lg">🎨 Bill / Receipt Designer <span class="text-orange-500">(Custom Seller)</span></h2>
@@ -438,7 +462,7 @@
 
     <!-- ==================== TAB 3: ORDERS & RETURNS ==================== -->
     <section id="view-orders" class="hidden space-y-4">
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="pos-surface pos-accent-blue bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-extrabold text-base sm:text-lg">🧾 Orders, Receipts & Returns</h2>
@@ -482,7 +506,7 @@
 
     <!-- ==================== TAB 4: CRM & LOYALTY ==================== -->
     <section id="view-crm" class="hidden space-y-5">
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="pos-surface pos-accent-teal bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm">
         <h2 class="font-bold text-base mb-3">➕ Add / Update Customer</h2>
         <form onsubmit="addOrUpdateCustomer(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <input id="c-name" required type="text" placeholder="Customer Name" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none" />
@@ -493,7 +517,7 @@
         </form>
       </div>
 
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm overflow-x-auto">
+      <div class="pos-surface pos-accent-blue bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm overflow-x-auto">
         <h2 class="font-bold text-base mb-3">👥 Registered Customers & Loyalty Points</h2>
         <table class="w-full text-left border-collapse text-sm min-w-[700px]">
           <thead>
@@ -515,7 +539,7 @@
     <!-- ==================== TAB 5: INVENTORY & WEBSITE API ==================== -->
     <section id="view-inventory" class="hidden space-y-5">
       <!-- Auto-Sync Panel -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="pos-surface pos-accent-blue bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="font-extrabold text-base">🔗 www.aleeshopping.com Auto-Sync Integration</h2>
@@ -542,7 +566,7 @@
       </div>
 
       <!-- Add / Edit Product -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="pos-surface pos-accent-green bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm">
         <h2 class="font-bold text-base mb-3">➕ Add / Update Product</h2>
         <form onsubmit="addOrUpdateProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-8 gap-2.5">
           <input id="p-code" required type="text" placeholder="SKU (AL-1007)" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs outline-none" />
@@ -565,7 +589,7 @@
       </div>
 
       <!-- Inventory Table -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm overflow-x-auto">
+      <div class="pos-surface pos-accent-amber bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm overflow-x-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 class="font-bold text-base">📦 Stock & Price List</h2>
           <div class="flex gap-2">
@@ -594,7 +618,7 @@
     <section id="view-cash" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <!-- Shift Control Card -->
-        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="pos-surface pos-accent-green bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="font-extrabold text-base">🔐 Register Shift</h2>
             <span id="cash-shift-status" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800">Closed</span>
@@ -633,7 +657,7 @@
       </div>
 
       <!-- Add Expense / Cash In-Out -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="pos-surface pos-accent-rose bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm">
         <h2 class="font-bold text-base mb-3">💸 Record Expense / Cash Movement</h2>
         <form onsubmit="addExpenseRecord(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <select id="exp-type" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-sm outline-none">
@@ -648,7 +672,7 @@
       </div>
 
       <!-- Expenses Log Table -->
-      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm overflow-x-auto">
+      <div class="pos-surface pos-accent-amber bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm overflow-x-auto">
         <h2 class="font-bold text-base mb-3">📋 Cash Drawer & Expenses Log</h2>
         <table class="w-full text-left border-collapse text-sm min-w-[600px]">
           <thead>
@@ -695,19 +719,19 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
+        <div class="pos-surface pos-accent-blue bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
           <h3 class="font-bold text-sm mb-3">📈 Revenue vs Profit Trend</h3>
           <canvas id="salesChart" height="190"></canvas>
         </div>
-        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
+        <div class="pos-surface pos-accent-green bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
           <h3 class="font-bold text-sm mb-3">🏆 Top Selling Items</h3>
           <canvas id="topItemsChart" height="190"></canvas>
         </div>
-        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
+        <div class="pos-surface pos-accent-violet bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
           <h3 class="font-bold text-sm mb-3">💳 Payment Methods Breakdown</h3>
           <canvas id="paymentChart" height="190"></canvas>
         </div>
-        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
+        <div class="pos-surface pos-accent-amber bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
           <h3 class="font-bold text-sm mb-3">🌐 Channel Split (Shop vs Online)</h3>
           <canvas id="channelChart" height="190"></canvas>
         </div>
@@ -718,7 +742,7 @@
     <section id="view-settings" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <!-- Store Settings -->
-        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="pos-surface pos-accent-violet bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
           <h2 class="font-extrabold text-base">⚙️ Store, Tax & Loyalty Settings</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -753,7 +777,7 @@
         </div>
 
         <!-- Staff & PIN Management -->
-        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="pos-surface pos-accent-teal bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
           <h2 class="font-extrabold text-base">🛡️ Staff Accounts & PIN Switcher</h2>
           <form onsubmit="addStaffMember(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input id="st-name" required type="text" placeholder="Staff Name" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-xl px-3 py-2 text-xs outline-none" />
@@ -888,7 +912,7 @@
       address: "Main Street, Sri Lanka",
       taxRate: 18,
       loyaltyRate: 100, // LKR per 1 point
-      footer: "ස්තූතියි! Thank you for shopping at www.aleeshopping.com"
+      footer: "Thank you for shopping at www.aleeshopping.com"
     };
 
     // ==================== STATE ====================
@@ -1164,7 +1188,7 @@
       renderCategoryPills("store-categories", storeCategory, "setStoreCategory");
       const list = filterByCategoryAndSearch(products, storeCategory, "");
       document.getElementById("store-grid").innerHTML = list.map(p => `
-        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 flex flex-col justify-between hover:border-black dark:hover:border-white transition">
+        <div class="pos-product-card pos-surface pos-accent-teal bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 flex flex-col justify-between hover:border-black dark:hover:border-white transition">
           <div>
             <div class="flex justify-between text-[10px] mb-1.5">
               <span class="font-mono text-zinc-500">${p.code}</span>
@@ -1222,7 +1246,7 @@
       const filtered = filterByCategoryAndSearch(products, posCategory, q);
       document.getElementById("pos-products").innerHTML = filtered.map(p => `
         <button onclick="addToCartByCode('${p.code}')" ${p.stock <= 0 ? "disabled" : ""}
-          class="text-left p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 hover:border-black dark:hover:border-white transition ${p.stock <= 0 ? "opacity-40 cursor-not-allowed" : ""}">
+          class="pos-product-card text-left p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 hover:border-black dark:hover:border-white transition ${p.stock <= 0 ? "opacity-40 cursor-not-allowed" : ""}">
           <div class="flex justify-between text-[10px] mb-1">
             <span class="font-mono text-zinc-500">${p.code}</span>
             <span class="${p.stock <= 5 ? "font-black underline" : "text-zinc-500"}">Q:${p.stock}</span>
@@ -1491,7 +1515,7 @@
       paperSize: "80mm",
       accentColor: "#f97316",
       fontSize: "text-xs",
-      footer: "ස්තූතියි! Thank you for shopping at www.aleeshopping.com",
+      footer: "Thank you for shopping at www.aleeshopping.com",
       policy: "Exchanges accepted within 7 days with receipt.",
       showLogo: true,
       showQR: true,

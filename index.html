@@ -1246,7 +1246,7 @@
     .account-private-details>div { display:grid; grid-template-columns:100px minmax(0,1fr); gap:12px; padding:11px 13px; border:1px solid var(--glass-border); border-radius:10px; background:var(--card-bg); }
     .account-private-details span { color:#888; font-size:12px; }
     .account-private-details strong { font-size:13px; font-weight:600; overflow-wrap:anywhere; }
-    #accountDeleteShopMenu[hidden],#mobileDeleteShopMenu[hidden],#accountSignInMenu[hidden],#mobileAccountSignIn[hidden],#mobileAccountLogout[hidden],#accountProfileRetry[hidden],#accountOfferManagerButton[hidden],#accountContentManagersButton[hidden] { display:none !important; }
+    #accountDeleteShopMenu[hidden],#mobileDeleteShopMenu[hidden],#accountSignInMenu[hidden],#mobileAccountSignIn[hidden],#mobileAccountLogout[hidden],#accountProfileRetry[hidden],#accountOfferManagerButton[hidden],#accountContentManagersButton[hidden],#accountPolicyManagerButton[hidden] { display:none !important; }
     .seller-product-row { display:grid; grid-template-columns:64px minmax(0,1fr) auto; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--glass-border); }
     .seller-product-row:last-child { border-bottom:0; }
     .seller-product-row img { width:64px; height:58px; object-fit:contain; border-radius:8px; background:white; }
@@ -2355,6 +2355,7 @@
         <button type="button" id="accountBannerPricingButton" hidden onclick="openAccountManagerPage('/banner-pricing-manager/')"><i class="fa-solid fa-tags"></i><span>Banner Ad Pricing</span><small>Change the prices shown to advertisers</small></button>
         <button type="button" id="accountSponsoredProductsManagerButton" hidden onclick="openAccountManagerPage('/sponsored-products-manager/')"><i class="fa-solid fa-rectangle-ad"></i><span>Sponsored Products</span><small>Review seller requests and activate paid placements</small></button>
         <button type="button" id="accountOfferManagerButton" onclick="openAccountManagerPage('/offer-manager/')" hidden><i class="fa-solid fa-tags"></i><span>Offer Manager</span><small>Add, edit, rank and remove offers</small></button>
+        <button type="button" id="accountPolicyManagerButton" hidden onclick="openAccountManagerPage('/policy-manager/')"><i class="fa-solid fa-file-shield"></i><span>Policy Manager</span><small>Edit Privacy Policy, Business Terms and Return Policy</small></button>
         <button type="button" id="accountContentManagersButton" onclick="openAccountManagerPage('/manager-center/')" hidden><i class="fa-solid fa-sliders"></i><span>Content Managers</span><small>Home banners, banner pricing, country ads, offers and product popups</small></button>
         <button type="button" id="accountNotificationsMenu" style="display:none" onclick="window.aleePush?.toggleNotifications?.()"><i class="fa-solid fa-bell"></i><span>Notifications: Off</span><small>Turn notifications on or off on this device</small></button>
         <button type="button" onclick="location.href='/about-us.html'"><i class="fa-solid fa-circle-info"></i><span>About Us</span><small>Learn about Alee Shopping</small></button>
@@ -2703,6 +2704,7 @@
       const bannerPricing=document.getElementById('accountBannerPricingButton');if(bannerPricing)bannerPricing.hidden=!isAleeHost();
       const offerManager=document.getElementById('accountOfferManagerButton');if(offerManager)offerManager.hidden=!isAleeHost();
       const contentManagers=document.getElementById('accountContentManagersButton');if(contentManagers)contentManagers.hidden=!isAleeHost();
+      const policyManager=document.getElementById('accountPolicyManagerButton');if(policyManager)policyManager.hidden=contentManagers?.hidden ?? true;
       document.getElementById('buyerDashboard').classList.add('show');
       pushAppUiLayer('buyerAccount',fromHistory=>closeBuyerAccount(fromHistory),()=>document.getElementById('buyerDashboard').classList.add('show'));
       if(!privateAccountProfile){const ready=await ensurePrivateAccountProfile();if(!ready)return;if(activeUser?.id!==user.id)return;}
